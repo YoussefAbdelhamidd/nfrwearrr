@@ -1,0 +1,290 @@
+/** Typed runtime asset paths under /public/nfr */
+export const assets = {
+  brand: {
+    wordmark: {
+      src: "/nfr/assets/ui/brand/nfr-wordmark.svg",
+      alt: "NFR",
+      width: 230,
+      height: 90,
+    },
+  },
+  backgrounds: {
+    templePlatform: {
+      src: "/nfr/assets/backgrounds/temple-platform.png",
+      alt: "Egyptian temple hall with golden platform",
+      width: 508,
+      height: 508,
+    },
+    pyramidsTemple: {
+      src: "/nfr/assets/backgrounds/pyramids-through-temple.png",
+      alt: "Pyramids seen through temple columns",
+      width: 508,
+      height: 508,
+    },
+    pharaohProfile: {
+      src: "/nfr/assets/backgrounds/pharaoh-profile.png",
+      alt: "Stone pharaoh profile relief",
+      width: 508,
+      height: 508,
+    },
+    ankhFalcon: {
+      src: "/nfr/assets/backgrounds/ankh-falcon-relief.png",
+      alt: "Ankh and falcon relief carving",
+      width: 508,
+      height: 508,
+    },
+    hieroglyphWall: {
+      src: "/nfr/assets/backgrounds/hieroglyph-wall-left-negative-space.png",
+      alt: "Hieroglyph wall with negative space",
+      width: 508,
+      height: 508,
+    },
+    wingedScarab: {
+      src: "/nfr/assets/backgrounds/winged-scarab-shrine.png",
+      alt: "Winged scarab shrine relief",
+      width: 508,
+      height: 508,
+    },
+  },
+  home: {
+    /** Text-free temple+hoodie art (cropped + upscaled) */
+    heroFull: {
+      src: "/nfr/assets/enhanced/home-hero.png",
+      alt: "NFR hoodie floating in Egyptian temple hall",
+      width: 1800,
+      height: 1246,
+    },
+    templeComposite: {
+      src: "/nfr/assets/enhanced/temple-hoodie.png",
+      alt: "NFR hoodie floating in temple hall",
+      width: 1826,
+      height: 1242,
+    },
+    editorialPortrait: {
+      src: "/nfr/assets/enhanced/editorial-portrait.png",
+      alt: "Model wearing NFR hoodie against relief wall",
+      width: 952,
+      height: 652,
+    },
+    wingedSun: {
+      src: "/nfr/assets/home/winged-sun-emblem.png",
+      alt: "Winged sun emblem",
+      width: 262,
+      height: 104,
+    },
+    newDropHoodie: {
+      src: "/nfr/assets/enhanced/new-drop-black-hoodie.png",
+      alt: "NFR black hoodie",
+      width: 471,
+      height: 579,
+    },
+    newDropPants: {
+      src: "/nfr/assets/enhanced/new-drop-black-pants.png",
+      alt: "NFR black sweatpants",
+      width: 471,
+      height: 579,
+    },
+    hoodDetail: {
+      src: "/nfr/assets/enhanced/hood-logo-detail.png",
+      alt: "NFR hood logo detail",
+      width: 465,
+      height: 579,
+    },
+    mobileTemple: {
+      src: "/nfr/assets/enhanced/mobile-temple.png",
+      alt: "Temple hall with winged figure",
+      width: 804,
+      height: 894,
+    },
+    mobileStatue: {
+      src: "/nfr/assets/enhanced/mobile-statue.png",
+      alt: "Pharaoh statue detail",
+      width: 804,
+      height: 441,
+    },
+  },
+  shop: {
+    heroFull: {
+      src: "/nfr/assets/enhanced/shop-banner.png",
+      alt: "Model in NFR hoodie before temple reliefs",
+      width: 1656,
+      height: 528,
+    },
+    bannerPortrait: {
+      src: "/nfr/assets/enhanced/shop-banner.png",
+      alt: "Editorial portrait for shop banner",
+      width: 1656,
+      height: 528,
+    },
+    featuredFull: {
+      src: "/nfr/assets/enhanced/pyramid-banner.png",
+      alt: "Pyramid framed by temple columns",
+      width: 1706,
+      height: 378,
+    },
+    pyramidBanner: {
+      src: "/nfr/assets/enhanced/pyramid-banner.png",
+      alt: "Pyramids through temple columns",
+      width: 1706,
+      height: 378,
+    },
+    wingDecoration: {
+      src: "/nfr/assets/shop/wing-pyramid-decoration.png",
+      alt: "Winged pyramid decoration",
+      width: 220,
+      height: 200,
+    },
+  },
+  about: {
+    heroFull: {
+      src: "/nfr/assets/enhanced/about-hero.png",
+      alt: "Heritage portrait with winged sun and temple pillars",
+      width: 1800,
+      height: 844,
+    },
+    heritagePortrait: {
+      src: "/nfr/assets/enhanced/about-portrait.png",
+      alt: "Heritage portrait with winged sun",
+      width: 1660,
+      height: 840,
+    },
+    pyramids: {
+      src: "/nfr/assets/about/pyramids-panorama.png",
+      alt: "Pyramids panorama",
+      width: 711,
+      height: 163,
+    },
+    embroidery: {
+      src: "/nfr/assets/about/embroidery-closeup.png",
+      alt: "Embroidery closeup on NFR garment",
+      width: 386,
+      height: 206,
+    },
+    ankhRelief: {
+      src: "/nfr/assets/about/ankh-relief.png",
+      alt: "Ankh relief carving",
+      width: 304,
+      height: 206,
+    },
+    wingedSunRelief: {
+      src: "/nfr/assets/about/winged-sun-relief.png",
+      alt: "Winged sun relief",
+      width: 694,
+      height: 167,
+    },
+    mobileStatue: {
+      src: "/nfr/assets/mobile/about-statue.png",
+      alt: "Pharaoh statue",
+      width: 256,
+      height: 227,
+    },
+    mobileRelief: {
+      src: "/nfr/assets/mobile/about-relief-strip.png",
+      alt: "Relief strip",
+      width: 255,
+      height: 114,
+    },
+  },
+  journal: {
+    heroFull: {
+      src: "/nfr/assets/enhanced/journal-hero.png",
+      alt: "Journal hero with model and pharaoh statue",
+      width: 1593,
+      height: 1053,
+    },
+    heroCenter: {
+      src: "/nfr/assets/enhanced/journal-hero.png",
+      alt: "Journal hero with portrait and statue",
+      width: 1593,
+      height: 1053,
+    },
+    lookbook: {
+      src: "/nfr/assets/journal/lookbook-portrait.png",
+      alt: "Kemet collection lookbook portrait",
+      width: 486,
+      height: 362,
+    },
+    nile: {
+      src: "/nfr/assets/journal/nile-pyramids.png",
+      alt: "Nile pyramids vista",
+      width: 484,
+      height: 103,
+    },
+    fabric: {
+      src: "/nfr/assets/journal/logo-fabric.png",
+      alt: "NFR logo on fabric",
+      width: 358,
+      height: 105,
+    },
+    sacred: {
+      src: "/nfr/assets/journal/sacred-modernity-portrait.png",
+      alt: "Sacred modernity portrait",
+      width: 273,
+      height: 181,
+    },
+    templeBack: {
+      src: "/nfr/assets/journal/temple-back-hoodie.png",
+      alt: "Temple back hoodie",
+      width: 273,
+      height: 181,
+    },
+    ancient: {
+      src: "/nfr/assets/journal/ancient-relief.png",
+      alt: "Ancient relief carving",
+      width: 278,
+      height: 181,
+    },
+  },
+  contact: {
+    heroFull: {
+      src: "/nfr/assets/enhanced/contact-hero.png",
+      alt: "Temple interior with pharaoh statue",
+      width: 1700,
+      height: 690,
+    },
+    pharaoh: {
+      src: "/nfr/assets/enhanced/contact-pharaoh.png",
+      alt: "Pharaoh statue against temple wall",
+      width: 1598,
+      height: 678,
+    },
+    leftWall: {
+      src: "/nfr/assets/contact/left-wall-relief.png",
+      alt: "Left wall relief",
+      width: 118,
+      height: 615,
+    },
+    floor: {
+      src: "/nfr/assets/contact/floor-texture.png",
+      alt: "",
+      width: 627,
+      height: 48,
+    },
+    mobileScarab: {
+      src: "/nfr/assets/mobile/contact-scarab-footer.png",
+      alt: "Winged scarab decoration",
+      width: 256,
+      height: 162,
+    },
+  },
+  product: {
+    heroTemple: {
+      src: "/nfr/assets/product/hero-temple-hoodie.png",
+      alt: "Essential hoodie in temple setting",
+      width: 800,
+      height: 600,
+    },
+    leftRelief: {
+      src: "/nfr/assets/product/left-relief.png",
+      alt: "",
+      width: 120,
+      height: 200,
+    },
+    rightRelief: {
+      src: "/nfr/assets/product/right-relief.png",
+      alt: "",
+      width: 120,
+      height: 200,
+    },
+  },
+} as const;
