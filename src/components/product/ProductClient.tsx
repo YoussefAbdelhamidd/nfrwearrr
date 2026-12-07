@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { assets } from "@/data/assets";
-import { formatPrice, type Product } from "@/data/products";
+import { findVariant, formatPrice, type Product } from "@/lib/catalog";
 import { useCart } from "@/components/cart/CartProvider";
 import { ProductViewer3D } from "@/components/product/ProductViewer3D";
 import { Button } from "@/components/ui/Button";
@@ -21,7 +21,7 @@ export function ProductClient({
 }) {
   const { addItem } = useCart();
   const [index, setIndex] = useState(0);
-  const [size, setSize] = useState(product.sizes[2] ?? product.sizes[0]);
+  const [size, setSize] = useState(product.sizes[0] ?? "");
   const [color, setColor] = useState(product.colors[0]);
   const [qty, setQty] = useState(1);
   const [lightbox, setLightbox] = useState(false);
@@ -29,6 +29,9 @@ export function ProductClient({
 
   const image = product.images[index] ?? product.images[0];
   const show3d = mode === "3d" && Boolean(product.glbSrc);
+  const variant = color ? findVariant(product, color.label, size) : product.variants.find((item) => item.sizeName === size) ?? product.variants[0] ?? null;
+  const unitPrice = variant?.price ?? product.price;
+  const currency = variant?.currency ?? product.currency;
 
   return (
     <>
@@ -152,7 +155,7 @@ export function ProductClient({
             {product.name}
           </h1>
           <p className="mt-3 text-lg text-gold-light">
-            {formatPrice(product.price, product.currency)}
+            {formatPrice(unitPrice, currency)}
           </p>
           <p className="mt-5 max-w-md text-sm leading-relaxed text-muted md:text-[15px]">
             {product.description}
@@ -201,7 +204,7 @@ export function ProductClient({
                   onClick={() => setColor(c)}
                   className={cn(
                     "h-11 w-11 rounded-full border-2",
-                    color.id === c.id ? "border-gold-light" : "border-border",
+                    color?.id === c.id ? "border-gold-light" : "border-border",
                   )}
                   style={{ backgroundColor: c.hex }}
                 />
@@ -238,17 +241,20 @@ export function ProductClient({
             <Button
               variant="filled"
               className="flex-1"
+              disabled={!variant}
               onClick={() => {
+                if (!variant) return;
                 addItem({
                   productId: product.id,
                   slug: product.slug,
                   name: product.name,
-                  price: product.price,
-                  currency: product.currency,
+                  price: unitPrice,
+                  currency,
                   image: product.images[0].src,
                   size,
-                  color: color.label,
+                  color: color?.label ?? variant.colorName,
                   quantity: qty,
+                  variantId: variant.id,
                 });
                 void track("add_to_cart", {
                   slug: product.slug,
@@ -258,7 +264,7 @@ export function ProductClient({
                 });
               }}
             >
-              ADD TO CART — {formatPrice(product.price * qty, product.currency)}
+              ADD TO CART — {formatPrice(unitPrice * qty, currency)}
             </Button>
             <button
               type="button"

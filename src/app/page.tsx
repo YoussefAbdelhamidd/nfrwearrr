@@ -1,18 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { assets } from "@/data/assets";
-import { formatPrice, products } from "@/data/products";
+import { formatPrice } from "@/lib/catalog";
+import { getProducts } from "@/lib/catalog-data";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
-const newDropVisuals = [
-  assets.home.newDropHoodie,
-  assets.home.newDropPants,
-  assets.home.hoodDetail,
-] as const;
-
 export default function HomePage() {
-  const newDrop = products.filter((p) => p.featured).slice(0, 3);
 
   return (
     <>
@@ -156,50 +152,58 @@ export default function HomePage() {
                 <Icon name="arrow-right" size={14} />
               </Link>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {newDrop.map((product, i) => {
-                const visual = newDropVisuals[i] ?? {
-                  src: product.images[0].src,
-                  alt: product.images[0].alt,
-                };
-                return (
-                  <Link
-                    key={product.id}
-                    href={`/product/${product.slug}`}
-                    className="group border border-border/80 bg-surface transition-colors hover:border-gold"
-                  >
-                    <div className="relative aspect-[4/5] overflow-hidden bg-surface-raised">
-                      <Image
-                        src={visual.src}
-                        alt={visual.alt}
-                        fill
-                        quality={90}
-                        className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                        sizes="160px"
-                      />
-                    </div>
-                    <div className="flex items-start justify-between gap-2 p-3">
-                      <div>
-                        <p className="font-display text-sm leading-tight text-foreground">
-                          {product.name.replace("NFR ", "")}
-                        </p>
-                        <p className="mt-1 text-xs text-muted">
-                          {formatPrice(product.price, product.currency)}
-                        </p>
-                      </div>
-                      <Icon
-                        name="arrow-right"
-                        size={14}
-                        className="mt-1 text-gold opacity-70 group-hover:opacity-100"
-                      />
-                    </div>
-                  </Link>
-                );
-              })}
-            </div>
+            <Suspense fallback={<p className="text-sm text-muted">Loading products…</p>}>
+              <NewDrop />
+            </Suspense>
           </div>
         </div>
       </section>
     </>
+  );
+}
+
+async function NewDrop() {
+  await connection();
+  const products = await getProducts();
+  const featured = products.filter((product) => product.featured).slice(0, 3);
+  const newDrop = featured.length > 0 ? featured : products.slice(0, 3);
+
+  if (newDrop.length === 0) {
+    return <p className="text-sm text-muted">No products are published yet.</p>;
+  }
+
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      {newDrop.map((product) => {
+        const visual = product.cardImage ?? product.images[0];
+        return (
+          <Link
+            key={product.id}
+            href={`/product/${product.slug}`}
+            className="group border border-border/80 bg-surface transition-colors hover:border-gold"
+          >
+            <div className="relative aspect-[4/5] overflow-hidden bg-surface-raised">
+              <Image
+                src={visual.src}
+                alt={visual.alt}
+                fill
+                quality={90}
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+                sizes="160px"
+              />
+            </div>
+            <div className="flex items-start justify-between gap-2 p-3">
+              <div>
+                <p className="font-display text-sm leading-tight text-foreground">
+                  {product.name.replace("NFR ", "")}
+                </p>
+                <p className="mt-1 text-xs text-muted">{formatPrice(product.price, product.currency)}</p>
+              </div>
+              <Icon name="arrow-right" size={14} className="mt-1 text-gold opacity-70 group-hover:opacity-100" />
+            </div>
+          </Link>
+        );
+      })}
+    </div>
   );
 }

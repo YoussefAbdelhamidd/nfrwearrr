@@ -4,26 +4,39 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { assets } from "@/data/assets";
-import {
-  categories,
-  formatPrice,
-  products,
-  shopColors,
-  shopSizes,
-  type Product,
-} from "@/data/products";
+import { formatPrice, type CollectionSummary, type Product } from "@/lib/catalog";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 
 type SortKey = "featured" | "price-asc" | "price-desc" | "name";
 
-export function ShopClient() {
+export function ShopClient({
+  products,
+  collections = [],
+  activeCollection = null,
+}: {
+  products: Product[];
+  collections?: CollectionSummary[];
+  activeCollection?: string | null;
+}) {
   const [category, setCategory] = useState<string>("all");
   const [color, setColor] = useState<string>("all");
   const [size, setSize] = useState<string>("all");
   const [sort, setSort] = useState<SortKey>("featured");
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const categories = useMemo(
+    () => [...new Set(products.map((product) => product.category).filter(Boolean))].sort(),
+    [products],
+  );
+  const colorOptions = useMemo(
+    () => [...new Set(products.flatMap((product) => product.colors.map((item) => item.label)))].sort(),
+    [products],
+  );
+  const sizeOptions = useMemo(
+    () => [...new Set(products.flatMap((product) => product.sizes))].sort(),
+    [products],
+  );
 
   const filtered = useMemo(() => {
     let list: Product[] = [...products];
@@ -50,7 +63,7 @@ export function ShopClient() {
         break;
     }
     return list;
-  }, [category, color, size, sort]);
+  }, [category, color, products, size, sort]);
 
   const clear = () => {
     setCategory("all");
@@ -76,9 +89,7 @@ export function ShopClient() {
               All
             </label>
           </li>
-          {categories
-            .filter((c) => products.some((p) => p.category === c))
-            .map((c) => (
+          {categories.map((c) => (
               <li key={c}>
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-muted">
                   <input
@@ -109,13 +120,7 @@ export function ShopClient() {
               All
             </label>
           </li>
-          {shopColors
-            .filter((c) =>
-              products.some((p) =>
-                p.colors.some((pc) => pc.label.toLowerCase() === c.toLowerCase()),
-              ),
-            )
-            .map((c) => (
+          {colorOptions.map((c) => (
               <li key={c}>
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-muted">
                   <input
@@ -144,7 +149,7 @@ export function ShopClient() {
           >
             All
           </button>
-          {shopSizes.map((s) => (
+          {sizeOptions.map((s) => (
             <button
               key={s}
               type="button"
@@ -204,6 +209,32 @@ export function ShopClient() {
         </div>
       </section>
 
+      {collections.length > 0 ? (
+        <div className="mx-auto flex max-w-[1440px] gap-2 overflow-x-auto px-5 py-4 lg:px-8">
+          <Link
+            href="/collections"
+            className={cn(
+              "shrink-0 border px-3 py-2 text-[11px] uppercase tracking-[0.12em]",
+              !activeCollection ? "border-gold text-gold" : "border-border text-muted",
+            )}
+          >
+            All
+          </Link>
+          {collections.map((collection) => (
+            <Link
+              key={collection.slug}
+              href={`/collections?collection=${encodeURIComponent(collection.slug)}`}
+              className={cn(
+                "shrink-0 border px-3 py-2 text-[11px] uppercase tracking-[0.12em]",
+                activeCollection === collection.slug ? "border-gold text-gold" : "border-border text-muted",
+              )}
+            >
+              {collection.name}
+            </Link>
+          ))}
+        </div>
+      ) : null}
+
       <section id="collection" className="mx-auto max-w-[1440px] px-5 py-10 lg:px-8">
         <div className="mb-6 flex items-center justify-between gap-4 lg:hidden">
           <button
@@ -231,9 +262,7 @@ export function ShopClient() {
           <Chip active={category === "all"} onClick={() => setCategory("all")}>
             All
           </Chip>
-          {categories
-            .filter((c) => products.some((p) => p.category === c))
-            .map((c) => (
+          {categories.map((c) => (
               <Chip key={c} active={category === c} onClick={() => setCategory(c)}>
                 {c}
               </Chip>

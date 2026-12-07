@@ -27,7 +27,7 @@ export const metadata: Metadata = {
     "A modern streetwear house inspired by heritage, identity, and the timeless power of Kemet.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="en"

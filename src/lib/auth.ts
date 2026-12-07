@@ -1,0 +1,86 @@
+export type AuthUser = {
+  id: string;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+  role: "user" | "admin";
+};
+
+export type AuthFormState = {
+  ok: boolean;
+  message?: string;
+  fieldErrors: Record<string, string>;
+};
+
+export const emptyAuthState: AuthFormState = { ok: false, fieldErrors: {} };
+
+function asRecord(value: unknown): Record<string, unknown> | null {
+  return value && typeof value === "object" && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : null;
+}
+
+function userRecord(payload: unknown) {
+  const root = asRecord(payload);
+  if (!root) return null;
+  const data = asRecord(root.data);
+  const nested = asRecord(root.user) ?? asRecord(data?.user) ?? data ?? root;
+  if (!nested) return null;
+  if (nested.id == null && nested.email == null && nested.phone == null && nested.role == null) {
+    return null;
+  }
+  return nested;
+}
+
+export function normalizeUser(payload: unknown): AuthUser | null {
+  const user = userRecord(payload);
+  if (!user) return null;
+  const role = user.role === "admin" || user.is_admin === true ? "admin" : "user";
+  return {
+    id: user.id == null ? "" : String(user.id),
+    name: typeof user.name === "string" && user.name ? user.name : null,
+    email: typeof user.email === "string" && user.email ? user.email : null,
+    phone: typeof user.phone === "string" && user.phone ? user.phone : null,
+    role,
+  };
+}
+
+export function tokenFromAuthPayload(payload: unknown) {
+  const root = asRecord(payload);
+  if (!root) return null;
+  if (typeof root.token === "string" && root.token) return root.token;
+  const data = asRecord(root.data);
+  if (typeof data?.token === "string" && data.token) return data.token;
+  const user = asRecord(root.user);
+  if (typeof user?.token === "string" && user.token) return user.token;
+  return null;
+}
+
+export function adminGate(user: AuthUser | null): "ok" | "anonymous" | "forbidden" {
+  if (!user) return "anonymous";
+  if (user.role !== "admin") return "forbidden";
+  return "ok";
+}
+
+export function loginPayload(input: { phone?: string; email?: string; password: string }) {
+  if (input.email?.trim()) {
+    return { email: input.email.trim(), password: input.password };
+  }
+  return { phone: input.phone?.trim() ?? "", password: input.password };
+}
+
+export function registerPayload(input: {
+  phone: string;
+  password: string;
+  passwordConfirmation: string;
+  name?: string;
+}) {
+  const body: Record<string, string> = {
+    phone: input.phone.trim(),
+    password: input.password,
+    password_confirmation: input.passwordConfirmation,
+  };
+  const name = input.name?.trim();
+  if (name) body.name = name;
+  return body;
+}

@@ -1,29 +1,31 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { ProductClient } from "@/components/product/ProductClient";
-import { getProductBySlug, getRelatedProducts, products } from "@/data/products";
+import { getProduct, getProducts } from "@/lib/catalog-data";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function generateStaticParams() {
-  return products.map((p) => ({ slug: p.slug }));
-}
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
-  if (!product) return { title: "Product" };
-  return {
-    title: product.name,
-    description: product.description,
-  };
+  return { title: slug.replaceAll("-", " ") };
 }
 
-export default async function ProductPage({ params }: Props) {
-  const { slug } = await params;
-  const product = getProductBySlug(slug);
-  if (!product) notFound();
-  const related = getRelatedProducts(slug);
+export default function ProductPage({ params }: Props) {
+  return (
+    <Suspense fallback={<p className="px-5 py-16 text-sm text-muted">Loading product…</p>}>
+      <ProductDetail params={params} />
+    </Suspense>
+  );
+}
 
+async function ProductDetail({ params }: Props) {
+  await connection();
+  const { slug } = await params;
+  const product = await getProduct(slug);
+  if (!product) notFound();
+  const catalog = await getProducts();
+  const related = catalog.filter((item) => item.slug !== slug).slice(0, 4);
   return <ProductClient product={product} related={related} />;
 }

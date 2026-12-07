@@ -16,7 +16,10 @@ export function ProductViewer3D({ glbSrc, posterSrc, alt, className }: Props) {
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
-    setReducedMotion(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+    const timer = window.setTimeout(() => {
+      setReducedMotion(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false);
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -24,8 +27,13 @@ export function ProductViewer3D({ glbSrc, posterSrc, alt, className }: Props) {
     let cancelled = false;
     const existing = document.querySelector("script[data-nfr-model-viewer]");
     if (existing) {
-      setReady(true);
-      return;
+      const timer = window.setTimeout(() => {
+        if (!cancelled) setReady(true);
+      }, 0);
+      return () => {
+        cancelled = true;
+        window.clearTimeout(timer);
+      };
     }
     const script = document.createElement("script");
     script.type = "module";

@@ -6,10 +6,12 @@ import { useState } from "react";
 import { primaryNav } from "@/data/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { useCart } from "@/components/cart/CartProvider";
+import type { AuthUser } from "@/lib/auth";
+import { AccountNav } from "./AccountNav";
 import { MobileDrawer } from "./MobileDrawer";
 import { cn } from "@/lib/cn";
 
-export function Header() {
+export function Header({ user = null }: { user?: AuthUser | null }) {
   const pathname = usePathname();
   const { count, openCart, openSearch } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -60,13 +62,7 @@ export function Header() {
             >
               <Icon name="search" />
             </button>
-            <Link
-              href="/login"
-              className="hidden h-11 w-11 items-center justify-center text-gold transition-colors hover:text-gold-light lg:flex"
-              aria-label="Account"
-            >
-              <Icon name="account" />
-            </Link>
+            <AccountNav user={user} />
             <button
               type="button"
               onClick={openCart}
@@ -89,7 +85,7 @@ export function Header() {
           </div>
         </div>
       </header>
-      <MobileDrawer open={menuOpen} onClose={() => setMenuOpen(false)} />
+      <MobileDrawer open={menuOpen} onClose={() => setMenuOpen(false)} user={user} />
     </>
   );
 }

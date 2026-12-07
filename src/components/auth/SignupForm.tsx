@@ -1,68 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useActionState } from "react";
+import { signUp } from "@/app/actions/auth";
+import { emptyAuthState } from "@/lib/auth";
 import { AuthField } from "@/components/auth/AuthFields";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
 export function SignupForm() {
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [status, setStatus] = useState<"idle" | "pending" | "done">("idle");
-
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const name = String(data.get("name") ?? "").trim();
-    const email = String(data.get("email") ?? "").trim();
-    const password = String(data.get("password") ?? "");
-    const confirm = String(data.get("confirm") ?? "");
-    const terms = data.get("terms") === "on";
-    const next: Record<string, string> = {};
-
-    if (!name) next.name = "Full name is required";
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      next.email = "Enter a valid email";
-    }
-    if (password.length < 8) {
-      next.password = "Use at least 8 characters";
-    }
-    if (password !== confirm) next.confirm = "Passwords do not match";
-    if (!terms) next.terms = "Accept Terms & Privacy to continue";
-
-    setErrors(next);
-    if (Object.keys(next).length) return;
-    setStatus("pending");
-    await new Promise((r) => setTimeout(r, 600));
-    setStatus("done");
-  }
+  const [state, action, pending] = useActionState(signUp, emptyAuthState);
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      <AuthField label="Full name" name="name" autoComplete="name" required error={errors.name} />
-      <AuthField
-        label="Email"
-        name="email"
-        type="email"
-        autoComplete="email"
-        required
-        error={errors.email}
-      />
+    <form action={action} className="space-y-4">
+      <AuthField label="Name" name="name" autoComplete="name" error={state.fieldErrors.name} />
+      <AuthField label="Phone" name="phone" type="tel" autoComplete="tel" required error={state.fieldErrors.phone} />
       <AuthField
         label="Password"
         name="password"
         type="password"
         autoComplete="new-password"
         required
-        error={errors.password}
+        error={state.fieldErrors.password}
       />
       <AuthField
         label="Confirm password"
-        name="confirm"
+        name="password_confirmation"
         type="password"
         autoComplete="new-password"
         required
-        error={errors.confirm}
+        error={state.fieldErrors.password_confirmation}
       />
       <label className="flex min-h-11 items-start gap-3 text-sm text-muted">
         <input type="checkbox" name="terms" className="mt-1 accent-[#c5a369]" />
@@ -78,17 +45,17 @@ export function SignupForm() {
           .
         </span>
       </label>
-      {errors.terms ? <p className="text-xs text-error">{errors.terms}</p> : null}
-      <p className="text-xs text-muted">Password must be at least 8 characters.</p>
-      <Button type="submit" variant="filled" className="w-full" disabled={status === "pending"}>
-        {status === "pending" ? "CREATING…" : "CREATE ACCOUNT"}
-        <Icon name="arrow-right" size={16} />
-      </Button>
-      {status === "done" ? (
-        <p className="text-sm text-muted" role="status">
-          No auth backend is configured yet. Form validation succeeded.
+      {state.fieldErrors.terms ? <p className="text-xs text-error">{state.fieldErrors.terms}</p> : null}
+      {state.message ? (
+        <p className="text-sm text-error" role="alert">
+          {state.message}
         </p>
       ) : null}
+      <p className="text-xs text-muted">Password must be at least 8 characters. Phone is your sign-in id.</p>
+      <Button type="submit" variant="filled" className="w-full" disabled={pending}>
+        {pending ? "CREATING…" : "CREATE ACCOUNT"}
+        <Icon name="arrow-right" size={16} />
+      </Button>
     </form>
   );
 }

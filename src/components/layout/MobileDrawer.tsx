@@ -5,14 +5,17 @@ import { useEffect, useRef } from "react";
 import { primaryNav } from "@/data/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { useCart } from "@/components/cart/CartProvider";
+import type { AuthUser } from "@/lib/auth";
 import { cn } from "@/lib/cn";
+import { AccountNav } from "./AccountNav";
 
 type Props = {
   open: boolean;
   onClose: () => void;
+  user: AuthUser | null;
 };
 
-export function MobileDrawer({ open, onClose }: Props) {
+export function MobileDrawer({ open, onClose, user }: Props) {
   const { openSearch, openCart } = useCart();
   const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -93,13 +96,9 @@ export function MobileDrawer({ open, onClose }: Props) {
           >
             SEARCH
           </button>
-          <Link
-            href="/login"
-            onClick={onClose}
-            className="flex min-h-14 items-center border-b border-border/60 px-6 font-display text-[28px] text-gold"
-          >
-            ACCOUNT
-          </Link>
+          <div onClick={onClose} className="border-b border-border/60">
+            <AccountNav user={user} compact />
+          </div>
           <button
             type="button"
             className="flex min-h-14 items-center px-6 font-display text-[28px] text-gold"
