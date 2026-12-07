@@ -6,9 +6,11 @@ import { useState } from "react";
 import { assets } from "@/data/assets";
 import { formatPrice, type Product } from "@/data/products";
 import { useCart } from "@/components/cart/CartProvider";
+import { ProductViewer3D } from "@/components/product/ProductViewer3D";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { track } from "@/lib/analytics";
 
 export function ProductClient({
   product,
@@ -23,14 +25,52 @@ export function ProductClient({
   const [color, setColor] = useState(product.colors[0]);
   const [qty, setQty] = useState(1);
   const [lightbox, setLightbox] = useState(false);
+  const [mode, setMode] = useState<"2d" | "3d">(product.glbSrc ? "2d" : "2d");
 
   const image = product.images[index] ?? product.images[0];
+  const show3d = mode === "3d" && Boolean(product.glbSrc);
 
   return (
     <>
       <div className="mx-auto grid max-w-[1440px] lg:grid-cols-[1.25fr_1fr]">
         <div className="relative border-b border-border lg:border-b-0 lg:border-r">
+          {product.glbSrc ? (
+            <div className="absolute left-4 top-4 z-10 flex border border-border bg-background/80">
+              <button
+                type="button"
+                className={cn(
+                  "px-3 py-2 text-[10px] uppercase tracking-[0.16em]",
+                  mode === "2d" ? "text-gold" : "text-muted",
+                )}
+                onClick={() => setMode("2d")}
+              >
+                2D
+              </button>
+              <button
+                type="button"
+                className={cn(
+                  "px-3 py-2 text-[10px] uppercase tracking-[0.16em]",
+                  mode === "3d" ? "text-gold" : "text-muted",
+                )}
+                onClick={() => {
+                  setMode("3d");
+                  void track("product_3d_open", { slug: product.slug });
+                }}
+              >
+                3D
+              </button>
+            </div>
+          ) : null}
           <div className="relative aspect-[4/5] bg-background lg:aspect-auto lg:min-h-[560px]">
+            {show3d && product.glbSrc ? (
+              <ProductViewer3D
+                glbSrc={product.glbSrc}
+                posterSrc={image.src}
+                alt={product.name}
+                className="h-full w-full"
+              />
+            ) : (
+              <>
             <Image
               src={image.src}
               alt={image.alt}
@@ -69,6 +109,8 @@ export function ProductClient({
             >
               <Icon name="arrow-right" size={18} />
             </button>
+              </>
+            )}
           </div>
           <div className="flex gap-2 overflow-x-auto px-4 py-4 lg:px-6">
             {product.images.map((img, i) => (
@@ -196,7 +238,7 @@ export function ProductClient({
             <Button
               variant="filled"
               className="flex-1"
-              onClick={() =>
+              onClick={() => {
                 addItem({
                   productId: product.id,
                   slug: product.slug,
@@ -207,8 +249,14 @@ export function ProductClient({
                   size,
                   color: color.label,
                   quantity: qty,
-                })
-              }
+                });
+                void track("add_to_cart", {
+                  slug: product.slug,
+                  size,
+                  color: color.label,
+                  quantity: qty,
+                });
+              }}
             >
               ADD TO CART — {formatPrice(product.price * qty, product.currency)}
             </Button>

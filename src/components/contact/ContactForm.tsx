@@ -42,10 +42,20 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
     if (Object.keys(nextErrors).length) return;
 
     setStatus("pending");
-    await new Promise((r) => setTimeout(r, 700));
-    // No backend yet — simulate success and keep values editable
-    setStatus("success");
-    form.reset();
+    try {
+      const { api } = await import("@/lib/api");
+      await api.contact({
+        name: compact ? name : `${firstName} ${lastName}`.trim(),
+        email,
+        message: compact ? `[${subject}] ${message}` : `[${inquiry}] ${message}`,
+        subject: compact ? subject : inquiry,
+        inquiry: compact ? subject : inquiry,
+      });
+      setStatus("success");
+      form.reset();
+    } catch {
+      setStatus("error");
+    }
   }
 
   return (
@@ -151,7 +161,7 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
 
       {status === "success" ? (
         <p className="text-sm text-success" role="status">
-          Message captured locally. Connect a form endpoint before production.
+          Message received. The NFR studio will follow up by email.
         </p>
       ) : null}
       {status === "error" ? (

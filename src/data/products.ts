@@ -22,6 +22,8 @@ export type Product = {
   images: { src: string; alt: string }[];
   /** Prefer for shop grid cards when different from gallery lead */
   cardImage?: { src: string; alt: string };
+  /** Local approved GLB when available; falls back to 2D imagery */
+  glbSrc?: string;
   badge?: "NEW" | "SET";
   featured?: boolean;
 };
@@ -88,6 +90,7 @@ export const products: Product[] = [
         alt: "NFR Essential Hoodie hood detail",
       },
     ],
+    glbSrc: "/nfr/models/nfr-essential-hoodie.glb",
     badge: "NEW",
     featured: true,
   },
@@ -170,6 +173,7 @@ export const products: Product[] = [
         alt: "NFR Kemet Hoodie product photo",
       },
     ],
+    glbSrc: "/nfr/models/nfr-kemet-hoodie.glb",
     featured: true,
   },
   {

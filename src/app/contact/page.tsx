@@ -27,13 +27,13 @@ const faqs = [
     id: "track",
     title: "How do I track my order?",
     content:
-      "Order tracking becomes available when checkout and fulfillment are connected.",
+      "Use the tracking token from checkout confirmation on the Track page (/track), or email order support with your order number.",
   },
   {
     id: "returns",
     title: "What is your return policy?",
     content:
-      "Return policy copy will be published with verified terms before launch.",
+      "Returns are reviewed after delivery. Open a request from order support; items are inspected before restock or refund.",
   },
   {
     id: "collab",
