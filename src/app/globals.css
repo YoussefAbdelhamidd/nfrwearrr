@@ -423,3 +423,56 @@
   white-space: nowrap;
   border: 0;
 }
+
+/* Dual-handle price slider: two stacked range inputs, only the thumbs take pointer events. */
+.nfr-range {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  margin: 0;
+  background: transparent;
+  pointer-events: none;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.nfr-range::-webkit-slider-runnable-track {
+  background: transparent;
+  height: 24px;
+}
+
+.nfr-range::-moz-range-track {
+  background: transparent;
+  height: 24px;
+}
+
+.nfr-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  margin-top: 4px;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: var(--glow-sm);
+  cursor: pointer;
+}
+
+.nfr-range::-moz-range-thumb {
+  pointer-events: auto;
+  width: 16px;
+  height: 16px;
+  border: 0;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: var(--glow-sm);
+  cursor: pointer;
+}
+
+.nfr-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: var(--focus-ring);
+}
+
+.nfr-range:focus-visible::-moz-range-thumb {
+  box-shadow: var(--focus-ring);
+}
