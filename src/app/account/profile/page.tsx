@@ -33,6 +33,8 @@ async function ProfilePage() {
         { label: "Account", href: "/account" },
         { label: "Profile" },
       ]}
+      mobileBack={{ label: "Account", href: "/account" }}
+      hideNavOnMobile
     >
       <ProfileForm
         firstName={firstName}
