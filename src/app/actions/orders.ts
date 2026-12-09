@@ -1,8 +1,51 @@
 "use server";
 
 import { ApiError, apiRequest, catalogBase } from "@/lib/api";
-import { accountOrders } from "@/data/account";
+import { accountOrders, type AccountOrder } from "@/data/account";
+import { mapApiOrder } from "@/lib/account-orders";
+import { readToken } from "@/lib/session";
 import { UI_ONLY } from "@/lib/ui-mode";
+
+export async function listAccountOrders(): Promise<AccountOrder[]> {
+  if (UI_ONLY) return accountOrders;
+
+  const token = await readToken();
+  if (!token) return [];
+
+  try {
+    const { data } = await apiRequest<{ data?: unknown[] }>(catalogBase(), "/orders", { token });
+    return (data.data ?? []).map((row) => mapApiOrder(row as Parameters<typeof mapApiOrder>[0]));
+  } catch {
+    return [];
+  }
+}
+
+export async function getAccountOrder(number: string): Promise<AccountOrder | null> {
+  const needle = number.replace(/^#/, "").trim().toLowerCase();
+  if (!needle) return null;
+
+  if (UI_ONLY) {
+    return accountOrders.find((o) => o.number.toLowerCase() === needle) ?? null;
+  }
+
+  const token = await readToken();
+  if (!token) return null;
+
+  try {
+    const list = await listAccountOrders();
+    const summary = list.find((o) => o.number.toLowerCase() === needle);
+    if (!summary) return null;
+
+    const { data } = await apiRequest<{ data?: unknown }>(
+      catalogBase(),
+      `/orders/${encodeURIComponent(summary.id)}`,
+      { token },
+    );
+    return mapApiOrder((data.data ?? data) as Parameters<typeof mapApiOrder>[0], true);
+  } catch {
+    return null;
+  }
+}
 
 export async function lookupOrder(token: string) {
   const trimmed = token.trim();
@@ -59,9 +102,11 @@ export async function uploadPaymentProof(orderId: string, formData: FormData) {
   }
 
   try {
+    const token = await readToken();
     await apiRequest(catalogBase(), `/orders/${encodeURIComponent(orderId)}/payment-proof`, {
       method: "POST",
       body: formData,
+      token,
     });
     return { ok: true as const };
   } catch (error) {

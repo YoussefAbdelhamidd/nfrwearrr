@@ -98,7 +98,10 @@ export async function apiRequest<T>(
   }
 
   if (options.token) headers.set("Authorization", `Bearer ${options.token}`);
-  if (options.guestToken) headers.set("Cookie", `${GUEST_CART_COOKIE}=${options.guestToken}`);
+  if (options.guestToken) {
+    headers.set("Cookie", `${GUEST_CART_COOKIE}=${options.guestToken}`);
+    headers.set("X-NFR-Guest-Token", options.guestToken);
+  }
 
   const res = await fetch(`${base}${path}`, {
     method: options.method ?? (body ? "POST" : "GET"),

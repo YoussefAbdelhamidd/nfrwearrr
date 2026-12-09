@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { listAddresses } from "@/app/actions/addresses";
 import { AccountShell } from "@/components/account/AccountShell";
 import { AddressesClient } from "@/components/account/AddressesClient";
 
@@ -9,6 +12,17 @@ export const metadata: Metadata = {
 
 export default function AccountAddressesPage() {
   return (
+    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+      <AddressesPage />
+    </Suspense>
+  );
+}
+
+async function AddressesPage() {
+  await connection();
+  const addresses = await listAddresses();
+
+  return (
     <AccountShell
       title="Addresses"
       crumbs={[
@@ -17,7 +31,7 @@ export default function AccountAddressesPage() {
         { label: "Addresses" },
       ]}
     >
-      <AddressesClient />
+      <AddressesClient initial={addresses} />
     </AccountShell>
   );
 }

@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import { validatePromoCode } from "@/app/actions/shipping";
 import type { CartItem } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import {
   money,
-  PROMO_CODE,
   totals,
   type PaymentMethodId,
   type ShippingMethodId,
@@ -20,6 +20,7 @@ type Props = {
   paymentMethod: PaymentMethodId;
   promo: string | null;
   onPromoChange: (code: string | null) => void;
+  shippingOverride?: number | null;
   className?: string;
 };
 
@@ -29,19 +30,24 @@ export function OrderSummary({
   paymentMethod,
   promo,
   onPromoChange,
+  shippingOverride = null,
   className,
 }: Props) {
   const [code, setCode] = useState(promo ?? "");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
   const count = items.reduce((n, i) => n + i.quantity, 0);
   const subtotal = items.reduce((n, i) => n + i.price * i.quantity, 0);
   const currency = items[0]?.currency ?? "EGP";
-  const { discount, shipping, codFee, total } = totals({
+  const computed = totals({
     subtotal,
     shippingMethod,
     paymentMethod,
     promo,
   });
+  const shipping = shippingOverride ?? computed.shipping;
+  const { discount, codFee } = computed;
+  const total = Math.max(0, subtotal - discount + shipping + codFee);
 
   return (
     <aside className={cn("min-w-0 border border-line bg-ink-950 p-5 md:p-6", className)}>
@@ -81,12 +87,16 @@ export function OrderSummary({
             setError("");
             return;
           }
-          if (next !== PROMO_CODE) {
-            setError("Code not recognized");
-            return;
-          }
-          setError("");
-          onPromoChange(next);
+          setBusy(true);
+          void validatePromoCode(next).then((result) => {
+            setBusy(false);
+            if (!result.ok) {
+              setError(result.message);
+              return;
+            }
+            setError("");
+            onPromoChange(result.code);
+          });
         }}
       >
         <input
@@ -95,8 +105,8 @@ export function OrderSummary({
           placeholder="Promo code"
           className="min-h-11 flex-1 border border-r-0 border-line-strong bg-ink-1000 px-3 text-sm outline-none focus-visible:shadow-[var(--focus-ring)]"
         />
-        <Button type="submit" variant="secondary" className="min-h-11 px-4">
-          Apply
+        <Button type="submit" variant="secondary" className="min-h-11 px-4" disabled={busy}>
+          {busy ? "…" : "Apply"}
         </Button>
       </form>
       {error ? <p className="mt-2 nfr-label text-fg-1">{error}</p> : null}

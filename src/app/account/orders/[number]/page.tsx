@@ -3,22 +3,22 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { connection } from "next/server";
+import { getAccountOrder } from "@/app/actions/orders";
 import { AccountShell } from "@/components/account/AccountShell";
 import { OrderStatusBadge } from "@/components/account/OrderStatusBadge";
 import { OrderTracker } from "@/components/account/OrderTracker";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { getOrderByNumber } from "@/data/account";
 import { formatPrice } from "@/lib/catalog";
 
 type Props = { params: Promise<{ number: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { number } = await params;
-  const order = getOrderByNumber(number);
   return {
-    title: order ? `Order #${order.number}` : "Order",
+    title: `Order #${number.replace(/^#/, "")}`,
   };
 }
 
@@ -31,8 +31,9 @@ export default function AccountOrderDetailPage(props: Props) {
 }
 
 async function OrderDetail({ params }: Props) {
+  await connection();
   const { number } = await params;
-  const order = getOrderByNumber(number);
+  const order = await getAccountOrder(number);
   if (!order) notFound();
 
   return (

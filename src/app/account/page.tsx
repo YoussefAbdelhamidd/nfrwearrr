@@ -9,7 +9,9 @@ import { OrderTracker } from "@/components/account/OrderTracker";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { accountAddresses, accountOrders, firstNameFrom } from "@/data/account";
+import { listAddresses } from "@/app/actions/addresses";
+import { listAccountOrders } from "@/app/actions/orders";
+import { firstNameFrom } from "@/data/account";
 import { getProducts } from "@/lib/catalog-data";
 import { getCurrentUser } from "@/lib/session";
 
@@ -30,8 +32,9 @@ async function Dashboard() {
   await connection();
   const user = await getCurrentUser();
   const first = firstNameFrom(user?.name);
-  const latest = accountOrders[0];
-  const address = accountAddresses.find((a) => a.isDefault) ?? accountAddresses[0];
+  const [orders, addresses] = await Promise.all([listAccountOrders(), listAddresses()]);
+  const latest = orders[0] ?? null;
+  const address = addresses.find((a) => a.isDefault) ?? addresses[0] ?? null;
   const products = await getProducts().catch(() => []);
   const wish = products.slice(0, 3);
 
@@ -45,26 +48,40 @@ async function Dashboard() {
     >
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="border border-line p-5 lg:col-span-1">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="nfr-label text-fg-2">Latest order · #{latest.number}</p>
-            <OrderStatusBadge status={latest.status} />
-          </div>
-          <div className="mt-6">
-            <OrderTracker steps={latest.tracker} />
-          </div>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Badge tone="outline" className="gap-1.5">
-              <Icon name="layers" size={11} />
-              Pay on delivery
-            </Badge>
-            <Button
-              href={`/account/orders/${latest.number}`}
-              variant="secondary"
-              className="min-h-10 px-4 text-[11px]"
-            >
-              Track order →
-            </Button>
-          </div>
+          {latest ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="nfr-label text-fg-2">Latest order · #{latest.number}</p>
+                <OrderStatusBadge status={latest.status} />
+              </div>
+              <div className="mt-6">
+                <OrderTracker steps={latest.tracker} />
+              </div>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <Badge tone="outline" className="gap-1.5">
+                  <Icon name="layers" size={11} />
+                  {latest.paymentLabel}
+                </Badge>
+                <Button
+                  href={`/account/orders/${latest.number}`}
+                  variant="secondary"
+                  className="min-h-10 px-4 text-[11px]"
+                >
+                  Track order →
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="nfr-label text-fg-2">Latest order</p>
+              <p className="mt-4 text-sm text-fg-3">No orders yet.</p>
+              <div className="mt-6">
+                <Button href="/shop" variant="secondary" className="min-h-10 px-4 text-[11px]">
+                  Shop the drop →
+                </Button>
+              </div>
+            </>
+          )}
         </section>
 
         <section className="border border-line p-5">
@@ -112,7 +129,9 @@ async function Dashboard() {
             </Link>
           </div>
           <p className="mt-4 text-sm text-fg-1">
-            {address.name} · {address.lines.join(", ")}
+            {address
+              ? `${address.name} · ${address.lines.join(", ")}`
+              : "No saved addresses yet."}
           </p>
         </section>
 

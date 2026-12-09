@@ -79,6 +79,7 @@ export async function placeOrder(input: {
   email?: string;
   paymentMethod: "cod" | "instapay";
   idempotencyKey: string;
+  promoCode?: string | null;
   attribution?: Record<string, unknown>;
 }): Promise<CheckoutResult> {
   if (!input.items.length) return { ok: false, message: "Your bag is empty." };
@@ -137,6 +138,7 @@ export async function placeOrder(input: {
           ...input.shipping,
           country_code: input.shipping.country_code || "EG",
         },
+        promo_code: input.promoCode || undefined,
       },
     }, ctx);
 

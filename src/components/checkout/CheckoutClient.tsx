@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { placeOrder } from "@/app/actions/checkout";
+import { quoteShipping } from "@/app/actions/shipping";
 import { useCart } from "@/components/cart/CartProvider";
 import { CheckoutChrome } from "@/components/checkout/CheckoutChrome";
 import { OrderSummary } from "@/components/checkout/OrderSummary";
@@ -46,6 +47,7 @@ export function CheckoutClient() {
   const [message, setMessage] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [payError, setPayError] = useState(false);
+  const [zoneFee, setZoneFee] = useState<number | null>(null);
   const idempotencyKey = useRef<string | null>(null);
 
   useEffect(() => {
@@ -58,18 +60,37 @@ export function CheckoutClient() {
     sessionStorage.setItem(CHECKOUT_STORAGE_KEY, JSON.stringify(draft));
   }, [draft, hydrated]);
 
+  useEffect(() => {
+    if (!hydrated || !draft.governorate.trim()) return;
+    let cancelled = false;
+    void quoteShipping({
+      governorate: draft.governorate,
+      area: draft.postal || undefined,
+    }).then((result) => {
+      if (cancelled || !result.ok) return;
+      setZoneFee(result.quote.fee);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [draft.governorate, draft.postal, hydrated]);
+
   const currency = items[0]?.currency ?? "EGP";
   const subtotal = items.reduce((n, i) => n + i.price * i.quantity, 0);
-  const { total } = useMemo(
-    () =>
-      totals({
-        subtotal,
-        shippingMethod: draft.shippingMethod,
-        paymentMethod: draft.paymentMethod,
-        promo: draft.promo,
-      }),
-    [draft.paymentMethod, draft.promo, draft.shippingMethod, subtotal],
-  );
+  const { total } = useMemo(() => {
+    const base = totals({
+      subtotal,
+      shippingMethod: draft.shippingMethod,
+      paymentMethod: draft.paymentMethod,
+      promo: draft.promo,
+    });
+    const shipping = zoneFee ?? base.shipping;
+    return {
+      ...base,
+      shipping,
+      total: Math.max(0, subtotal - base.discount + shipping + base.codFee),
+    };
+  }, [draft.paymentMethod, draft.promo, draft.shippingMethod, subtotal, zoneFee]);
 
   function patch(partial: Partial<CheckoutDraft>) {
     setDraft((d) => ({ ...d, ...partial }));
@@ -103,6 +124,7 @@ export function CheckoutClient() {
       paymentMethod={draft.paymentMethod}
       promo={draft.promo}
       onPromoChange={(promo) => patch({ promo })}
+      shippingOverride={zoneFee}
       className="lg:sticky lg:top-8"
     />
   );
@@ -111,12 +133,14 @@ export function CheckoutClient() {
     SHIPPING_METHODS.find((m) => m.id === draft.shippingMethod)?.label ?? "Standard";
   const shipDetail =
     SHIPPING_METHODS.find((m) => m.id === draft.shippingMethod)?.detail ?? "";
-  const shipPrice = totals({
-    subtotal,
-    shippingMethod: draft.shippingMethod,
-    paymentMethod: draft.paymentMethod,
-    promo: draft.promo,
-  }).shipping;
+  const shipPrice =
+    zoneFee ??
+    totals({
+      subtotal,
+      shippingMethod: draft.shippingMethod,
+      paymentMethod: draft.paymentMethod,
+      promo: draft.promo,
+    }).shipping;
 
   async function submitOrder() {
     setBusy(true);
@@ -152,6 +176,7 @@ export function CheckoutClient() {
       email: draft.email,
       paymentMethod: draft.paymentMethod === "cod" ? "cod" : "instapay",
       idempotencyKey: idempotencyKey.current,
+      promoCode: draft.promo,
       attribution: readAttribution(),
     });
 

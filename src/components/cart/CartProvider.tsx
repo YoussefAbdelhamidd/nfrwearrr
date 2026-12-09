@@ -8,6 +8,8 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { syncRemoteCart } from "@/app/actions/cart";
+import { UI_ONLY } from "@/lib/ui-mode";
 
 export type CartItem = {
   productId: string;
@@ -82,6 +84,11 @@ function writeStoredCart(items: CartItem[]) {
   cachedItems = next;
   localStorage.setItem(STORAGE_KEY, raw);
   window.dispatchEvent(new Event(CART_EVENT));
+  if (!UI_ONLY) {
+    void syncRemoteCart(
+      next.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
+    );
+  }
 }
 
 function subscribeCart(onStoreChange: () => void) {
