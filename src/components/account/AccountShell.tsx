@@ -35,7 +35,7 @@ export function AccountShell({
           ))}
         </nav>
 
-        <h1 className="font-display nfr-display-m mt-6 max-w-[18ch] text-glow">
+        <h1 className="font-display mt-6 text-[clamp(28px,8.6vw,40px)] leading-[0.92] text-glow md:text-[clamp(40px,5vw,72px)]">
           {title}
         </h1>
 
