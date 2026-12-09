@@ -1,6 +1,5 @@
 import Image from "next/image";
 import { cn } from "@/lib/cn";
-import { SmokeBand } from "@/components/ui/Atmosphere";
 
 type Props = {
   src: string;
@@ -11,7 +10,6 @@ type Props = {
   className?: string;
   /** Soft wash so live HTML covers baked screenshot text */
   fade?: "left" | "bottom" | "both" | "none";
-  smoke?: boolean;
 };
 
 export function HeroBackdrop({
@@ -21,7 +19,6 @@ export function HeroBackdrop({
   priority,
   className,
   fade = "left",
-  smoke = false,
 }: Props) {
   return (
     <div className={cn("absolute inset-0 overflow-hidden bg-ink-1000", className)}>
@@ -52,7 +49,6 @@ export function HeroBackdrop({
           }}
         />
       ) : null}
-      {smoke ? <SmokeBand variant="hero" className="bottom-0" /> : null}
     </div>
   );
 }

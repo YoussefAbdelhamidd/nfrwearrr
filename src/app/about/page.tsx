@@ -16,27 +16,27 @@ const pillars = [
   { n: "03", title: "Control", copy: "Monochrome, minimal, intentional." },
 ];
 
-const craft = [
+const craft: { title: string; copy: string; image: { src: string; alt: string }; eye?: boolean }[] = [
   {
     title: "400 GSM",
     copy: "Heavyweight fleece texture.",
-    image: assets.pack.craft[0],
+    image: assets.photos.fabric1,
   },
   {
     title: "Oversized",
     copy: "Dropped shoulders, boxy body.",
-    image: assets.pack.craft[1],
+    image: assets.photos.hoodieBlack,
   },
   {
     title: "Made to endure",
     copy: "Double-needle seams. Eye that holds.",
-    image: assets.pack.craft[2],
+    image: assets.photos.sleeve,
+    eye: true,
   },
 ];
 
 export default function AboutPage() {
-  const hero = assets.pack.aboutHero;
-  const storyImage = assets.pack.aboutHero;
+  const hero = assets.photos.model1;
 
   return (
     <>
@@ -50,9 +50,7 @@ export default function AboutPage() {
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-ink-1000/55 to-ink-1000/30" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40">
-          <SmokeBand variant="bottom" />
-        </div>
+        <SmokeBand className="bottom-0 left-0 right-0 !absolute" />
         <div className="relative z-10 mx-auto flex min-h-[70vh] max-w-[var(--content-max)] flex-col justify-end px-[var(--gutter)] pb-16 pt-28">
           <p className="nfr-label text-fg-3">About NFR</p>
           <h1 className="font-display nfr-display-l mt-4 max-w-[14ch] text-glow">
@@ -96,15 +94,6 @@ export default function AboutPage() {
       </section>
 
       <section className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] py-16">
-        <div className="relative mb-10 hidden aspect-[21/7] overflow-hidden border border-line md:block">
-          <Image
-            src={storyImage.src}
-            alt={storyImage.alt}
-            fill
-            className="object-cover object-[60%_center] grayscale"
-            sizes="1200px"
-          />
-        </div>
         <div className="grid gap-4 md:grid-cols-3">
           {craft.map((item) => (
             <figure key={item.title} className="border border-line bg-ink-900">
@@ -113,9 +102,18 @@ export default function AboutPage() {
                   src={item.image.src}
                   alt={item.image.alt}
                   fill
-                  className="object-cover grayscale"
+                  className="object-cover"
                   sizes="(max-width:768px) 100vw, 33vw"
                 />
+                {item.eye ? (
+                  <Image
+                    src={assets.brand.eye.src}
+                    alt=""
+                    width={64}
+                    height={49}
+                    className="absolute right-[18%] top-[34%] w-14 opacity-95 [filter:var(--eye-filter)]"
+                  />
+                ) : null}
               </div>
               <figcaption className="p-4">
                 <p className="nfr-label text-fg-1">{item.title}</p>
@@ -127,9 +125,6 @@ export default function AboutPage() {
       </section>
 
       <section className="relative overflow-hidden border-t border-line py-24 text-center">
-        <div className="pointer-events-none absolute inset-0">
-          <SmokeBand variant="bottom" />
-        </div>
         <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)]">
           <BrandMark size={36} href={null} className="mx-auto justify-center" />
           <h2 className="font-display nfr-display-m mt-8 text-glow">Wear the instinct.</h2>

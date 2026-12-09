@@ -29,7 +29,7 @@ export function BrandMark({
         width={size}
         height={Math.round(size * 0.77)}
         className="nfr-eye shrink-0"
-        style={{ filter: "var(--glow-eye)" }}
+        style={{ filter: "var(--eye-filter)" }}
         unoptimized
         aria-hidden
       />

@@ -22,7 +22,7 @@ export function ProductForm({ product }: { product?: Product }) {
           name="description"
           defaultValue={product?.description}
           rows={4}
-          className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-gold"
+          className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-fg-1"
         />
       </label>
       <label className="block text-xs uppercase tracking-wider text-muted">
@@ -31,7 +31,7 @@ export function ProductForm({ product }: { product?: Product }) {
           name="care_instructions"
           defaultValue={product?.details.join("\n")}
           rows={3}
-          className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-gold"
+          className="mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-fg-1"
         />
       </label>
       <label className="block text-xs uppercase tracking-wider text-muted">
@@ -46,14 +46,14 @@ export function ProductForm({ product }: { product?: Product }) {
         </select>
       </label>
       <label className="flex items-center gap-2 text-sm text-muted">
-        <input type="checkbox" name="is_featured" defaultChecked={product?.featured} className="accent-[#c5a369]" />
+        <input type="checkbox" name="is_featured" defaultChecked={product?.featured} className="accent-white" />
         Featured
       </label>
       <label className="flex items-center gap-2 text-sm text-muted">
-        <input type="checkbox" name="is_new" defaultChecked={product?.badge === "NEW"} className="accent-[#c5a369]" />
+        <input type="checkbox" name="is_new" defaultChecked={product?.badge === "NEW"} className="accent-white" />
         New
       </label>
-      {state.message ? <p className="text-sm text-gold">{state.message}</p> : null}
+      {state.message ? <p className="text-sm text-fg-1">{state.message}</p> : null}
       <Button type="submit" variant="filled" disabled={pending}>
         {pending ? "Saving…" : product ? "Save product" : "Create product"}
       </Button>
@@ -79,7 +79,7 @@ function Field({
         name={name}
         defaultValue={defaultValue}
         required={required}
-        className="mt-1 min-h-11 w-full border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-gold"
+        className="mt-1 min-h-11 w-full border border-border bg-background px-3 text-sm text-foreground outline-none focus:border-fg-1"
       />
     </label>
   );

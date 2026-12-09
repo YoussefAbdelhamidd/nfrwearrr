@@ -10,26 +10,28 @@ import { AnalyticsBeacon } from "./AnalyticsBeacon";
 export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <Providers>
-      <Atmosphere />
-      <div className="relative z-[2] flex min-h-full flex-1 flex-col">
-        <Suspense
-          fallback={
-            <div className="border-b border-line bg-ink-1000">
-              <div className="h-9" />
-              <div className="h-16 lg:h-[72px]" />
-            </div>
-          }
-        >
-          <ChromeGate>
-            <AuthedHeader />
-          </ChromeGate>
-        </Suspense>
-        <main className="flex-1">{children}</main>
-        <Suspense fallback={null}>
-          <ChromeGate hideOnAuth>
-            <Footer />
-          </ChromeGate>
-        </Suspense>
+      <div className="relative flex min-h-full flex-1 flex-col">
+        <Atmosphere />
+        <div className="relative z-[2] flex min-h-full flex-1 flex-col">
+          <Suspense
+            fallback={
+              <div className="border-b border-line bg-ink-1000">
+                <div className="h-9" />
+                <div className="h-16 lg:h-[72px]" />
+              </div>
+            }
+          >
+            <ChromeGate>
+              <AuthedHeader />
+            </ChromeGate>
+          </Suspense>
+          <main className="flex-1">{children}</main>
+          <Suspense fallback={null}>
+            <ChromeGate hideOnAuth>
+              <Footer />
+            </ChromeGate>
+          </Suspense>
+        </div>
       </div>
       <Suspense fallback={null}>
         <AnalyticsBeacon />

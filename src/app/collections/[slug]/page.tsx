@@ -42,7 +42,7 @@ function CollectionInterlude() {
   return (
     <section className="relative col-span-full min-h-[200px] overflow-hidden border border-line md:min-h-[240px]">
       <Image
-        src={assets.shop.collectionHero.src}
+        src={assets.photos.model2.src}
         alt=""
         fill
         quality={85}

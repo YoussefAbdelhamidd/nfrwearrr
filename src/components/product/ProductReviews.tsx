@@ -30,7 +30,7 @@ const PLACEHOLDER_REVIEWS: Review[] = [
     size: "L",
     fit: "True to size",
     verified: true,
-    photos: ["/nfr/assets/enhanced/hood-logo-detail.png"],
+    photos: ["/images/detail-sleeve.jpg"],
   },
   {
     id: "2",

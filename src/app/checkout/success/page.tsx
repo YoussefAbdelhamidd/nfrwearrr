@@ -7,7 +7,6 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
-import { SmokeBand } from "@/components/ui/Atmosphere";
 
 export default function CheckoutSuccessPage() {
   return (
@@ -44,11 +43,6 @@ function SuccessContent() {
           </p>
         </div>
       </header>
-
-      <div className="pointer-events-none absolute inset-0">
-        <SmokeBand variant="top" />
-        <SmokeBand variant="bottom" />
-      </div>
 
       <div className="relative z-10 mx-auto max-w-2xl px-[var(--gutter)] py-16 text-center md:py-24">
         <span className="inline-flex size-14 items-center justify-center rounded-full border border-fg-1 text-fg-1 shadow-[var(--glow-sm)]">

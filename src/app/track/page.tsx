@@ -75,8 +75,8 @@ function TrackForm() {
 
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
-      <p className="text-[11px] uppercase tracking-[0.22em] text-gold">NFR — Orders</p>
-      <h1 className="mt-3 font-display text-4xl tracking-wide text-gold">TRACK ORDER</h1>
+      <p className="text-[11px] uppercase tracking-[0.22em] text-fg-1">NFR — Orders</p>
+      <h1 className="mt-3 font-display text-4xl tracking-wide text-fg-1">TRACK ORDER</h1>
       <p className="mt-4 text-sm text-muted">
         Enter the tracking token from your checkout confirmation.
       </p>
@@ -87,7 +87,7 @@ function TrackForm() {
           <input
             value={token}
             onChange={(e) => setToken(e.target.value)}
-            className="mt-1 w-full border border-border bg-surface px-3 py-3 text-sm text-foreground outline-none focus:border-gold"
+            className="mt-1 w-full border border-border bg-surface px-3 py-3 text-sm text-foreground outline-none focus:border-fg-1"
             required
           />
         </label>
@@ -100,7 +100,7 @@ function TrackForm() {
 
       {order ? (
         <div className="mt-8 border border-border bg-surface p-5">
-          <p className="font-display text-2xl text-gold">{String(order.order_number ?? "")}</p>
+          <p className="font-display text-2xl text-fg-1">{String(order.order_number ?? "")}</p>
           <p className="mt-2 text-sm uppercase tracking-wider text-muted">
             Status: {String(order.status ?? "").replaceAll("_", " ")}
           </p>
@@ -123,7 +123,7 @@ function TrackForm() {
 
           {needsProof ? (
             <div className="mt-6 space-y-3 border-t border-border pt-5">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-gold">InstaPay proof</p>
+              <p className="text-[11px] uppercase tracking-[0.16em] text-fg-1">InstaPay proof</p>
               <p className="text-xs text-muted">
                 Transfer to the published NFR InstaPay destination, then upload reference + evidence.
               </p>
@@ -131,7 +131,7 @@ function TrackForm() {
                 value={proofRef}
                 onChange={(e) => setProofRef(e.target.value)}
                 placeholder="Transfer reference"
-                className="w-full border border-border bg-background px-3 py-2 text-sm outline-none focus:border-gold"
+                className="w-full border border-border bg-background px-3 py-2 text-sm outline-none focus:border-fg-1"
               />
               <input
                 type="file"
@@ -142,7 +142,7 @@ function TrackForm() {
               <Button type="button" variant="filled" className="w-full" disabled={busy} onClick={() => void uploadProof()}>
                 Upload proof
               </Button>
-              {proofMessage ? <p className="text-xs text-gold">{proofMessage}</p> : null}
+              {proofMessage ? <p className="text-xs text-fg-1">{proofMessage}</p> : null}
             </div>
           ) : null}
         </div>

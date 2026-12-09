@@ -622,7 +622,7 @@ function EmptyState({ onClear }: { onClear: () => void }) {
         width={72}
         height={56}
         className="opacity-90"
-        style={{ filter: "var(--glow-eye)" }}
+        style={{ filter: "var(--eye-filter)" }}
         unoptimized
       />
       <h2 className="font-display nfr-display-s mt-8 text-glow">Nothing in the shadows</h2>

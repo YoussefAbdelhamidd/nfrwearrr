@@ -113,10 +113,6 @@ export function SearchOverlay() {
       aria-modal="true"
       aria-label="Search"
     >
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[420px]">
-        <div className="nfr-smoke nfr-smoke-bottom" />
-      </div>
-
       <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-16 pt-6">
         <div className="flex items-center gap-4 border-b border-line pb-4 md:gap-8">
           <div className="hidden md:block">

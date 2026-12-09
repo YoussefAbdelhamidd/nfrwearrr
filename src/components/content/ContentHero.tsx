@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SmokeBand } from "@/components/ui/Atmosphere";
 import { cn } from "@/lib/cn";
 
 type Crumb = { label: string; href?: string };
@@ -23,9 +22,6 @@ export function ContentHero({
 }) {
   return (
     <div className={cn("relative overflow-hidden", className)}>
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[360px]">
-        <SmokeBand variant="top" />
-      </div>
       <div
         className={cn(
           "relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pt-8 md:pt-10",

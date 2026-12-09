@@ -33,12 +33,12 @@ export const shopMegaLinks = {
     {
       label: "NEW: SHADOW COMBAT →",
       href: "/collections/shadow-combat",
-      image: "/nfr/assets/pack/shadow-banner.jpg",
+      image: "/images/model-1.jpg",
     },
     {
       label: "CORE ESSENTIALS →",
       href: "/collections/core",
-      image: "/nfr/assets/pack/product-card-1.jpg",
+      image: "/images/p-hoodie-black.jpg",
     },
   ],
 } as const;

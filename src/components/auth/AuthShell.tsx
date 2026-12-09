@@ -21,7 +21,7 @@ export function AuthShell({
       {/* Mobile: slim photo strip under the header */}
       <div className="relative h-[92px] overflow-hidden border-b border-line lg:hidden">
         <Image
-          src={assets.shop.authPortrait.src}
+          src={assets.photos.model2.src}
           alt=""
           fill
           className="object-cover object-[50%_18%]"
@@ -33,15 +33,15 @@ export function AuthShell({
 
       <aside className="relative hidden overflow-hidden border-r border-line lg:block">
         <Image
-          src={assets.shop.authPortrait.src}
-          alt={assets.shop.authPortrait.alt}
+          src={assets.photos.model2.src}
+          alt={assets.photos.model2.alt}
           fill
           className="object-cover object-[50%_30%]"
           sizes="50vw"
           priority
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-ink-1000/25 to-transparent" />
-        <SmokeBand variant="hero" className="bottom-0 left-0 right-0 !absolute opacity-60" />
+        <SmokeBand className="bottom-0 left-0 right-0 !absolute" />
         <div className="absolute inset-x-0 bottom-0 p-10 xl:p-14">
           <p className="nfr-label text-fg-1">NFR Members</p>
           <p className="font-display mt-4 max-w-[7em] text-[clamp(44px,5.3vw,78px)] leading-[0.95] text-glow">
@@ -54,10 +54,6 @@ export function AuthShell({
       </aside>
 
       <section className="relative flex flex-col justify-center px-5 py-10 md:px-12 lg:px-16 xl:px-20">
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[320px]">
-          <SmokeBand variant="bottom" className="!opacity-50" />
-        </div>
-
         <div className="relative z-10 mx-auto w-full max-w-[430px]">
           <p className="nfr-label text-fg-1">{eyebrow}</p>
           <h1 className="font-display nfr-display-s mt-3 text-glow">{title}</h1>

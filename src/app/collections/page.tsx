@@ -7,7 +7,6 @@ import { redirect } from "next/navigation";
 import { fallbackCollections, presentCollection } from "@/data/collections";
 import { getCollectionProducts, getCollections } from "@/lib/catalog-data";
 import type { CollectionSummary } from "@/lib/catalog";
-import { SmokeBand } from "@/components/ui/Atmosphere";
 
 export const metadata: Metadata = {
   title: "Collections",
@@ -58,10 +57,6 @@ async function CollectionsIndex({
 
   return (
     <div className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[260px]">
-        <SmokeBand variant="top" />
-      </div>
-
       <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-16 pt-10 md:pt-12">
         <nav aria-label="Breadcrumb" className="nfr-label text-fg-3">
           <ol className="flex gap-2">

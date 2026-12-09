@@ -200,10 +200,6 @@ export function MobileDrawer({ open, onClose, user }: Props) {
           </p>
           <p className="nfr-label text-fg-3">EGP · EN</p>
         </div>
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[220px]">
-          <div className="nfr-smoke nfr-smoke-bottom !opacity-40" />
-        </div>
       </div>
     </div>
   );
