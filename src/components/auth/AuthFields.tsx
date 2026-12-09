@@ -8,6 +8,7 @@ export function AuthField({
   name,
   type = "text",
   autoComplete,
+  inputMode,
   required,
   error,
   defaultValue,
@@ -20,6 +21,7 @@ export function AuthField({
   name: string;
   type?: string;
   autoComplete?: string;
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   required?: boolean;
   error?: string;
   defaultValue?: string;
@@ -43,6 +45,7 @@ export function AuthField({
           name={name}
           type={isPassword && show ? "text" : type}
           autoComplete={autoComplete}
+          inputMode={inputMode}
           required={required}
           defaultValue={value === undefined ? defaultValue : undefined}
           value={value}
