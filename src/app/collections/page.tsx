@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { fallbackCollections, presentCollection } from "@/data/collections";
+import { assets } from "@/data/assets";
 import { getCollectionProducts, getCollections } from "@/lib/catalog-data";
 import type { CollectionSummary } from "@/lib/catalog";
 
@@ -80,7 +81,7 @@ async function CollectionsIndex({
             collection={featured}
             count={featured.count}
             featured
-            className="mt-10 min-h-[380px] md:min-h-[460px]"
+            className="mt-8 min-h-[380px] md:min-h-[520px] lg:min-h-[620px]"
           />
         ) : null}
 
@@ -91,7 +92,7 @@ async function CollectionsIndex({
                 key={item.slug}
                 collection={item}
                 count={item.count}
-                className="min-h-[320px] md:min-h-[380px]"
+                className="min-h-[320px] md:min-h-[440px] lg:min-h-[500px]"
               />
             ))}
           </div>
@@ -126,6 +127,15 @@ function CollectionCard({
         className="object-cover transition-transform duration-[var(--dur-base)] group-hover:scale-[1.03]"
         sizes={featured ? "100vw" : "50vw"}
       />
+      {presentation.eyeMark ? (
+        <Image
+          src={assets.brand.eye.src}
+          alt=""
+          width={96}
+          height={74}
+          className="absolute left-1/2 top-[38%] w-[18%] max-w-[120px] -translate-x-1/2 [filter:var(--eye-filter)]"
+        />
+      ) : null}
       <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-ink-1000/50 to-ink-1000/20" />
       <div className="absolute inset-0 flex flex-col justify-end p-6 md:p-8">
         <p className="nfr-label text-fg-2">{presentation.eyebrow}</p>
@@ -139,11 +149,9 @@ function CollectionCard({
         <p className="mt-3 nfr-label text-fg-2">
           {presentation.tagline || collection.description}
         </p>
-        <div className="mt-6 flex items-center justify-between gap-4">
-          <span className="nfr-label text-fg-3">
-            {count > 0 ? `${count} pieces` : "Explore"}
-          </span>
-          <span className="nfr-label text-fg-1 underline-offset-4 group-hover:underline">
+        <div className="mt-6 flex items-center gap-6">
+          {count > 0 ? <span className="nfr-label text-fg-3">{count} pieces</span> : null}
+          <span className="nfr-label border-b border-fg-1 pb-1 text-fg-1 transition-shadow group-hover:shadow-[0_6px_10px_-8px_#fff]">
             Explore →
           </span>
         </div>
