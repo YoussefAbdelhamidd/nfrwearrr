@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { requestPasswordReset } from "@/app/actions/password";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { AuthField } from "@/components/auth/AuthFields";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
 export default function ForgotPasswordPage() {
+  const router = useRouter();
   const [error, setError] = useState("");
-  const [done, setDone] = useState(false);
   const [pending, setPending] = useState(false);
-  const [email, setEmail] = useState("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -21,25 +22,28 @@ export default function ForgotPasswordPage() {
       return;
     }
     setError("");
-    setEmail(value);
     setPending(true);
-    await new Promise((r) => setTimeout(r, 500));
+    const result = await requestPasswordReset(value);
     setPending(false);
-    setDone(true);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    router.push(`/reset-password?email=${encodeURIComponent(value)}`);
   }
 
   return (
     <AuthShell
       eyebrow="Account recovery"
       title="Forgot password"
-      description="Enter your email and we'll send a link to reset your password. The link expires in 30 minutes."
+      description="Enter your email and we’ll send a 6-digit code to reset your password. The code expires in 15 minutes."
       footer={
         <Link href="/login" className="nfr-label text-fg-1 hover:text-fg-2">
           ← Back to log in
         </Link>
       }
     >
-      <form onSubmit={onSubmit} className="space-y-5" noValidate>
+      <form onSubmit={onSubmit} className="space-y-5">
         <AuthField
           label="Email"
           name="email"
@@ -47,23 +51,16 @@ export default function ForgotPasswordPage() {
           autoComplete="email"
           required
           error={error}
+          placeholder="you@email.com"
         />
         <Button type="submit" variant="primary" className="w-full" loading={pending} disabled={pending}>
-          {pending ? "Sending…" : "Send reset link"}
+          {pending ? "Sending…" : "Send reset code"}
         </Button>
+        <p className="inline-flex items-center gap-2 text-[12px] text-fg-3">
+          <Icon name="mail" size={14} />
+          Check spam if it doesn’t arrive in a minute.
+        </p>
       </form>
-      {done ? (
-        <div
-          className="mt-6 flex gap-3 border border-line bg-ink-900 px-4 py-4 text-sm text-fg-2"
-          role="status"
-        >
-          <Icon name="mail" className="mt-0.5 shrink-0 text-fg-1" />
-          <p>
-            Check your inbox — if an account exists for {email}, a reset link is on its
-            way. (Email provider not configured yet.)
-          </p>
-        </div>
-      ) : null}
     </AuthShell>
   );
 }

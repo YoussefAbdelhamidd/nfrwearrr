@@ -12,18 +12,18 @@
 export const TOKEN_COOKIE = "nfr_token";
 export const GUEST_CART_COOKIE = "nfr_guest_token";
 
-const DEFAULT_CATALOG = "http://127.0.0.1:8000/api/v1";
+/** Live Laravel API (EthioDeploy). No env override. */
+export const API_ORIGIN = "https://nfr-backend.ethiodeploy.app";
+export const CATALOG_API_BASE = `${API_ORIGIN}/api/v1`;
+export const AUTH_API_BASE = `${API_ORIGIN}/api`;
 
 export function catalogBase() {
-  return (process.env.NEXT_PUBLIC_API_URL ?? DEFAULT_CATALOG).replace(/\/$/, "");
+  return CATALOG_API_BASE;
 }
 
 /** Bearer auth and admin routes live on `/api`, beside the versioned catalog. */
 export function authBase() {
-  const catalog = catalogBase();
-  if (catalog.endsWith("/api/v1")) return catalog.slice(0, -"/v1".length);
-  if (catalog.endsWith("/api")) return catalog;
-  return `${catalog}/api`;
+  return AUTH_API_BASE;
 }
 
 export class ApiError extends Error {

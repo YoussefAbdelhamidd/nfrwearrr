@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { ContentHero } from "@/components/content/ContentHero";
 import { SizeGuideClient } from "@/components/content/SizeGuideClient";
+import { getSizeCharts } from "@/lib/content-data";
 
 export const metadata: Metadata = {
   title: "Size guide",
@@ -8,6 +11,17 @@ export const metadata: Metadata = {
 };
 
 export default function SizeGuidePage() {
+  return (
+    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+      <SizeGuide />
+    </Suspense>
+  );
+}
+
+async function SizeGuide() {
+  await connection();
+  const charts = await getSizeCharts();
+
   return (
     <>
       <ContentHero
@@ -20,7 +34,7 @@ export default function SizeGuidePage() {
         ]}
       />
       <div className="mt-10">
-        <SizeGuideClient />
+        <SizeGuideClient charts={charts} />
       </div>
     </>
   );

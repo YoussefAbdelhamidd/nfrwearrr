@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useActionState, useMemo, useState } from "react";
+import { updatePassword } from "@/app/actions/account";
+import { emptyAuthState } from "@/lib/auth";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
@@ -21,10 +23,7 @@ function StrengthChecks({ value }: { value: string }) {
       {checks.map((c) => (
         <li
           key={c.label}
-          className={cn(
-            "flex items-center gap-2 text-[12px]",
-            c.ok ? "text-fg-1" : "text-fg-3",
-          )}
+          className={cn("flex items-center gap-2 text-[12px]", c.ok ? "text-fg-1" : "text-fg-3")}
         >
           <Icon name="check" size={12} />
           {c.label}
@@ -36,30 +35,36 @@ function StrengthChecks({ value }: { value: string }) {
 
 function PasswordField({
   id,
+  name,
   label,
   value,
   onChange,
   autoComplete,
+  error,
   children,
 }: {
   id: string;
+  name: string;
   label: string;
   value: string;
   onChange: (v: string) => void;
   autoComplete: string;
+  error?: string;
   children?: React.ReactNode;
 }) {
   const [show, setShow] = useState(false);
   return (
-    <Field label={label} htmlFor={id}>
+    <Field label={label} htmlFor={id} error={error}>
       <div className="relative">
         <Input
           id={id}
+          name={name}
           type={show ? "text" : "password"}
           value={value}
           onChange={(e) => onChange(e.target.value)}
           autoComplete={autoComplete}
           className="pr-16"
+          required
         />
         <button
           type="button"
@@ -75,55 +80,48 @@ function PasswordField({
 }
 
 export function PasswordForm() {
+  const [state, action, pending] = useActionState(updatePassword, emptyAuthState);
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
   const [confirm, setConfirm] = useState("");
   const [allDevices, setAllDevices] = useState(true);
-  const [message, setMessage] = useState<string | null>(null);
-
-  function submit(e: FormEvent) {
-    e.preventDefault();
-    if (next !== confirm) {
-      setMessage("New passwords do not match.");
-      return;
-    }
-    if (next.length < 8 || !/\d/.test(next) || !/[^A-Za-z0-9]/.test(next)) {
-      setMessage("Choose a stronger password.");
-      return;
-    }
-    void allDevices;
-    setMessage("Password updated.");
-  }
 
   return (
-    <form onSubmit={submit} className="max-w-xl space-y-5">
+    <form action={action} className="max-w-xl space-y-5">
       <PasswordField
         id="current"
+        name="current_password"
         label="Current password"
         value={current}
         onChange={setCurrent}
         autoComplete="current-password"
+        error={state.fieldErrors.current_password}
       />
       <PasswordField
         id="next"
+        name="password"
         label="New password"
         value={next}
         onChange={setNext}
         autoComplete="new-password"
+        error={state.fieldErrors.password}
       >
         <StrengthChecks value={next} />
       </PasswordField>
       <PasswordField
         id="confirm"
+        name="password_confirmation"
         label="Confirm new password"
         value={confirm}
         onChange={setConfirm}
         autoComplete="new-password"
+        error={state.fieldErrors.password_confirmation}
       />
 
       <label className="flex items-center gap-3 text-sm text-fg-2">
         <input
           type="checkbox"
+          name="logout_others"
           checked={allDevices}
           onChange={(e) => setAllDevices(e.target.checked)}
           className="size-4 appearance-none border border-line-strong checked:border-fg-1 checked:bg-fg-1"
@@ -131,9 +129,11 @@ export function PasswordForm() {
         Log out of all other devices
       </label>
 
-      {message ? <p className="nfr-label text-fg-1">{message}</p> : null}
+      {state.message ? <p className="nfr-label text-fg-1">{state.message}</p> : null}
 
-      <Button type="submit">Update password</Button>
+      <Button type="submit" disabled={pending}>
+        {pending ? "Updating…" : "Update password"}
+      </Button>
     </form>
   );
 }

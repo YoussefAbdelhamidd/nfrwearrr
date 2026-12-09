@@ -8,6 +8,7 @@ import { getAccountOrder } from "@/app/actions/orders";
 import { AccountShell } from "@/components/account/AccountShell";
 import { OrderStatusBadge } from "@/components/account/OrderStatusBadge";
 import { OrderTracker } from "@/components/account/OrderTracker";
+import { ReturnRequestClient } from "@/components/account/ReturnRequestClient";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -163,10 +164,12 @@ async function OrderDetail({ params }: Props) {
         </div>
       </div>
 
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button href="/contact" variant="secondary">
-          Request a return
-        </Button>
+      <div className="mt-8 space-y-4">
+        <ReturnRequestClient
+          orderId={order.id}
+          orderStatus={order.status}
+          items={order.items}
+        />
         <Button href="/contact" variant="secondary">
           Need help?
         </Button>

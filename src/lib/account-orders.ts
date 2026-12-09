@@ -32,6 +32,7 @@ type ApiOrder = {
     grand_total?: string | number;
   };
   items?: Array<{
+    id?: number | string;
     sku?: string;
     name?: string;
     color?: string;
@@ -146,7 +147,7 @@ function buildTracker(order: ApiOrder): TrackerStep[] {
 
 function mapItems(order: ApiOrder): AccountOrderItem[] {
   return (order.items ?? []).map((item, index) => ({
-    id: `${order.id ?? "order"}-${index}`,
+    id: String(item.id ?? `${order.id ?? "order"}-${index}`),
     name: item.name || item.sku || "Item",
     size: item.size || "—",
     qty: Number(item.quantity ?? 1),

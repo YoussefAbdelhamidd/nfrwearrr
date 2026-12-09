@@ -3,29 +3,32 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { removeFromWishlist, type WishlistEntry } from "@/app/actions/wishlist";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
-import { Icon } from "@/components/ui/Icon";
-import { formatPrice, type Product } from "@/lib/catalog";
+import { formatPrice } from "@/lib/catalog";
 
-type WishItem = {
-  product: Product;
-  status: "ok" | "sold_out" | "low_stock";
-};
-
-export function WishlistClient({ items: initial }: { items: WishItem[] }) {
+export function WishlistClient({ items: initial }: { items: WishlistEntry[] }) {
   const { addItem } = useCart();
   const [items, setItems] = useState(initial);
+  const [message, setMessage] = useState<string | null>(null);
   const count = items.length;
-
   const heading = useMemo(() => `Wishlist (${count})`, [count]);
 
-  function remove(id: string) {
-    setItems((rows) => rows.filter((r) => r.product.id !== id));
+  async function remove(entry: WishlistEntry) {
+    const result = await removeFromWishlist({
+      wishlistId: entry.id,
+      productId: entry.productId,
+    });
+    if (!result.ok) {
+      setMessage(result.message);
+      return;
+    }
+    setItems((rows) => rows.filter((r) => r.id !== entry.id));
   }
 
-  function moveToBag(item: WishItem) {
+  function moveToBag(item: WishlistEntry) {
     const variant = item.product.variants.find((v) => v.inStock) ?? item.product.variants[0];
     if (!variant || item.status === "sold_out") return;
     const visual = item.product.cardImage ?? item.product.images[0];
@@ -41,12 +44,13 @@ export function WishlistClient({ items: initial }: { items: WishItem[] }) {
       size: variant.sizeName,
       color: variant.colorName,
     });
-    remove(item.product.id);
+    void remove(item);
   }
 
   return (
     <div>
       <p className="sr-only">{heading}</p>
+      {message ? <p className="mb-4 text-sm text-fg-1">{message}</p> : null}
       {count === 0 ? (
         <div className="border border-line p-10 text-center">
           <p className="text-sm text-fg-2">Nothing saved yet.</p>
@@ -60,7 +64,7 @@ export function WishlistClient({ items: initial }: { items: WishItem[] }) {
             const visual = item.product.cardImage ?? item.product.images[0];
             const soldOut = item.status === "sold_out";
             return (
-              <article key={item.product.id} className="group">
+              <article key={item.id} className="group">
                 <div className="relative aspect-[3/4] overflow-hidden border border-line bg-ink-900">
                   {visual ? (
                     <Image
@@ -78,41 +82,37 @@ export function WishlistClient({ items: initial }: { items: WishItem[] }) {
                   ) : null}
                   {item.status === "low_stock" ? (
                     <span className="absolute left-3 top-3">
-                      <Badge tone="dashed">Low stock</Badge>
+                      <Badge tone="outline">Low stock</Badge>
                     </span>
                   ) : null}
-                  <span className="absolute right-3 top-3 text-fg-1" aria-hidden>
-                    <Icon name="heart" size={16} />
-                  </span>
                 </div>
-                <div className="mt-3">
+                <div className="mt-4">
                   <Link
                     href={`/product/${item.product.slug}`}
-                    className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1"
+                    className="text-sm font-semibold uppercase tracking-[0.06em] text-fg-1"
                   >
-                    {item.product.name.replace(/^NFR\s+/i, "")}
+                    {item.product.name}
                   </Link>
                   <p className="mt-1 text-sm text-fg-2">
                     {formatPrice(item.product.price, item.product.currency)}
                   </p>
-                </div>
-                <div className="mt-4 space-y-2">
-                  {soldOut ? (
-                    <Button variant="secondary" className="w-full" disabled>
-                      Notify me
-                    </Button>
-                  ) : (
-                    <Button className="w-full" onClick={() => moveToBag(item)}>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <Button
+                      type="button"
+                      className="min-h-10 px-4 text-[11px]"
+                      disabled={soldOut}
+                      onClick={() => moveToBag(item)}
+                    >
                       Move to bag
                     </Button>
-                  )}
-                  <button
-                    type="button"
-                    className="mx-auto block nfr-label text-fg-3 underline underline-offset-4 hover:text-fg-1"
-                    onClick={() => remove(item.product.id)}
-                  >
-                    Remove
-                  </button>
+                    <button
+                      type="button"
+                      className="nfr-label text-fg-3 underline underline-offset-4"
+                      onClick={() => void remove(item)}
+                    >
+                      Remove
+                    </button>
+                  </div>
                 </div>
               </article>
             );

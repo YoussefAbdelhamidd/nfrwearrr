@@ -11,8 +11,8 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { listAddresses } from "@/app/actions/addresses";
 import { listAccountOrders } from "@/app/actions/orders";
+import { listWishlist } from "@/app/actions/wishlist";
 import { firstNameFrom } from "@/data/account";
-import { getProducts } from "@/lib/catalog-data";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -32,11 +32,14 @@ async function Dashboard() {
   await connection();
   const user = await getCurrentUser();
   const first = firstNameFrom(user?.name);
-  const [orders, addresses] = await Promise.all([listAccountOrders(), listAddresses()]);
+  const [orders, addresses, wishlist] = await Promise.all([
+    listAccountOrders(),
+    listAddresses(),
+    listWishlist(),
+  ]);
   const latest = orders[0] ?? null;
   const address = addresses.find((a) => a.isDefault) ?? addresses[0] ?? null;
-  const products = await getProducts().catch(() => []);
-  const wish = products.slice(0, 3);
+  const wish = wishlist.slice(0, 3);
 
   return (
     <AccountShell
@@ -95,11 +98,12 @@ async function Dashboard() {
             </Link>
           </div>
           <div className="mt-5 grid grid-cols-3 gap-3">
-            {wish.map((p) => {
+            {wish.map((entry) => {
+              const p = entry.product;
               const visual = p.cardImage ?? p.images[0];
               return (
                 <Link
-                  key={p.id}
+                  key={entry.id}
                   href={`/product/${p.slug}`}
                   className="relative aspect-square overflow-hidden border border-line bg-ink-900"
                 >

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { signUp } from "@/app/actions/auth";
 import { emptyAuthState } from "@/lib/auth";
-import { AuthDivider, AuthSocialButtons } from "@/components/auth/AuthShell";
 import { AuthField, PasswordRules } from "@/components/auth/AuthFields";
 import { Button } from "@/components/ui/Button";
 
@@ -33,6 +32,7 @@ export function SignupForm() {
         name="email"
         type="email"
         autoComplete="email"
+        required
         error={state.fieldErrors.email}
         placeholder="ahmed@email.com"
       />
@@ -108,12 +108,9 @@ export function SignupForm() {
         {pending ? "Creating…" : "Create account"}
       </Button>
 
-      <AuthDivider />
-      <AuthSocialButtons />
-
       <p className="text-[12px] text-fg-3">
-        By creating an account you agree to the Terms and Privacy Policy. Verification
-        uses email magic links when enabled.
+        By creating an account you agree to the Terms and Privacy Policy. We’ll email
+        a 6-digit code to verify your address.
       </p>
     </form>
   );

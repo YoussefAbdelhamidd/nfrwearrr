@@ -3,6 +3,12 @@ export type AuthUser = {
   name: string | null;
   email: string | null;
   phone: string | null;
+  birthday: string | null;
+  preferences: {
+    drops: boolean;
+    restock_sms: boolean;
+    journal: boolean;
+  };
   role: "user" | "admin";
 };
 
@@ -36,11 +42,18 @@ export function normalizeUser(payload: unknown): AuthUser | null {
   const user = userRecord(payload);
   if (!user) return null;
   const role = user.role === "admin" || user.is_admin === true ? "admin" : "user";
+  const prefs = asRecord(user.preferences);
   return {
     id: user.id == null ? "" : String(user.id),
     name: typeof user.name === "string" && user.name ? user.name : null,
     email: typeof user.email === "string" && user.email ? user.email : null,
     phone: typeof user.phone === "string" && user.phone ? user.phone : null,
+    birthday: typeof user.birthday === "string" && user.birthday ? user.birthday : null,
+    preferences: {
+      drops: prefs?.drops !== false,
+      restock_sms: prefs?.restock_sms === true,
+      journal: prefs?.journal !== false,
+    },
     role,
   };
 }
@@ -70,12 +83,14 @@ export function loginPayload(input: { phone?: string; email?: string; password: 
 }
 
 export function registerPayload(input: {
+  email: string;
   phone: string;
   password: string;
   passwordConfirmation: string;
   name?: string;
 }) {
   const body: Record<string, string> = {
+    email: input.email.trim(),
     phone: input.phone.trim(),
     password: input.password,
     password_confirmation: input.passwordConfirmation,

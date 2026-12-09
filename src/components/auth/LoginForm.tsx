@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { signIn } from "@/app/actions/auth";
 import { emptyAuthState } from "@/lib/auth";
-import { AuthDivider, AuthSocialButtons } from "@/components/auth/AuthShell";
 import { AuthField } from "@/components/auth/AuthFields";
 import { Button } from "@/components/ui/Button";
 
@@ -91,13 +90,6 @@ export function LoginForm({
       <Button type="submit" variant="primary" className="w-full" loading={pending} disabled={pending}>
         {pending ? "Signing in…" : "Log in"}
       </Button>
-
-      {!admin ? (
-        <>
-          <AuthDivider />
-          <AuthSocialButtons />
-        </>
-      ) : null}
     </form>
   );
 }

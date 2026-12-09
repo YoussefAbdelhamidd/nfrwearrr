@@ -40,6 +40,12 @@ async function ProfilePage() {
         lastName={lastName}
         email={user?.email ?? "ahmed@email.com"}
         phone={user?.phone ?? "+20 100 000 0000"}
+        birthday={user?.birthday ?? ""}
+        preferences={{
+          drops: user?.preferences.drops ?? true,
+          restockSms: user?.preferences.restock_sms ?? false,
+          journal: user?.preferences.journal ?? true,
+        }}
       />
     </AccountShell>
   );

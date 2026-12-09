@@ -107,6 +107,53 @@ export async function createAddress(
   }
 }
 
+export async function updateAddress(
+  id: string,
+  input: AddressInput,
+): Promise<{ ok: true; address: AccountAddress } | { ok: false; message: string }> {
+  if (UI_ONLY) {
+    return {
+      ok: true,
+      address: {
+        id,
+        label: input.label?.trim() || "Address",
+        name: input.full_name,
+        lines: [
+          input.line1,
+          input.line2,
+          [input.area, input.city, input.governorate].filter(Boolean).join(", "),
+        ].filter(Boolean) as string[],
+        phone: input.phone,
+        isDefault: Boolean(input.is_default),
+      },
+    };
+  }
+
+  const token = await readToken();
+  if (!token) return { ok: false, message: "Sign in to update addresses." };
+
+  try {
+    const { data } = await apiRequest<{ data: ApiAddress }>(
+      catalogBase(),
+      `/addresses/${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        token,
+        body: {
+          ...input,
+          country_code: input.country_code || "EG",
+        },
+      },
+    );
+    return { ok: true, address: mapAddress(data.data) };
+  } catch (error) {
+    return {
+      ok: false,
+      message: error instanceof ApiError ? error.message : "Could not update address.",
+    };
+  }
+}
+
 export async function deleteAddress(
   id: string,
 ): Promise<{ ok: true } | { ok: false; message: string }> {
@@ -143,33 +190,21 @@ export async function setDefaultAddress(
     };
   }
 
-  const token = await readToken();
-  if (!token) return { ok: false, message: "Sign in to manage addresses." };
-
   const [line1 = "", ...rest] = target.lines;
   const location = rest[rest.length - 1] ?? "";
-  const [areaOrCity, city, governorate] = location.split(",").map((part) => part.trim());
+  const parts = location.split(",").map((part) => part.trim());
+  const updated = await updateAddress(id, {
+    label: target.label,
+    full_name: target.name,
+    phone: target.phone,
+    line1,
+    line2: rest.length > 1 ? rest.slice(0, -1).join(", ") : undefined,
+    city: parts.length >= 2 ? parts[parts.length - 2] : parts[0] || "Cairo",
+    governorate: parts[parts.length - 1] || "Cairo",
+    area: parts.length > 2 ? parts[0] : undefined,
+    is_default: true,
+  });
+  if (!updated.ok) return updated;
 
-  try {
-    await deleteAddress(id);
-    const created = await createAddress({
-      label: target.label,
-      full_name: target.name,
-      phone: target.phone,
-      line1,
-      line2: rest.length > 1 ? rest.slice(0, -1).join(", ") : undefined,
-      city: city || areaOrCity || "Cairo",
-      governorate: governorate || city || "Cairo",
-      area: city ? areaOrCity : undefined,
-      is_default: true,
-    });
-    if (!created.ok) return created;
-    const addresses = await listAddresses();
-    return { ok: true, addresses };
-  } catch (error) {
-    return {
-      ok: false,
-      message: error instanceof Error ? error.message : "Could not update default address.",
-    };
-  }
+  return { ok: true, addresses: await listAddresses() };
 }

@@ -1,24 +1,26 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { cmToIn, recommendSize, sizeCharts } from "@/data/size-guide";
+import { cmToIn, recommendSize, sizeCharts as fallbackCharts } from "@/data/size-guide";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 
-type Cat = keyof typeof sizeCharts;
+type Charts = typeof fallbackCharts;
+type Cat = keyof Charts;
 type Fit = "regular" | "oversized" | "extra";
 
-export function SizeGuideClient() {
-  const [cat, setCat] = useState<Cat>("hoodies");
+export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }) {
+  const keys = Object.keys(charts) as Cat[];
+  const [cat, setCat] = useState<Cat>(keys[0] ?? "hoodies");
   const [unit, setUnit] = useState<"cm" | "in">("cm");
   const [height, setHeight] = useState("178");
   const [weight, setWeight] = useState("76");
   const [fit, setFit] = useState<Fit>("oversized");
   const [result, setResult] = useState<string | null>(null);
 
-  const chart = sizeCharts[cat];
+  const chart = charts[cat] ?? charts[keys[0]];
   const display = useMemo(
     () =>
       chart.rows.map((row) => ({
@@ -49,7 +51,7 @@ export function SizeGuideClient() {
       <div className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex gap-1 overflow-x-auto">
-            {(Object.keys(sizeCharts) as Cat[]).map((key) => (
+            {keys.map((key) => (
               <button
                 key={key}
                 type="button"
@@ -59,7 +61,7 @@ export function SizeGuideClient() {
                   cat === key && "border-b-2 border-fg-1 text-fg-1",
                 )}
               >
-                {sizeCharts[key].label}
+                {charts[key].label}
               </button>
             ))}
           </div>

@@ -77,26 +77,3 @@ export function AuthDivider({ className }: { className?: string }) {
     </div>
   );
 }
-
-export function AuthSocialButtons() {
-  return (
-    <div className="grid gap-3 sm:grid-cols-2">
-      <button
-        type="button"
-        disabled
-        className="min-h-12 cursor-not-allowed border border-line-strong nfr-label text-fg-1 opacity-70"
-        title="Coming soon"
-      >
-        Continue with Google
-      </button>
-      <button
-        type="button"
-        disabled
-        className="min-h-12 cursor-not-allowed border border-line-strong nfr-label text-fg-1 opacity-70"
-        title="Coming soon"
-      >
-        Continue with Apple
-      </button>
-    </div>
-  );
-}

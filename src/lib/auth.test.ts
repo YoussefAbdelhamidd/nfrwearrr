@@ -19,25 +19,33 @@ describe("auth payloads", () => {
     });
   });
 
-  it("registers with phone, password confirmation, and an optional name", () => {
+  it("registers with email, phone, password confirmation, and an optional name", () => {
     expect(
       registerPayload({
+        email: "nour@nfr.test",
         phone: "0100",
         password: "secret123",
         passwordConfirmation: "secret123",
         name: "Nour",
       }),
     ).toEqual({
+      email: "nour@nfr.test",
       phone: "0100",
       password: "secret123",
       password_confirmation: "secret123",
       name: "Nour",
     });
     expect(
-      registerPayload({ phone: "0100", password: "secret123", passwordConfirmation: "secret123" }),
+      registerPayload({
+        email: "nour@nfr.test",
+        phone: "0100",
+        password: "secret123",
+        passwordConfirmation: "secret123",
+      }),
     ).not.toHaveProperty("name");
   });
 });
+
 
 describe("auth session parsing", () => {
   it("reads the bearer token and role", () => {
@@ -56,8 +64,29 @@ describe("auth session parsing", () => {
 
 describe("adminGate", () => {
   it("blocks anonymous visitors and non-admin accounts", () => {
+    const prefs = { drops: true, restock_sms: false, journal: true };
     expect(adminGate(null)).toBe("anonymous");
-    expect(adminGate({ id: "1", name: null, email: null, phone: "0100", role: "user" })).toBe("forbidden");
-    expect(adminGate({ id: "2", name: "Admin", email: "a@nfr.test", phone: null, role: "admin" })).toBe("ok");
+    expect(
+      adminGate({
+        id: "1",
+        name: null,
+        email: null,
+        phone: "0100",
+        birthday: null,
+        preferences: prefs,
+        role: "user",
+      }),
+    ).toBe("forbidden");
+    expect(
+      adminGate({
+        id: "2",
+        name: "Admin",
+        email: "a@nfr.test",
+        phone: null,
+        birthday: null,
+        preferences: prefs,
+        role: "admin",
+      }),
+    ).toBe("ok");
   });
 });

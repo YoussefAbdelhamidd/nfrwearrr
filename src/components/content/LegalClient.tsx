@@ -2,12 +2,24 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { legalDocs, legalTabs, type LegalDoc } from "@/data/legal";
+import { legalTabs, type LegalDoc, type LegalSection } from "@/data/legal";
 import { cn } from "@/lib/cn";
 
-export function LegalClient({ initial }: { initial: LegalDoc }) {
+type LegalDocData = {
+  title: string;
+  updated: string;
+  sections: LegalSection[];
+};
+
+export function LegalClient({
+  initial,
+  docs,
+}: {
+  initial: LegalDoc;
+  docs: Record<LegalDoc, LegalDocData>;
+}) {
   const [doc, setDoc] = useState<LegalDoc>(initial);
-  const data = legalDocs[doc];
+  const data = docs[doc];
   const [active, setActive] = useState(data.sections[0]?.id ?? "");
 
   useEffect(() => {
@@ -15,8 +27,8 @@ export function LegalClient({ initial }: { initial: LegalDoc }) {
   }, [initial]);
 
   useEffect(() => {
-    setActive(legalDocs[doc].sections[0]?.id ?? "");
-  }, [doc]);
+    setActive(docs[doc].sections[0]?.id ?? "");
+  }, [doc, docs]);
 
   return (
     <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-20">
@@ -29,10 +41,6 @@ export function LegalClient({ initial }: { initial: LegalDoc }) {
               if (tab.id === "cookies") {
                 e.preventDefault();
                 setDoc("cookies");
-                return;
-              }
-              if (tab.id === "privacy" || tab.id === "terms") {
-                // Let navigation update URL for privacy/terms routes
               }
             }}
             className={cn(

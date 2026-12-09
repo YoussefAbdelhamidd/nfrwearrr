@@ -15,9 +15,9 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { Accordion } from "@/components/ui/Accordion";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { Input } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { addToWishlist } from "@/app/actions/wishlist";
 import { track } from "@/lib/analytics";
 
 export function ProductClient({
@@ -35,9 +35,9 @@ export function ProductClient({
   const [zoomOpen, setZoomOpen] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [fitOpen, setFitOpen] = useState(false);
-  const [notifyEmail, setNotifyEmail] = useState("");
-  const [notifyDone, setNotifyDone] = useState(false);
   const [mode, setMode] = useState<"2d" | "3d">("2d");
+  const [wishSaved, setWishSaved] = useState(false);
+  const [wishMessage, setWishMessage] = useState<string | null>(null);
 
   const image = product.images[index] ?? product.images[0];
   const show3d = mode === "3d" && Boolean(product.glbSrc);
@@ -94,6 +94,17 @@ export function ProductClient({
       quantity: qty,
     });
     openCart();
+  }
+
+  async function saveWishlist() {
+    setWishMessage(null);
+    const result = await addToWishlist(product.id);
+    if (!result.ok) {
+      setWishMessage(result.message);
+      return;
+    }
+    setWishSaved(true);
+    void track("add_to_wishlist", { slug: product.slug });
   }
 
   function sizeAvailable(s: string) {
@@ -381,40 +392,9 @@ export function ProductClient({
           </div>
 
           {sizeSoldOut ? (
-            <div className="mt-6 border border-line p-4">
-              <p className="nfr-label text-fg-1">Notify me when {size} is back</p>
-              <p className="mt-2 text-sm text-fg-3">
-                One email when it restocks. Nothing else.
-              </p>
-              {notifyDone ? (
-                <p className="mt-4 nfr-label text-fg-2" role="status">
-                  You’re on the list for {size}.
-                </p>
-              ) : (
-                <form
-                  className="mt-4 flex gap-0"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    if (!notifyEmail.trim()) return;
-                    setNotifyDone(true);
-                    setNotifyEmail("");
-                  }}
-                >
-                  <Input
-                    type="email"
-                    required
-                    placeholder="Email address"
-                    value={notifyEmail}
-                    onChange={(e) => setNotifyEmail(e.target.value)}
-                    className="min-h-12 flex-1 border-r-0"
-                  />
-                  <Button type="submit" variant="secondary" className="min-h-12 shrink-0 px-4">
-                    Notify me
-                  </Button>
-                </form>
-              )}
-              <Button variant="ghost" className="mt-4 w-full opacity-50" disabled>
-                Sold out
+            <div className="mt-6">
+              <Button variant="ghost" className="w-full opacity-50" disabled>
+                Sold out{size ? ` — ${size}` : ""}
               </Button>
             </div>
           ) : (
@@ -431,12 +411,15 @@ export function ProductClient({
                 type="button"
                 className="flex h-12 w-12 items-center justify-center border border-line-strong text-fg-1 focus-ring"
                 aria-label="Save to wishlist"
-                title="Wishlist coming when account backend is connected"
+                title={wishSaved ? "Saved to wishlist" : "Save to wishlist"}
+                onClick={() => void saveWishlist()}
               >
                 <Icon name="heart" />
               </button>
             </div>
           )}
+          {wishMessage ? <p className="mt-2 text-sm text-fg-1">{wishMessage}</p> : null}
+          {wishSaved ? <p className="mt-2 text-sm text-fg-3">Saved to wishlist.</p> : null}
 
           <ul className="mt-8 grid gap-3 sm:grid-cols-2">
             {[
@@ -505,7 +488,7 @@ export function ProductClient({
       </div>
 
       <div id="reviews">
-        <ProductReviews productName={product.name} sizes={product.sizes} />
+        <ProductReviews productSlug={product.slug} productName={product.name} sizes={product.sizes} />
       </div>
 
       {related.length > 0 ? (

@@ -77,11 +77,7 @@ export function ProductCard({
         </p>
         <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-2">
           <span>{formatPrice(product.price, product.currency)}</span>
-          {soldOut ? (
-            <span className="nfr-label text-fg-3 underline-offset-2 hover:underline">
-              Notify me
-            </span>
-          ) : null}
+          {soldOut ? <span className="nfr-label text-fg-3">Sold out</span> : null}
         </p>
       </div>
     </Link>

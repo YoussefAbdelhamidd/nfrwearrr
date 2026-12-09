@@ -1,15 +1,20 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { resendEmailCode, verifyEmailCode } from "@/app/actions/auth";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 
 export default function VerifyPage() {
+  const router = useRouter();
   const [digits, setDigits] = useState(["", "", "", "", "", ""]);
   const [seconds, setSeconds] = useState(42);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
   const [done, setDone] = useState(false);
   const inputs = useRef<Array<HTMLInputElement | null>>([]);
 
@@ -30,11 +35,33 @@ export default function VerifyPage() {
     if (clean && index < 5) inputs.current[index + 1]?.focus();
   }
 
+  async function onVerify() {
+    setBusy(true);
+    setMessage(null);
+    const result = await verifyEmailCode(code);
+    setBusy(false);
+    if (!result.ok) {
+      setMessage(result.message);
+      return;
+    }
+    setDone(true);
+    router.push("/account");
+  }
+
+  async function onResend() {
+    setBusy(true);
+    setMessage(null);
+    const result = await resendEmailCode();
+    setBusy(false);
+    setMessage(result.message);
+    if (result.ok) setSeconds(42);
+  }
+
   return (
     <AuthShell
       eyebrow="Verify"
       title="Verify your email"
-      description="We sent a 6-digit code to your inbox. Enter it below to activate your account. (Magic-link flow placeholder.)"
+      description="We sent a 6-digit code to your inbox. Enter it below to activate your account."
       footer={
         <p className="text-sm text-fg-3">
           Wrong account?{" "}
@@ -77,17 +104,23 @@ export default function VerifyPage() {
       <Button
         type="button"
         className="mt-8 w-full"
-        disabled={!ready || done}
-        onClick={() => setDone(true)}
+        disabled={!ready || done || busy}
+        onClick={() => void onVerify()}
       >
-        {done ? "Verified" : "Verify"}
+        {busy ? "Verifying…" : done ? "Verified" : "Verify"}
       </Button>
+
+      {message ? (
+        <p className="mt-4 text-sm text-fg-1" role="status">
+          {message}
+        </p>
+      ) : null}
 
       {done ? (
         <p className="mt-4 text-sm text-fg-2" role="status">
           You’re in.{" "}
-          <Link href="/" className="underline underline-offset-4">
-            Continue shopping
+          <Link href="/account" className="underline underline-offset-4">
+            Continue to account
           </Link>
         </p>
       ) : (
@@ -98,8 +131,9 @@ export default function VerifyPage() {
           ) : (
             <button
               type="button"
-              className="text-fg-1 underline underline-offset-4"
-              onClick={() => setSeconds(42)}
+              className="text-fg-1 underline underline-offset-4 disabled:opacity-50"
+              disabled={busy}
+              onClick={() => void onResend()}
             >
               Resend code
             </button>

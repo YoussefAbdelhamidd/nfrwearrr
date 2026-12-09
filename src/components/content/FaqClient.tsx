@@ -2,19 +2,25 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { faqCategories, faqItems, type FaqCategory } from "@/data/faq";
+import type { FaqCategory, FaqItem } from "@/data/faq";
 import { Accordion } from "@/components/ui/Accordion";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 
-export function FaqClient() {
-  const [category, setCategory] = useState<FaqCategory>("orders");
+export function FaqClient({
+  categories,
+  items: allItems,
+}: {
+  categories: { id: FaqCategory; label: string }[];
+  items: FaqItem[];
+}) {
+  const [category, setCategory] = useState<FaqCategory>(categories[0]?.id ?? "orders");
   const [query, setQuery] = useState("");
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return faqItems
+    return allItems
       .filter((item) => {
         const byCat = !q && item.category === category;
         const byQuery =
@@ -28,7 +34,7 @@ export function FaqClient() {
         title: item.question,
         content: item.answer,
       }));
-  }, [category, query]);
+  }, [allItems, category, query]);
 
   return (
     <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-20">
@@ -48,7 +54,7 @@ export function FaqClient() {
 
       <div className="mt-10 grid gap-10 lg:grid-cols-[200px_minmax(0,1fr)] lg:gap-14">
         <nav aria-label="FAQ categories" className="flex gap-2 overflow-x-auto lg:flex-col lg:gap-1">
-          {faqCategories.map((c) => {
+          {categories.map((c) => {
             const active = !query && category === c.id;
             return (
               <button

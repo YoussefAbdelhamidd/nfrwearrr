@@ -117,12 +117,16 @@ export async function signUp(
   const last = String(formData.get("last_name") ?? "").trim();
   const legacyName = String(formData.get("name") ?? "").trim();
   const name = [first, last].filter(Boolean).join(" ") || legacyName;
+  const email = String(formData.get("email") ?? "").trim();
   const phone = String(formData.get("phone") ?? "");
   const password = String(formData.get("password") ?? "");
   const passwordConfirmation = String(formData.get("password_confirmation") ?? "");
   const terms = formData.get("terms") === "on";
 
   const fieldErrors: Record<string, string> = {};
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    fieldErrors.email = "Enter a valid email";
+  }
   if (!phone.trim()) fieldErrors.phone = "Phone number is required";
   if (password.length < 8) fieldErrors.password = "Use at least 8 characters";
   if (password !== passwordConfirmation) {
@@ -141,7 +145,7 @@ export async function signUp(
   try {
     const { data } = await apiRequest<unknown>(authBase(), "/register", {
       method: "POST",
-      body: registerPayload({ phone, password, passwordConfirmation, name }),
+      body: registerPayload({ email, phone, password, passwordConfirmation, name }),
     });
     const result = await establishSession(data, false);
     if (!result.ok) return result;
@@ -150,6 +154,55 @@ export async function signUp(
   }
 
   redirect("/verify");
+}
+
+export async function verifyEmailCode(
+  code: string,
+): Promise<{ ok: true } | { ok: false; message: string }> {
+  const trimmed = code.replace(/\D/g, "");
+  if (trimmed.length !== 6) {
+    return { ok: false, message: "Enter the 6-digit code from your email." };
+  }
+
+  if (UI_ONLY) return { ok: true };
+
+  const token = await readToken();
+  if (!token) return { ok: false, message: "Sign in again to verify your email." };
+
+  try {
+    await apiRequest(authBase(), "/email/verify", {
+      method: "POST",
+      token,
+      body: { code: trimmed },
+    });
+    return { ok: true };
+  } catch (error) {
+    return {
+      ok: false,
+      message: error instanceof ApiError ? error.message : "Could not verify that code.",
+    };
+  }
+}
+
+export async function resendEmailCode(): Promise<
+  { ok: true; message: string } | { ok: false; message: string }
+> {
+  if (UI_ONLY) {
+    return { ok: true, message: "Code resent (demo)." };
+  }
+
+  const token = await readToken();
+  if (!token) return { ok: false, message: "Sign in again to resend the code." };
+
+  try {
+    await apiRequest(authBase(), "/email/resend", { method: "POST", token });
+    return { ok: true, message: "A new code is on its way." };
+  } catch (error) {
+    return {
+      ok: false,
+      message: error instanceof ApiError ? error.message : "Could not resend the code.",
+    };
+  }
 }
 
 export async function signOut() {

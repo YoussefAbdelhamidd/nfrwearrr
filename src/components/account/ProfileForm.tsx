@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useActionState, useState } from "react";
+import { deleteAccount, updateProfile } from "@/app/actions/account";
+import { emptyAuthState } from "@/lib/auth";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { Badge } from "@/components/ui/Badge";
@@ -17,49 +19,54 @@ export function ProfileForm({
   lastName,
   email,
   phone,
+  birthday = "",
+  preferences,
 }: {
   firstName: string;
   lastName: string;
   email: string;
   phone: string;
+  birthday?: string;
+  preferences?: Prefs;
 }) {
+  const [state, action, pending] = useActionState(updateProfile, emptyAuthState);
   const [first, setFirst] = useState(firstName);
   const [last, setLast] = useState(lastName);
   const [mail, setMail] = useState(email);
   const [mobile, setMobile] = useState(phone);
-  const [birthday, setBirthday] = useState("");
-  const [prefs, setPrefs] = useState<Prefs>({
-    drops: true,
-    restockSms: false,
-    journal: true,
-  });
-  const [saved, setSaved] = useState(false);
+  const [bday, setBday] = useState(birthday);
+  const [prefs, setPrefs] = useState<Prefs>(
+    preferences ?? { drops: true, restockSms: false, journal: true },
+  );
+  const [deleteMessage, setDeleteMessage] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   function toggle(key: keyof Prefs) {
     setPrefs((p) => ({ ...p, [key]: !p[key] }));
   }
 
-  function save(e: FormEvent) {
-    e.preventDefault();
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 2200);
-  }
-
   return (
-    <form onSubmit={save} className="max-w-xl space-y-5">
+    <form action={action} className="max-w-xl space-y-5">
+      <input type="hidden" name="name" value={`${first} ${last}`.trim()} />
+      <input type="hidden" name="preferences" value={JSON.stringify({
+        drops: prefs.drops,
+        restock_sms: prefs.restockSms,
+        journal: prefs.journal,
+      })} />
       <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="First name" htmlFor="first">
-          <Input id="first" value={first} onChange={(e) => setFirst(e.target.value)} />
+        <Field label="First name" htmlFor="first" error={state.fieldErrors.name}>
+          <Input id="first" value={first} onChange={(e) => setFirst(e.target.value)} required />
         </Field>
         <Field label="Last name" htmlFor="last">
           <Input id="last" value={last} onChange={(e) => setLast(e.target.value)} />
         </Field>
       </div>
 
-      <Field label="Email" htmlFor="email">
+      <Field label="Email" htmlFor="email" error={state.fieldErrors.email}>
         <div className="relative">
           <Input
             id="email"
+            name="email"
             type="email"
             value={mail}
             onChange={(e) => setMail(e.target.value)}
@@ -71,26 +78,28 @@ export function ProfileForm({
         </div>
       </Field>
 
-      <Field label="Mobile" htmlFor="mobile">
+      <Field label="Mobile" htmlFor="mobile" error={state.fieldErrors.phone}>
         <Input
           id="mobile"
+          name="phone"
           type="tel"
           value={mobile}
           onChange={(e) => setMobile(e.target.value)}
         />
       </Field>
 
-      <Field label="Birthday (optional)" htmlFor="birthday">
+      <Field label="Birthday (optional)" htmlFor="birthday" error={state.fieldErrors.birthday}>
         <Input
           id="birthday"
+          name="birthday"
           type="date"
-          value={birthday}
-          onChange={(e) => setBirthday(e.target.value)}
+          value={bday}
+          onChange={(e) => setBday(e.target.value)}
         />
       </Field>
 
       <div className="pt-2">
-        <p className="nfr-label text-fg-2">Communication</p>
+        <p className="nfr-label text-fg-2">Communication (optional)</p>
         <ul className="mt-4 space-y-4">
           {(
             [
@@ -114,9 +123,7 @@ export function ProfileForm({
                 <span
                   className={cn(
                     "absolute top-0.5 size-5 rounded-full transition-all",
-                    prefs[key]
-                      ? "left-[22px] bg-ink-1000"
-                      : "left-0.5 bg-fg-3",
+                    prefs[key] ? "left-[22px] bg-ink-1000" : "left-0.5 bg-fg-3",
                   )}
                 />
               </button>
@@ -125,16 +132,36 @@ export function ProfileForm({
         </ul>
       </div>
 
+      {state.message ? <p className="nfr-label text-fg-1">{state.message}</p> : null}
+
       <div className="pt-4">
-        <Button type="submit" className="w-full sm:w-auto">
-          {saved ? "Saved" : "Save changes"}
+        <Button type="submit" className="w-full sm:w-auto" disabled={pending}>
+          {pending ? "Saving…" : state.ok ? "Saved" : "Save changes"}
         </Button>
         <button
           type="button"
-          className="mt-4 block nfr-label text-fg-3 underline underline-offset-4 hover:text-fg-1"
+          className="mt-4 block nfr-label text-fg-3 underline underline-offset-4 hover:text-fg-1 disabled:opacity-50"
+          disabled={deleting}
+          onClick={() => {
+            if (!window.confirm("Delete your account permanently? This cannot be undone.")) {
+              return;
+            }
+            setDeleting(true);
+            setDeleteMessage(null);
+            void deleteAccount()
+              .then((result) => {
+                setDeleting(false);
+                if (!result.ok) setDeleteMessage(result.message);
+              })
+              .catch(() => {
+                // Server action redirect throws; navigation continues.
+                setDeleting(false);
+              });
+          }}
         >
-          Delete account
+          {deleting ? "Deleting…" : "Delete account (optional)"}
         </button>
+        {deleteMessage ? <p className="mt-2 text-sm text-fg-1">{deleteMessage}</p> : null}
       </div>
     </form>
   );

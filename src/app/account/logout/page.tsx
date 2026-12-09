@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { listAccountOrders } from "@/app/actions/orders";
 import { AccountShell } from "@/components/account/AccountShell";
 import { LogoutModal } from "@/components/account/LogoutModal";
 import { OrderStatusBadge } from "@/components/account/OrderStatusBadge";
 import { OrderTracker } from "@/components/account/OrderTracker";
-import { accountOrders, firstNameFrom } from "@/data/account";
+import { firstNameFrom } from "@/data/account";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -25,7 +26,7 @@ async function LogoutPage() {
   await connection();
   const user = await getCurrentUser();
   const first = firstNameFrom(user?.name);
-  const latest = accountOrders[0];
+  const latest = (await listAccountOrders())[0] ?? null;
 
   return (
     <>
@@ -37,13 +38,19 @@ async function LogoutPage() {
         ]}
       >
         <section className="border border-line p-5 opacity-40">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="nfr-label text-fg-2">Latest order · #{latest.number}</p>
-            <OrderStatusBadge status={latest.status} />
-          </div>
-          <div className="mt-6">
-            <OrderTracker steps={latest.tracker} />
-          </div>
+          {latest ? (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="nfr-label text-fg-2">Latest order · #{latest.number}</p>
+                <OrderStatusBadge status={latest.status} />
+              </div>
+              <div className="mt-6">
+                <OrderTracker steps={latest.tracker} />
+              </div>
+            </>
+          ) : (
+            <p className="text-sm text-fg-3">No recent orders.</p>
+          )}
         </section>
       </AccountShell>
       <LogoutModal signedIn={Boolean(user)} />
