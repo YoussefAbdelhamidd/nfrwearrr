@@ -237,6 +237,8 @@ body {
   color: var(--fg-1);
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
+  /* Room for the fixed cookie banner (set by CookieBanner while visible) so it never covers content. */
+  padding-bottom: var(--cookie-banner-h, 0px);
 }
 
 ::selection {

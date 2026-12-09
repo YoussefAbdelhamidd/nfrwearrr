@@ -37,7 +37,7 @@ export function CookiePrefsModal({
   if (!open) return null;
 
   function save() {
-    writeCookieChoice("custom");
+    writeCookieChoice("custom", { analytics: prefs.analytics });
     onClose();
   }
 
