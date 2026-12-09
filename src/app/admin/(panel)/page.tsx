@@ -38,7 +38,7 @@ async function AdminProducts() {
                     {product.slug} · {formatPrice(product.price, product.currency)}
                   </p>
                 </div>
-                <Link href={`/admin/products/${product.id}`} className="text-sm text-gold">
+                <Link href={`/admin/products/${product.id}`} className="text-sm text-fg-1">
                   Edit
                 </Link>
               </li>
@@ -47,7 +47,7 @@ async function AdminProducts() {
         )}
       </div>
       <div>
-        <h2 className="mb-3 font-display text-2xl text-gold">New product</h2>
+        <h2 className="mb-3 font-display text-2xl text-fg-1">New product</h2>
         <ProductForm />
       </div>
     </div>

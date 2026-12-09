@@ -8,10 +8,10 @@ export function AccountNav({ user, compact = false }: { user: AuthUser | null; c
   if (!user) {
     return (
       <div className={compact ? "flex flex-col" : "hidden items-center gap-3 lg:flex"}>
-        <Link href="/login" className={compact ? "flex min-h-14 items-center px-6 font-display text-[28px] text-gold" : "text-[11px] uppercase tracking-[0.14em] text-gold"}>
+        <Link href="/login" className={compact ? "flex min-h-14 items-center px-6 font-display text-[28px] text-fg-1" : "text-[11px] uppercase tracking-[0.14em] text-fg-1"}>
           Sign in
         </Link>
-        <Link href="/signup" className={compact ? "flex min-h-14 items-center px-6 font-display text-[28px] text-gold" : "text-[11px] uppercase tracking-[0.14em] text-gold"}>
+        <Link href="/signup" className={compact ? "flex min-h-14 items-center px-6 font-display text-[28px] text-fg-1" : "text-[11px] uppercase tracking-[0.14em] text-fg-1"}>
           Sign up
         </Link>
       </div>
@@ -25,12 +25,12 @@ export function AccountNav({ user, compact = false }: { user: AuthUser | null; c
         {label}
       </span>
       {user.role === "admin" ? (
-        <Link href="/admin" className={compact ? "flex min-h-14 items-center px-6 font-display text-[28px] text-gold" : "text-[11px] uppercase tracking-[0.14em] text-gold"}>
+        <Link href="/admin" className={compact ? "flex min-h-14 items-center px-6 font-display text-[28px] text-fg-1" : "text-[11px] uppercase tracking-[0.14em] text-fg-1"}>
           Admin
         </Link>
       ) : null}
       <form action={signOut}>
-        <button type="submit" className={compact ? "flex min-h-14 items-center px-6 font-display text-[28px] text-gold" : "text-[11px] uppercase tracking-[0.14em] text-gold"}>
+        <button type="submit" className={compact ? "flex min-h-14 items-center px-6 font-display text-[28px] text-fg-1" : "text-[11px] uppercase tracking-[0.14em] text-fg-1"}>
           Sign out
         </button>
       </form>

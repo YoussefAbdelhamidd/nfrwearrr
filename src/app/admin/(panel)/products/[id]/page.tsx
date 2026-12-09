@@ -21,7 +21,7 @@ async function AdminProduct({ params }: { params: Promise<{ id: string }> }) {
 
   return (
     <div className="max-w-xl space-y-6">
-      <Link href="/admin" className="text-sm text-gold">
+      <Link href="/admin" className="text-sm text-fg-1">
         Back to products
       </Link>
       <p className="text-sm text-muted">
