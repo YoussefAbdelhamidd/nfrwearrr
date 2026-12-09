@@ -9,6 +9,8 @@ export const collectionPresentation: Record<
     blurb?: string;
     image: { src: string; alt: string };
     featured?: boolean;
+    /** Glowing Eye of Horus printed on the garment (Horus capsule art direction). */
+    eyeMark?: boolean;
   }
 > = {
   "shadow-combat": {
@@ -29,7 +31,8 @@ export const collectionPresentation: Record<
     eyebrow: "Capsule · Placeholder",
     tagline: "Watch everything",
     blurb: "Mark of focus. Graphic tees and light layers.",
-    image: assets.photos.sleeve,
+    image: assets.photos.teeBlack,
+    eyeMark: true,
   },
 };
 
