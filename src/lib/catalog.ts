@@ -67,9 +67,8 @@ const FALLBACK_JOURNAL_IMAGE = {
 };
 
 /**
- * Images the storefront ships with. Anything else under /nfr/ (old temple /
- * sandstone art a backend may still point at) is swapped for the
- * monochrome set so no legacy artwork can reach the page.
+ * Old artwork paths (removed from /public) that a backend may still point at
+ * are swapped for the monochrome set so no legacy art can reach the page.
  */
 const LEGACY_PREFIXES = ["/nfr/assets/", "/brand/pack/"];
 
