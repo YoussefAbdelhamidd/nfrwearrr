@@ -17,7 +17,7 @@ export function CookiePrefsModal({
 }) {
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
-  const [prefs, setPrefs] = useState<Prefs>({ analytics: true, marketing: false });
+  const [prefs, setPrefs] = useState<Prefs>({ analytics: false, marketing: false });
 
   useEffect(() => {
     if (!open) return;

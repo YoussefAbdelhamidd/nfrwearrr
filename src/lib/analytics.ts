@@ -68,8 +68,8 @@ export async function track(
   path?: string,
 ) {
   if (typeof window === "undefined") return;
-  const consent = getConsent();
-  if (consent === "denied") return;
+  // Analytics is off by default: only send events after explicit consent.
+  if (getConsent() !== "granted") return;
 
   try {
     await fetch("/api/events", {
@@ -80,7 +80,7 @@ export async function track(
         name,
         path: path ?? window.location.pathname,
         properties,
-        consent_state: consent === "granted" ? "granted" : "unknown",
+        consent_state: "granted",
         session_key: sessionKey(),
         occurred_at: new Date().toISOString(),
       }),

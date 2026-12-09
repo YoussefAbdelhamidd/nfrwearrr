@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { Badge } from "@/components/ui/Badge";
+import { readCookieChoice } from "./CookieBanner";
 
 const KEY = "nfr-newsletter-modal";
 
@@ -25,8 +26,18 @@ export function NewsletterModal() {
     } catch {
       return;
     }
-    const t = window.setTimeout(() => setOpen(true), 4200);
-    return () => window.clearTimeout(t);
+    // Wait until the cookie banner has been answered, then start the delay.
+    let t: number | undefined;
+    const arm = () => {
+      if (t !== undefined || !readCookieChoice()) return;
+      t = window.setTimeout(() => setOpen(true), 4200);
+    };
+    arm();
+    window.addEventListener("nfr-cookie-change", arm);
+    return () => {
+      window.removeEventListener("nfr-cookie-change", arm);
+      if (t !== undefined) window.clearTimeout(t);
+    };
   }, []);
 
   useEffect(() => {
