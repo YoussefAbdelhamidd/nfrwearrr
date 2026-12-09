@@ -1,86 +1,120 @@
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "http://127.0.0.1:8000/api/v1";
+/**
+ * Server-side Laravel client.
+ *
+ * Requests never use `credentials: "include"` and never call
+ * `/sanctum/csrf-cookie`. Authenticated calls send `Authorization: Bearer`.
+ * Sanctum then treats them as token requests and does not CSRF-check them,
+ * including when they originate from the Vercel server.
+ *
+ * Browser code should call server actions, not this module.
+ */
 
-type ApiError = { message?: string; code?: string };
+export const TOKEN_COOKIE = "nfr_token";
+export const GUEST_CART_COOKIE = "nfr_guest_token";
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const headers = new Headers(init.headers);
-  if (!headers.has("Accept")) headers.set("Accept", "application/json");
-  if (init.body && !(init.body instanceof FormData) && !headers.has("Content-Type")) {
-    headers.set("Content-Type", "application/json");
-  }
+const DEFAULT_CATALOG = "http://127.0.0.1:8000/api/v1";
 
-  const res = await fetch(`${API_BASE}${path}`, {
-    ...init,
-    headers,
-    credentials: "include",
-  });
-
-  const json = await res.json().catch(() => ({}));
-  if (!res.ok) {
-    const err = json as ApiError;
-    throw new Error(err.message || `Request failed (${res.status})`);
-  }
-  return json as T;
+export function catalogBase() {
+  return (process.env.NEXT_PUBLIC_API_URL ?? DEFAULT_CATALOG).replace(/\/$/, "");
 }
 
-export type ShippingAddress = {
-  full_name: string;
-  phone: string;
-  line1: string;
-  line2?: string;
-  city: string;
-  governorate: string;
-  area?: string;
-  country_code?: string;
+/** Bearer auth and admin routes live on `/api`, beside the versioned catalog. */
+export function authBase() {
+  const catalog = catalogBase();
+  if (catalog.endsWith("/api/v1")) return catalog.slice(0, -"/v1".length);
+  if (catalog.endsWith("/api")) return catalog;
+  return `${catalog}/api`;
+}
+
+export class ApiError extends Error {
+  status: number;
+  fieldErrors: Record<string, string>;
+
+  constructor(message: string, status: number, fieldErrors: Record<string, string> = {}) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.fieldErrors = fieldErrors;
+  }
+}
+
+export function fieldErrorsFromBody(body: unknown): Record<string, string> {
+  if (!body || typeof body !== "object") return {};
+  const errors = (body as { errors?: unknown }).errors;
+  if (!errors || typeof errors !== "object") return {};
+  const out: Record<string, string> = {};
+  for (const [key, value] of Object.entries(errors as Record<string, unknown>)) {
+    if (Array.isArray(value) && value.length > 0) out[key] = String(value[0]);
+    else if (typeof value === "string" && value) out[key] = value;
+  }
+  return out;
+}
+
+export function messageFromBody(body: unknown, status: number) {
+  if (body && typeof body === "object" && "message" in body) {
+    const message = (body as { message?: unknown }).message;
+    if (typeof message === "string" && message.trim()) return message;
+  }
+  return `Request failed (${status})`;
+}
+
+export function guestTokenFromSetCookie(setCookies: string[]): string | null {
+  for (const cookie of setCookies) {
+    const match = /(?:^|;\s*)nfr_guest_token=([^;]+)/.exec(cookie) ?? /^nfr_guest_token=([^;]+)/.exec(cookie);
+    if (match?.[1]) return decodeURIComponent(match[1]);
+  }
+  return null;
+}
+
+export type ApiRequestOptions = {
+  method?: string;
+  body?: unknown;
+  token?: string | null;
+  /** Raw `nfr_guest_token` value forwarded on the server. Not a browser cookie jar. */
+  guestToken?: string | null;
+  headers?: HeadersInit;
+  cache?: RequestCache;
 };
 
-export const api = {
-  health: () => request<{ data: { status: string } }>("/health"),
-  products: () => request<{ data: Array<Record<string, unknown>> }>("/products"),
-  product: (slug: string) => request<{ data: Record<string, unknown> }>(`/products/${slug}`),
-  getCart: () => request<{ data: { id: number; items: Array<Record<string, unknown>> } }>("/cart"),
-  addToCart: (variantId: number, quantity = 1) =>
-    request("/cart/items", {
-      method: "POST",
-      body: JSON.stringify({ variant_id: variantId, quantity }),
-    }),
-  shippingZones: () =>
-    request<{ data: Array<{ code: string; name: string; fee: string; currency: string }> }>(
-      "/shipping/zones",
-    ),
-  quote: (payload: Record<string, unknown>) =>
-    request<{ data: Record<string, unknown> }>("/checkout/quote", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  submit: (payload: Record<string, unknown>, idempotencyKey: string) =>
-    request<{ data: Record<string, unknown> }>("/checkout/submit", {
-      method: "POST",
-      headers: { "Idempotency-Key": idempotencyKey },
-      body: JSON.stringify(payload),
-    }),
-  trackOrder: (token: string) =>
-    request<{ data: Record<string, unknown> }>(`/orders/track/${encodeURIComponent(token)}`),
-  contact: (payload: { name: string; email: string; message: string; subject?: string; inquiry?: string }) =>
-    request<{ data: { ok: boolean } }>("/contact", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  trackEvent: (payload: Record<string, unknown>) =>
-    request<{ data: Record<string, unknown> }>("/events", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
-  uploadPaymentProof: (orderId: number | string, form: FormData) =>
-    request<{ data: Record<string, unknown> }>(`/orders/${orderId}/payment-proof`, {
-      method: "POST",
-      body: form,
-    }),
-  csrf: async () => {
-    await fetch((process.env.NEXT_PUBLIC_API_ORIGIN ?? "http://127.0.0.1:8000") + "/sanctum/csrf-cookie", {
-      credentials: "include",
-    });
-  },
+export type ApiResult<T> = {
+  data: T;
+  guestToken: string | null;
 };
 
-export { API_BASE };
+export async function apiRequest<T>(
+  base: string,
+  path: string,
+  options: ApiRequestOptions = {},
+): Promise<ApiResult<T>> {
+  const headers = new Headers(options.headers);
+  if (!headers.has("Accept")) headers.set("Accept", "application/json");
+
+  let body: BodyInit | undefined;
+  if (options.body instanceof FormData) {
+    body = options.body;
+  } else if (options.body !== undefined) {
+    if (!headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+    body = JSON.stringify(options.body);
+  }
+
+  if (options.token) headers.set("Authorization", `Bearer ${options.token}`);
+  if (options.guestToken) headers.set("Cookie", `${GUEST_CART_COOKIE}=${options.guestToken}`);
+
+  const res = await fetch(`${base}${path}`, {
+    method: options.method ?? (body ? "POST" : "GET"),
+    headers,
+    body,
+    cache: options.cache ?? "no-store",
+  });
+
+  const json = (await res.json().catch(() => ({}))) as T;
+  const setCookies =
+    typeof res.headers.getSetCookie === "function" ? res.headers.getSetCookie() : [];
+  const guestToken = guestTokenFromSetCookie(setCookies) ?? options.guestToken ?? null;
+
+  if (!res.ok) {
+    throw new ApiError(messageFromBody(json, res.status), res.status, fieldErrorsFromBody(json));
+  }
+
+  return { data: json, guestToken };
+}

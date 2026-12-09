@@ -8,18 +8,18 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { products } from "@/data/products";
 
 export type CartItem = {
   productId: string;
   slug: string;
   name: string;
   price: number;
-  currency: "USD" | "EGP";
+  currency: string;
   image: string;
   size: string;
   color: string;
   quantity: number;
+  variantId: number;
 };
 
 type CartContextValue = {
@@ -36,11 +36,12 @@ type CartContextValue = {
   addItem: (item: Omit<CartItem, "quantity"> & { quantity?: number }) => void;
   updateQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
+  clearCart: () => void;
   itemKey: (item: Pick<CartItem, "productId" | "size" | "color">) => string;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
-const STORAGE_KEY = "nfr-cart-v1";
+const STORAGE_KEY = "nfr-cart-v2";
 const CART_EVENT = "nfr-cart-change";
 const EMPTY_CART: CartItem[] = [];
 
@@ -55,7 +56,8 @@ function parseCart(raw: string | null): CartItem[] {
   if (!raw) return EMPTY_CART;
   try {
     const parsed = JSON.parse(raw) as CartItem[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : EMPTY_CART;
+    if (!Array.isArray(parsed)) return EMPTY_CART;
+    return parsed.filter((item) => item && typeof item.variantId === "number");
   } catch {
     return EMPTY_CART;
   }
@@ -129,6 +131,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     writeStoredCart(getSnapshot().filter((i) => itemKey(i) !== key));
   }, []);
 
+  const clearCart = useCallback(() => {
+    writeStoredCart([]);
+  }, []);
+
   const value = useMemo<CartContextValue>(
     () => ({
       items,
@@ -144,9 +150,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       addItem,
       updateQuantity,
       removeItem,
+      clearCart,
       itemKey,
     }),
-    [items, isOpen, searchOpen, addItem, updateQuantity, removeItem],
+    [items, isOpen, searchOpen, addItem, updateQuantity, removeItem, clearCart],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
@@ -156,15 +163,4 @@ export function useCart() {
   const ctx = useContext(CartContext);
   if (!ctx) throw new Error("useCart must be used within CartProvider");
   return ctx;
-}
-
-export function searchProducts(query: string) {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
-  return products.filter(
-    (p) =>
-      p.name.toLowerCase().includes(q) ||
-      p.category.toLowerCase().includes(q) ||
-      p.description.toLowerCase().includes(q),
-  );
 }

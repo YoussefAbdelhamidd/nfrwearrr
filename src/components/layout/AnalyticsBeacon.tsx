@@ -15,7 +15,10 @@ export function AnalyticsBeacon() {
 
   useEffect(() => {
     captureAttributionFromUrl();
-    setShowBanner(getConsent() === "unknown");
+    const timer = window.setTimeout(() => {
+      setShowBanner(getConsent() === "unknown");
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, []);
 
   useEffect(() => {

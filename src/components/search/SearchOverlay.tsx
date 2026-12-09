@@ -2,17 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { formatPrice } from "@/data/products";
+import { useEffect, useRef, useState } from "react";
+import { searchCatalog } from "@/app/actions/catalog";
+import { formatPrice, type Product } from "@/lib/catalog";
 import { Icon } from "@/components/ui/Icon";
-import { searchProducts, useCart } from "@/components/cart/CartProvider";
+import { useCart } from "@/components/cart/CartProvider";
 
 export function SearchOverlay() {
   const { searchOpen, closeSearch } = useCart();
   const [query, setQuery] = useState("");
+  const [results, setResults] = useState<Product[]>([]);
+  const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const inputRef = useRef<HTMLInputElement>(null);
-
-  const results = useMemo(() => searchProducts(query), [query]);
 
   useEffect(() => {
     if (!searchOpen) return;
@@ -32,6 +33,29 @@ export function SearchOverlay() {
     };
   }, [searchOpen, closeSearch]);
 
+  useEffect(() => {
+    const q = query.trim();
+    if (!q) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      setStatus("loading");
+      void searchCatalog(q).then(
+        (items) => {
+          if (cancelled) return;
+          setResults(items);
+          setStatus("idle");
+        },
+        () => {
+          if (!cancelled) setStatus("error");
+        },
+      );
+    }, 250);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [query]);
+
   if (!searchOpen) return null;
 
   const handleClose = () => {
@@ -41,12 +65,7 @@ export function SearchOverlay() {
 
   return (
     <div className="fixed inset-0 z-[85]" role="dialog" aria-modal="true" aria-label="Search">
-      <button
-        type="button"
-        className="absolute inset-0 bg-black/80"
-        aria-label="Close search"
-        onClick={handleClose}
-      />
+      <button type="button" className="absolute inset-0 bg-black/80" aria-label="Close search" onClick={handleClose} />
       <div className="relative mx-auto mt-16 w-[min(720px,92vw)] border border-border bg-background p-6 md:p-8">
         <div className="mb-6 flex items-center gap-3 border-b border-border pb-4">
           <Icon name="search" className="text-gold" />
@@ -58,18 +77,17 @@ export function SearchOverlay() {
             className="w-full bg-transparent text-lg text-foreground outline-none placeholder:text-muted"
             aria-label="Search products"
           />
-          <button
-            type="button"
-            onClick={handleClose}
-            className="flex h-11 w-11 items-center justify-center text-gold"
-            aria-label="Close"
-          >
+          <button type="button" onClick={handleClose} className="flex h-11 w-11 items-center justify-center text-gold" aria-label="Close">
             <Icon name="close" />
           </button>
         </div>
 
         {!query.trim() ? (
           <p className="text-sm text-muted">Type to search the catalog.</p>
+        ) : status === "loading" ? (
+          <p className="text-sm text-muted">Searching…</p>
+        ) : status === "error" ? (
+          <p className="text-sm text-error">Search is unavailable right now.</p>
         ) : results.length === 0 ? (
           <p className="text-sm text-muted">No results for “{query}”.</p>
         ) : (
@@ -82,19 +100,11 @@ export function SearchOverlay() {
                   className="flex items-center gap-4 border border-transparent p-2 transition-colors hover:border-border hover:bg-surface"
                 >
                   <div className="relative h-16 w-14 bg-surface-raised">
-                    <Image
-                      src={product.images[0].src}
-                      alt={product.images[0].alt}
-                      fill
-                      className="object-cover"
-                      sizes="56px"
-                    />
+                    <Image src={product.images[0].src} alt={product.images[0].alt} fill className="object-cover" sizes="56px" />
                   </div>
                   <div>
                     <p className="font-display text-lg text-gold">{product.name}</p>
-                    <p className="text-sm text-muted">
-                      {formatPrice(product.price, product.currency)}
-                    </p>
+                    <p className="text-sm text-muted">{formatPrice(product.price, product.currency)}</p>
                   </div>
                 </Link>
               </li>

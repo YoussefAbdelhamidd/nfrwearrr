@@ -43,14 +43,19 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
 
     setStatus("pending");
     try {
-      const { api } = await import("@/lib/api");
-      await api.contact({
+      const { sendContact } = await import("@/app/actions/contact");
+      const result = await sendContact({
         name: compact ? name : `${firstName} ${lastName}`.trim(),
         email,
         message: compact ? `[${subject}] ${message}` : `[${inquiry}] ${message}`,
         subject: compact ? subject : inquiry,
         inquiry: compact ? subject : inquiry,
       });
+      if (!result.ok) {
+        setErrors(result.fieldErrors);
+        setStatus("error");
+        return;
+      }
       setStatus("success");
       form.reset();
     } catch {

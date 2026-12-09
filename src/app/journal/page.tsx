@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { connection } from "next/server";
 import { JournalClient } from "@/components/journal/JournalClient";
+import { getArticles } from "@/lib/catalog-data";
 
 export const metadata: Metadata = {
   title: "Journal",
@@ -7,5 +10,15 @@ export const metadata: Metadata = {
 };
 
 export default function JournalPage() {
-  return <JournalClient />;
+  return (
+    <Suspense fallback={<p className="px-5 py-16 text-sm text-muted">Loading the journal…</p>}>
+      <JournalData />
+    </Suspense>
+  );
+}
+
+async function JournalData() {
+  await connection();
+  const articles = await getArticles();
+  return <JournalClient articles={articles} />;
 }

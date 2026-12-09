@@ -1,4 +1,3 @@
-import { api } from "@/lib/api";
 
 const CONSENT_KEY = "nfr_analytics_consent";
 const SESSION_KEY = "nfr_analytics_session";
@@ -73,14 +72,18 @@ export async function track(
   if (consent === "denied") return;
 
   try {
-    await api.trackEvent({
-      event_id: uuid(),
-      name,
-      path: path ?? window.location.pathname,
-      properties,
-      consent_state: consent === "granted" ? "granted" : "unknown",
-      session_key: sessionKey(),
-      occurred_at: new Date().toISOString(),
+    await fetch("/api/events", {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({
+        event_id: uuid(),
+        name,
+        path: path ?? window.location.pathname,
+        properties,
+        consent_state: consent === "granted" ? "granted" : "unknown",
+        session_key: sessionKey(),
+        occurred_at: new Date().toISOString(),
+      }),
     });
   } catch {
     // Analytics must never block UX

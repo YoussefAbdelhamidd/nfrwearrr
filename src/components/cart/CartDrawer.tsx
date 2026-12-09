@@ -3,14 +3,14 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { formatPrice } from "@/data/products";
+import { formatPrice } from "@/lib/catalog";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
-import { api, type ShippingAddress } from "@/lib/api";
+import { placeOrder, type CheckoutAddress } from "@/app/actions/checkout";
 import { readAttribution, track } from "@/lib/analytics";
 import { useCart } from "./CartProvider";
 
-const emptyAddress: ShippingAddress = {
+const emptyAddress: CheckoutAddress = {
   full_name: "",
   phone: "",
   line1: "",
@@ -42,9 +42,12 @@ export function CartDrawer() {
     subtotal,
     updateQuantity,
     removeItem,
+    clearCart,
     itemKey,
   } = useCart();
   const panelRef = useRef<HTMLDivElement>(null);
+  const idempotencyKey = useRef<string | null>(null);
+  const attemptSignature = useRef<string>("");
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState<"bag" | "address">("bag");
   const [message, setMessage] = useState<string | null>(null);
@@ -52,62 +55,43 @@ export function CartDrawer() {
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "instapay">("cod");
-  const [address, setAddress] = useState<ShippingAddress>(emptyAddress);
+  const [address, setAddress] = useState<CheckoutAddress>(emptyAddress);
 
   async function checkout() {
     setBusy(true);
     setMessage(null);
     setTracking(null);
     setOrderNumber(null);
+    const signature = items.map((item) => `${item.variantId}:${item.quantity}`).join("|");
+    if (attemptSignature.current !== signature || !idempotencyKey.current) {
+      attemptSignature.current = signature;
+      idempotencyKey.current = crypto.randomUUID();
+    }
     try {
-      if (!address.full_name.trim() || !address.phone.trim() || !address.line1.trim()) {
-        throw new Error("Please complete name, phone, and address line.");
-      }
-
-      await api.csrf();
-      const catalog = await api.products();
-      for (const item of items) {
-        const product = catalog.data.find((p) => p.slug === item.slug) as
-          | { variants?: Array<{ id: number; color?: { name?: string }; size?: { name?: string } }> }
-          | undefined;
-        const variant = product?.variants?.find(
-          (v) =>
-            (v.color?.name ?? "").toLowerCase() === item.color.toLowerCase() &&
-            (v.size?.name ?? "").toLowerCase() === item.size.toLowerCase(),
-        );
-        if (!variant) {
-          throw new Error(`No backend variant for ${item.name} ${item.color}/${item.size}`);
-        }
-        await api.addToCart(variant.id, item.quantity);
-      }
-
-      const quote = await api.quote({
-        shipping: {
-          ...address,
-          country_code: address.country_code || "EG",
-        },
+      const result = await placeOrder({
+        items: items.map((item) => ({
+          variantId: item.variantId,
+          quantity: item.quantity,
+          name: item.name,
+        })),
+        shipping: address,
+        email,
+        paymentMethod,
+        idempotencyKey: idempotencyKey.current,
+        attribution: readAttribution(),
       });
-
-      const order = await api.submit(
-        {
-          quote_id: quote.data.quote_id,
-          payment_method: paymentMethod,
-          customer: { email: email || undefined },
-          attribution: readAttribution(),
-        },
-        crypto.randomUUID(),
-      );
-
-      setTracking(String(order.data.tracking_token ?? ""));
-      setOrderNumber(String(order.data.order_number ?? ""));
-      const next = order.data.next_action as { type?: string } | undefined;
-      setMessage(
-        next?.type === "upload_proof"
-          ? `Order ${order.data.order_number} placed. Upload InstaPay proof from Track.`
-          : `Order ${order.data.order_number} placed (${paymentMethod.toUpperCase()}).`,
-      );
+      if (!result.ok) {
+        setMessage(result.message);
+        return;
+      }
+      setTracking(result.trackingToken);
+      setOrderNumber(result.orderNumber);
+      setMessage(result.message);
+      clearCart();
+      idempotencyKey.current = null;
+      attemptSignature.current = "";
       void track("purchase", {
-        order_number: order.data.order_number,
+        order_number: result.orderNumber,
         payment_method: paymentMethod,
       });
       setStep("bag");
@@ -123,7 +107,10 @@ export function CartDrawer() {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeCart();
+      if (e.key === "Escape") {
+        setStep("bag");
+        closeCart();
+      }
     };
     window.addEventListener("keydown", onKey);
     panelRef.current?.focus();
@@ -133,11 +120,10 @@ export function CartDrawer() {
     };
   }, [isOpen, closeCart]);
 
-  useEffect(() => {
-    if (!isOpen) {
-      setStep("bag");
-    }
-  }, [isOpen]);
+  function dismiss() {
+    setStep("bag");
+    closeCart();
+  }
 
   if (!isOpen) return null;
 
@@ -150,7 +136,7 @@ export function CartDrawer() {
         type="button"
         className="absolute inset-0 bg-black/70"
         aria-label="Close bag"
-        onClick={closeCart}
+        onClick={dismiss}
       />
       <div
         ref={panelRef}
@@ -163,7 +149,7 @@ export function CartDrawer() {
           </h2>
           <button
             type="button"
-            onClick={closeCart}
+            onClick={dismiss}
             className="flex h-11 w-11 items-center justify-center text-gold"
             aria-label="Close"
           >
@@ -275,6 +261,12 @@ export function CartDrawer() {
           ) : items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
               <p className="text-muted">Your bag is empty.</p>
+              {message ? <p className="text-sm text-gold">{message}</p> : null}
+              {tracking ? (
+                <Link className="text-sm text-gold underline" href={`/track?token=${encodeURIComponent(tracking)}`}>
+                  {orderNumber ? `${orderNumber} · ` : null}Track order
+                </Link>
+              ) : null}
               <Button href="/shop" onClick={closeCart}>
                 CONTINUE SHOPPING
               </Button>
@@ -297,7 +289,7 @@ export function CartDrawer() {
                     <div className="min-w-0 flex-1">
                       <Link
                         href={`/product/${item.slug}`}
-                        onClick={closeCart}
+                        onClick={dismiss}
                         className="font-display text-lg text-foreground hover:text-gold-light"
                       >
                         {item.name}
@@ -348,7 +340,7 @@ export function CartDrawer() {
           <div className="border-t border-border px-6 py-6">
             <div className="mb-4 flex items-center justify-between text-sm">
               <span className="uppercase tracking-wider text-muted">Subtotal</span>
-              <span className="text-gold">{formatPrice(subtotal)}</span>
+              <span className="text-gold">{formatPrice(subtotal, items[0]?.currency ?? "EGP")}</span>
             </div>
             {step === "bag" ? (
               <Button variant="filled" className="w-full" onClick={() => setStep("address")}>

@@ -2,7 +2,7 @@
 
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { api } from "@/lib/api";
+import { lookupOrder, uploadPaymentProof } from "@/app/actions/orders";
 import { Button } from "@/components/ui/Button";
 
 function TrackForm() {
@@ -21,8 +21,9 @@ function TrackForm() {
     setOrder(null);
     setProofMessage(null);
     try {
-      const res = await api.trackOrder(nextToken.trim());
-      setOrder(res.data);
+      const res = await lookupOrder(nextToken.trim());
+      if (!res.ok) throw new Error(res.message);
+      setOrder(res.order);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Unable to track order");
     } finally {
@@ -36,11 +37,15 @@ function TrackForm() {
   }
 
   useEffect(() => {
-    if (params.get("token")) {
-      void lookup(params.get("token") || "");
-    }
+    const tokenFromUrl = params.get("token");
+    if (!tokenFromUrl) return;
+    const timer = window.setTimeout(() => {
+      void lookup(tokenFromUrl);
+    }, 0);
+    return () => window.clearTimeout(timer);
+    // lookup is recreated each render and only the URL token should start a lookup.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [params]);
 
   async function uploadProof() {
     if (!order || !proofFile || !proofRef.trim()) {
@@ -54,7 +59,8 @@ function TrackForm() {
       form.append("transfer_reference", proofRef.trim());
       form.append("file", proofFile);
       form.append("tracking_token", token.trim());
-      await api.uploadPaymentProof(String(order.id), form);
+      const uploaded = await uploadPaymentProof(String(order.id), form);
+      if (!uploaded.ok) throw new Error(uploaded.message);
       setProofMessage("Proof submitted for review.");
       await lookup();
     } catch (err) {

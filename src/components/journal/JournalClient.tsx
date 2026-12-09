@@ -4,13 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { assets } from "@/data/assets";
-import { articles, journalFilters } from "@/data/journal";
+import type { JournalArticle } from "@/lib/catalog";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 
-export function JournalClient() {
-  const [filter, setFilter] = useState<(typeof journalFilters)[number]>("ALL");
+export function JournalClient({ articles }: { articles: JournalArticle[] }) {
+  const journalFilters = ["ALL", ...new Set(articles.map((article) => article.category))];
+  const [filter, setFilter] = useState("ALL");
   const [query, setQuery] = useState("");
 
   const filtered = useMemo(() => {
@@ -23,7 +24,7 @@ export function JournalClient() {
         a.summary.toLowerCase().includes(q);
       return byFilter && byQuery;
     });
-  }, [filter, query]);
+  }, [articles, filter, query]);
 
   const featured = articles.find((a) => a.featured) ?? articles[0];
   const large = filtered.find((a) => a.span === "large") ?? filtered[0];
@@ -76,7 +77,7 @@ export function JournalClient() {
               LOOKBOOK · COLLECTION · 8 MIN READ
             </p>
             <Link
-              href={`/journal/${featured.slug}`}
+              href={featured ? `/journal/${featured.slug}` : "/journal"}
               className="mt-6 inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.14em] text-gold hover:text-gold-light"
             >
               READ THE STORY
