@@ -48,18 +48,18 @@ export function ProfileForm({
   }
 
   return (
-    <form action={action} className="max-w-xl space-y-5">
+    <form action={action} className="w-full min-w-0 max-w-xl space-y-5">
       <input type="hidden" name="name" value={`${first} ${last}`.trim()} />
       <input type="hidden" name="preferences" value={JSON.stringify({
         drops: prefs.drops,
         restock_sms: prefs.restockSms,
         journal: prefs.journal,
       })} />
-      <div className="grid gap-5 sm:grid-cols-2">
-        <Field label="First name" htmlFor="first" error={state.fieldErrors.name}>
+      <div className="grid grid-cols-2 gap-3 sm:gap-5">
+        <Field label="First name" htmlFor="first" error={state.fieldErrors.name} className="min-w-0">
           <Input id="first" value={first} onChange={(e) => setFirst(e.target.value)} required />
         </Field>
-        <Field label="Last name" htmlFor="last">
+        <Field label="Last name" htmlFor="last" className="min-w-0">
           <Input id="last" value={last} onChange={(e) => setLast(e.target.value)} />
         </Field>
       </div>
@@ -73,7 +73,7 @@ export function ProfileForm({
             value={mail}
             onChange={(e) => setMail(e.target.value)}
             placeholder="Add your email"
-            className={emailVerified ? "pr-28" : undefined}
+            className={cn("min-w-0", emailVerified && "pr-24")}
           />
           {mail && emailVerified ? (
             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
@@ -101,12 +101,15 @@ export function ProfileForm({
           type="date"
           value={bday}
           onChange={(e) => setBday(e.target.value)}
+          className="block min-w-0 appearance-none"
         />
       </Field>
 
       <div className="pt-2">
-        <p className="nfr-label text-fg-2">Communication (optional)</p>
-        <ul className="mt-4 space-y-4">
+        <p className="nfr-label text-fg-2">
+          Communication<span className="hidden sm:inline"> (optional)</span>
+        </p>
+        <ul className="mt-2 sm:mt-4">
           {(
             [
               ["drops", "Drop alerts and early access"],
@@ -114,7 +117,7 @@ export function ProfileForm({
               ["journal", "Journal newsletter"],
             ] as const
           ).map(([key, label]) => (
-            <li key={key} className="flex items-center justify-between gap-4">
+            <li key={key} className="flex min-h-12 items-center justify-between gap-4">
               <span className="text-sm text-fg-1">{label}</span>
               <button
                 type="button"
@@ -122,7 +125,7 @@ export function ProfileForm({
                 aria-checked={prefs[key]}
                 onClick={() => toggle(key)}
                 className={cn(
-                  "relative h-7 w-12 rounded-full border transition-colors",
+                  "relative h-7 w-12 shrink-0 rounded-full border transition-colors after:absolute after:-inset-y-2 after:inset-x-0 after:content-['']",
                   prefs[key] ? "border-fg-1 bg-fg-1" : "border-line-strong bg-ink-900",
                 )}
               >
@@ -140,13 +143,13 @@ export function ProfileForm({
 
       {state.message ? <p className="nfr-label text-fg-1">{state.message}</p> : null}
 
-      <div className="pt-4">
+      <div className="pt-2 md:pt-4">
         <Button type="submit" className="w-full sm:w-auto" disabled={pending}>
           {pending ? "Saving…" : state.ok ? "Saved" : "Save changes"}
         </Button>
         <button
           type="button"
-          className="mt-4 block nfr-label text-fg-3 underline underline-offset-4 hover:text-fg-1 disabled:opacity-50"
+          className="nfr-label mt-2 flex w-fit min-h-11 items-center text-fg-3 underline underline-offset-4 hover:text-fg-1 disabled:opacity-50"
           disabled={deleting}
           onClick={() => {
             if (!window.confirm("Delete your account permanently? This cannot be undone.")) {

@@ -18,7 +18,10 @@ export function AccountSidebar() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Account" className="flex flex-col gap-1">
+    <nav
+      aria-label="Account"
+      className="flex w-max min-w-full gap-1 lg:w-auto lg:min-w-0 lg:flex-col"
+    >
       {accountNav.map((item) => {
         const active = item.exact
           ? pathname === item.href
@@ -28,7 +31,7 @@ export function AccountSidebar() {
             key={item.href}
             href={item.href}
             className={cn(
-              "nfr-label px-3 py-2.5 text-fg-3 transition-colors hover:text-fg-1",
+              "nfr-label inline-flex min-h-11 shrink-0 items-center whitespace-nowrap px-3 py-2.5 text-fg-3 transition-colors hover:text-fg-1",
               active && "border border-fg-1 text-fg-1 shadow-[var(--glow-outline)]",
             )}
           >
