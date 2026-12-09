@@ -1,5 +1,8 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { ApiError, apiRequest, catalogBase } from "@/lib/api";
+import { fallbackCollections } from "@/data/collections";
+import { staticArticles } from "@/data/journal";
+import { filterStaticProducts, staticProducts } from "@/data/products";
 import {
   mapArticle,
   mapCollection,
@@ -9,6 +12,7 @@ import {
   type JournalArticle,
   type Product,
 } from "@/lib/catalog";
+import { UI_ONLY } from "@/lib/ui-mode";
 
 export type CatalogQuery = {
   q?: string;
@@ -36,7 +40,10 @@ async function fetchProductPages(query: CatalogQuery = {}) {
     if (query.q) params.set("q", query.q);
     if (query.collection) params.set("collection", query.collection);
     if (query.category) params.set("category", query.category);
-    const { data } = await apiRequest<ListResponse>(catalogBase(), `/products?${params.toString()}`);
+    const { data } = await apiRequest<ListResponse>(
+      catalogBase(),
+      `/products?${params.toString()}`,
+    );
     const batch = listOf(data);
     all.push(...batch);
     const metaTotal = data.meta?.total;
@@ -48,14 +55,14 @@ async function fetchProductPages(query: CatalogQuery = {}) {
   return mapProducts(all);
 }
 
-export async function getProducts(query: CatalogQuery = {}): Promise<Product[]> {
+async function cachedProducts(query: CatalogQuery) {
   "use cache";
   cacheLife("minutes");
   cacheTag("products");
   return fetchProductPages(query);
 }
 
-export async function getProduct(slug: string): Promise<Product | null> {
+async function cachedProduct(slug: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag("products");
@@ -71,7 +78,7 @@ export async function getProduct(slug: string): Promise<Product | null> {
   }
 }
 
-export async function getCollections(): Promise<CollectionSummary[]> {
+async function cachedCollections() {
   "use cache";
   cacheLife("minutes");
   cacheTag("collections");
@@ -81,7 +88,7 @@ export async function getCollections(): Promise<CollectionSummary[]> {
     .filter((collection): collection is CollectionSummary => collection != null);
 }
 
-export async function getCollectionProducts(slug: string): Promise<Product[]> {
+async function cachedCollectionProducts(slug: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag("collections");
@@ -90,12 +97,14 @@ export async function getCollectionProducts(slug: string): Promise<Product[]> {
     `/collections/${encodeURIComponent(slug)}`,
   );
   const record =
-    data.data && typeof data.data === "object" ? (data.data as { products?: unknown }) : null;
+    data.data && typeof data.data === "object"
+      ? (data.data as { products?: unknown })
+      : null;
   const products = Array.isArray(record?.products) ? record.products : [];
   return mapProducts(products);
 }
 
-export async function getArticles(): Promise<JournalArticle[]> {
+async function cachedArticles() {
   "use cache";
   cacheLife("minutes");
   cacheTag("journal");
@@ -105,7 +114,7 @@ export async function getArticles(): Promise<JournalArticle[]> {
     .filter((article): article is JournalArticle => article != null);
 }
 
-export async function getArticle(slug: string): Promise<JournalArticle | null> {
+async function cachedArticle(slug: string) {
   "use cache";
   cacheLife("minutes");
   cacheTag("journal");
@@ -119,4 +128,40 @@ export async function getArticle(slug: string): Promise<JournalArticle | null> {
     if (error instanceof ApiError && error.status === 404) return null;
     throw error;
   }
+}
+
+export async function getProducts(query: CatalogQuery = {}): Promise<Product[]> {
+  if (UI_ONLY) return filterStaticProducts(query);
+  return cachedProducts(query);
+}
+
+export async function getProduct(slug: string): Promise<Product | null> {
+  if (UI_ONLY) return staticProducts.find((p) => p.slug === slug) ?? null;
+  return cachedProduct(slug);
+}
+
+export async function getCollections(): Promise<CollectionSummary[]> {
+  if (UI_ONLY) {
+    return fallbackCollections.map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      description: c.description,
+    }));
+  }
+  return cachedCollections();
+}
+
+export async function getCollectionProducts(slug: string): Promise<Product[]> {
+  if (UI_ONLY) return filterStaticProducts({ collection: slug });
+  return cachedCollectionProducts(slug);
+}
+
+export async function getArticles(): Promise<JournalArticle[]> {
+  if (UI_ONLY) return staticArticles;
+  return cachedArticles();
+}
+
+export async function getArticle(slug: string): Promise<JournalArticle | null> {
+  if (UI_ONLY) return staticArticles.find((a) => a.slug === slug) ?? null;
+  return cachedArticle(slug);
 }

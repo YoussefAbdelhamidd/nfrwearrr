@@ -6,6 +6,8 @@ import { ApiError, apiRequest, authBase } from "@/lib/api";
 import { mapProduct, mapProducts, type Product } from "@/lib/catalog";
 import { adminGate } from "@/lib/auth";
 import { getCurrentUser, readToken } from "@/lib/session";
+import { staticProducts } from "@/data/products";
+import { UI_ONLY } from "@/lib/ui-mode";
 
 export type AdminProductInput = {
   name: string;
@@ -41,7 +43,10 @@ function unwrapList(body: unknown) {
 }
 
 export async function listAdminProducts(): Promise<Product[]> {
-  const token = await adminToken();
+  await adminToken();
+  if (UI_ONLY) return staticProducts;
+
+  const token = await readToken();
   const { data } = await apiRequest<unknown>(authBase(), "/admin/products", { token });
   const mapped = mapProducts(unwrapList(data));
   if (mapped.length > 0) return mapped;
@@ -50,11 +55,20 @@ export async function listAdminProducts(): Promise<Product[]> {
 }
 
 export async function getAdminProduct(id: string): Promise<Product | null> {
-  const token = await adminToken();
+  await adminToken();
+  if (UI_ONLY) {
+    return (
+      staticProducts.find((p) => p.id === id || p.slug === id) ?? null
+    );
+  }
+
+  const token = await readToken();
   try {
-    const { data } = await apiRequest<{ data?: unknown }>(authBase(), `/admin/products/${encodeURIComponent(id)}`, {
-      token,
-    });
+    const { data } = await apiRequest<{ data?: unknown }>(
+      authBase(),
+      `/admin/products/${encodeURIComponent(id)}`,
+      { token },
+    );
     return mapProduct((data as { data?: unknown }).data ?? data);
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) return null;
@@ -77,9 +91,13 @@ function inputFromForm(formData: FormData): AdminProductInput {
 
 export async function createAdminProduct(_prev: { message?: string }, formData: FormData) {
   try {
-    const token = await adminToken();
+    await adminToken();
     const body = inputFromForm(formData);
     if (!body.name || !body.slug) return { message: "Name and slug are required." };
+    if (UI_ONLY) {
+      return { message: "UI-only mode — product create is simulated (not persisted)." };
+    }
+    const token = await readToken();
     const { data } = await apiRequest<{ data?: { id?: string | number }; id?: string | number }>(
       authBase(),
       "/admin/products",
@@ -87,19 +105,33 @@ export async function createAdminProduct(_prev: { message?: string }, formData: 
     );
     revalidateTag("products", "max");
     const record = data.data ?? data;
-    const id = record && typeof record === "object" && "id" in record ? String(record.id ?? "") : "";
+    const id =
+      record && typeof record === "object" && "id" in record
+        ? String(record.id ?? "")
+        : "";
     redirect(id ? `/admin/products/${id}` : "/admin");
   } catch (error) {
     unstable_rethrow(error);
-    return { message: error instanceof Error ? error.message : "Could not create the product." };
+    return {
+      message: error instanceof Error ? error.message : "Could not create the product.",
+    };
   }
 }
 
-export async function updateAdminProduct(id: string, _prev: { message?: string }, formData: FormData) {
+export async function updateAdminProduct(
+  id: string,
+  _prev: { message?: string },
+  formData: FormData,
+) {
   try {
-    const token = await adminToken();
+    await adminToken();
     const body = inputFromForm(formData);
     if (!body.name || !body.slug) return { message: "Name and slug are required." };
+    if (UI_ONLY) {
+      void id;
+      return { message: "UI-only mode — save simulated (not persisted)." };
+    }
+    const token = await readToken();
     await apiRequest(authBase(), `/admin/products/${encodeURIComponent(id)}`, {
       method: "PATCH",
       token,
@@ -114,7 +146,12 @@ export async function updateAdminProduct(id: string, _prev: { message?: string }
 
 export async function deleteAdminProduct(id: string, formData: FormData) {
   void formData;
-  const token = await adminToken();
+  await adminToken();
+  if (UI_ONLY) {
+    void id;
+    redirect("/admin");
+  }
+  const token = await readToken();
   await apiRequest(authBase(), `/admin/products/${encodeURIComponent(id)}`, {
     method: "DELETE",
     token,
