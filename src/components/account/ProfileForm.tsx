@@ -18,6 +18,7 @@ export function ProfileForm({
   firstName,
   lastName,
   email,
+  emailVerified = false,
   phone,
   birthday = "",
   preferences,
@@ -25,6 +26,7 @@ export function ProfileForm({
   firstName: string;
   lastName: string;
   email: string;
+  emailVerified?: boolean;
   phone: string;
   birthday?: string;
   preferences?: Prefs;
@@ -70,11 +72,14 @@ export function ProfileForm({
             type="email"
             value={mail}
             onChange={(e) => setMail(e.target.value)}
-            className="pr-28"
+            placeholder="Add your email"
+            className={emailVerified ? "pr-28" : undefined}
           />
-          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
-            <Badge tone="solid">Verified</Badge>
-          </span>
+          {mail && emailVerified ? (
+            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
+              <Badge tone="solid">Verified</Badge>
+            </span>
+          ) : null}
         </div>
       </Field>
 
@@ -85,6 +90,7 @@ export function ProfileForm({
           type="tel"
           value={mobile}
           onChange={(e) => setMobile(e.target.value)}
+          placeholder="Add your mobile number"
         />
       </Field>
 

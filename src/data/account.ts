@@ -286,7 +286,25 @@ export function getOrderByNumber(number: string) {
   return accountOrders.find((o) => o.number.toUpperCase() === key || o.id === key) ?? null;
 }
 
+/** Name the backend assigns when sign-up did not collect one. Not a real name. */
+export const PLACEHOLDER_ACCOUNT_NAME = "NFR Customer";
+
+/** Splits the account name into first/last. Empty strings when unknown — never demo values. */
+export function splitName(name: string | null | undefined) {
+  const clean = name?.trim() ?? "";
+  if (!clean || clean.toLowerCase() === PLACEHOLDER_ACCOUNT_NAME.toLowerCase()) {
+    return { first: "", last: "" };
+  }
+  const [first = "", ...rest] = clean.split(/\s+/);
+  return { first, last: rest.join(" ") };
+}
+
 export function firstNameFrom(name: string | null | undefined) {
-  if (!name?.trim()) return DEMO_FIRST_NAME;
-  return name.trim().split(/\s+/)[0] ?? DEMO_FIRST_NAME;
+  return splitName(name).first;
+}
+
+/** "Welcome back, Sara" — or plain "Welcome back" when the account has no name yet. */
+export function welcomeTitle(name: string | null | undefined) {
+  const first = firstNameFrom(name);
+  return first ? `Welcome back, ${first}` : "Welcome back";
 }

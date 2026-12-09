@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { AccountShell } from "@/components/account/AccountShell";
 import { ProfileForm } from "@/components/account/ProfileForm";
-import { DEMO_FIRST_NAME } from "@/data/account";
+import { splitName } from "@/data/account";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -22,9 +22,8 @@ export default function AccountProfilePage() {
 async function ProfilePage() {
   await connection();
   const user = await getCurrentUser();
-  const parts = (user?.name ?? `${DEMO_FIRST_NAME} Magdy`).trim().split(/\s+/);
-  const firstName = parts[0] ?? DEMO_FIRST_NAME;
-  const lastName = parts.slice(1).join(" ") || "Magdy";
+  // Real values from GET /api/user only. Empty when the account has no value yet.
+  const { first: firstName, last: lastName } = splitName(user?.name);
 
   return (
     <AccountShell
@@ -38,8 +37,9 @@ async function ProfilePage() {
       <ProfileForm
         firstName={firstName}
         lastName={lastName}
-        email={user?.email ?? "ahmed@email.com"}
-        phone={user?.phone ?? "+20 100 000 0000"}
+        email={user?.email ?? ""}
+        emailVerified={user?.emailVerified ?? false}
+        phone={user?.phone ?? ""}
         birthday={user?.birthday ?? ""}
         preferences={{
           drops: user?.preferences.drops ?? true,

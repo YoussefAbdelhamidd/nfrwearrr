@@ -4,6 +4,7 @@ export type AuthUser = {
   email: string | null;
   phone: string | null;
   birthday: string | null;
+  emailVerified?: boolean;
   preferences: {
     drops: boolean;
     restock_sms: boolean;
@@ -49,6 +50,7 @@ export function normalizeUser(payload: unknown): AuthUser | null {
     email: typeof user.email === "string" && user.email ? user.email : null,
     phone: typeof user.phone === "string" && user.phone ? user.phone : null,
     birthday: typeof user.birthday === "string" && user.birthday ? user.birthday : null,
+    emailVerified: typeof user.email_verified_at === "string" && user.email_verified_at.length > 0,
     preferences: {
       drops: prefs?.drops !== false,
       restock_sms: prefs?.restock_sms === true,

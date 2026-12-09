@@ -12,7 +12,7 @@ import { Icon } from "@/components/ui/Icon";
 import { listAddresses } from "@/app/actions/addresses";
 import { listAccountOrders } from "@/app/actions/orders";
 import { listWishlist } from "@/app/actions/wishlist";
-import { firstNameFrom } from "@/data/account";
+import { welcomeTitle } from "@/data/account";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -31,7 +31,6 @@ export default function AccountDashboardPage() {
 async function Dashboard() {
   await connection();
   const user = await getCurrentUser();
-  const first = firstNameFrom(user?.name);
   const [orders, addresses, wishlist] = await Promise.all([
     listAccountOrders(),
     listAddresses(),
@@ -43,7 +42,7 @@ async function Dashboard() {
 
   return (
     <AccountShell
-      title={`Welcome back, ${first}`}
+      title={welcomeTitle(user?.name)}
       crumbs={[
         { label: "Home", href: "/" },
         { label: "Account" },
