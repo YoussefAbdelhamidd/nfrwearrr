@@ -5,9 +5,15 @@ import { slugExists, type SlugKind } from "@/lib/slug-exists";
 
 const SLUG_ROUTE = /^\/(product|collections|journal)\/([^/]+)\/?$/;
 
-
+/**
+ * Cheap session gate (cookie presence only) for account/admin. The account
+ * layout re-checks the token with `getCurrentUser()` so an expired/invalid
+ * cookie is also bounced. Also gives unknown product/collection/journal
+ * slugs a genuine 404 status.
+ */
 export async function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+  const hasSession = Boolean(request.cookies.get(TOKEN_COOKIE)?.value);
 
   const slugMatch = SLUG_ROUTE.exec(pathname);
   if (slugMatch) {
@@ -25,10 +31,21 @@ export async function proxy(request: NextRequest) {
     return NextResponse.next();
   }
 
+  if (pathname === "/account" || pathname.startsWith("/account/")) {
+    if (!hasSession) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.search = "";
+      url.searchParams.set("next", `${pathname}${search}`);
+      return NextResponse.redirect(url);
+    }
+    return NextResponse.next();
+  }
+
   if (!pathname.startsWith("/admin") || pathname.startsWith("/admin/login")) {
     return NextResponse.next();
   }
-  if (!request.cookies.get(TOKEN_COOKIE)?.value) {
+  if (!hasSession) {
     const url = request.nextUrl.clone();
     url.pathname = "/admin/login";
     url.searchParams.set("next", pathname);
@@ -38,5 +55,12 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/product/:slug", "/collections/:slug", "/journal/:slug"],
+  matcher: [
+    "/admin/:path*",
+    "/account",
+    "/account/:path*",
+    "/product/:slug",
+    "/collections/:slug",
+    "/journal/:slug",
+  ],
 };
