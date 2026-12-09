@@ -10,19 +10,19 @@ export function SearchQueryBar({ initialQuery }: { initialQuery: string }) {
 
   return (
     <form
-      className="flex items-center gap-3 border-b border-line pb-4"
+      className="relative flex items-center gap-3 pb-4"
       onSubmit={(e) => {
         e.preventDefault();
         const q = query.trim();
         router.push(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
       }}
     >
-      <Icon name="search" className="shrink-0 text-fg-1" />
+      <Icon name="search" size={22} className="shrink-0 text-fg-1" />
       <input
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Search NFR"
-        className="w-full bg-transparent font-display text-[28px] leading-none text-fg-1 outline-none placeholder:text-fg-disabled md:text-[40px]"
+        className="w-full min-w-0 bg-transparent font-display text-[28px] leading-none text-fg-1 text-glow outline-none placeholder:text-fg-disabled md:text-[44px]"
         aria-label="Search"
       />
       {query ? (
@@ -38,6 +38,10 @@ export function SearchQueryBar({ initialQuery }: { initialQuery: string }) {
           <Icon name="close" />
         </button>
       ) : null}
+      <span
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-white/30 via-white/90 to-white/30 shadow-[0_0_14px_rgba(255,255,255,0.55)]"
+      />
     </form>
   );
 }
