@@ -48,7 +48,7 @@ export function Button({
   ...props
 }: ButtonAsButton | ButtonAsLink) {
   const classes = cn(
-    "inline-flex min-h-12 items-center justify-center gap-2 px-6 text-[12px] font-semibold uppercase tracking-[0.16em] transition-[box-shadow,background-color,color,opacity] duration-[var(--dur-fast)] ease-[var(--ease)] focus-visible:outline-none disabled:cursor-not-allowed disabled:border-line disabled:bg-ink-900 disabled:text-fg-disabled disabled:shadow-none md:min-h-[48px] md:text-[13px]",
+    "inline-flex min-h-12 items-center justify-center gap-2 px-6 font-sans text-[12px] font-semibold uppercase tracking-[0.16em] transition-[box-shadow,background-color,color,opacity] duration-[var(--dur-fast)] ease-[var(--ease)] focus-visible:outline-none disabled:cursor-not-allowed disabled:border-line disabled:bg-ink-900 disabled:text-fg-disabled disabled:shadow-none md:min-h-[48px] md:text-[13px]",
     variants[variant],
     className,
   );
