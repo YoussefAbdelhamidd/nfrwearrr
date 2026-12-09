@@ -3,6 +3,7 @@
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartDrawer } from "@/components/cart/CartDrawer";
 import { SearchOverlay } from "@/components/search/SearchOverlay";
+import { SitePopups } from "@/components/popups/SitePopups";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
@@ -10,6 +11,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       {children}
       <CartDrawer />
       <SearchOverlay />
+      <SitePopups />
     </CartProvider>
   );
 }

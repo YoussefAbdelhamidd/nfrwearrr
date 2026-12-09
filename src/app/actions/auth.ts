@@ -11,6 +11,7 @@ import {
   type AuthFormState,
 } from "@/lib/auth";
 import { readToken, tokenCookieOptions } from "@/lib/session";
+import { DEMO_TOKEN, UI_ONLY } from "@/lib/ui-mode";
 
 function failure(error: unknown): AuthFormState {
   if (error instanceof ApiError) {
@@ -19,7 +20,10 @@ function failure(error: unknown): AuthFormState {
   return { ok: false, message: "Could not reach the account service.", fieldErrors: {} };
 }
 
-async function establishSession(payload: unknown, requireAdmin: boolean): Promise<AuthFormState | never> {
+async function establishSession(
+  payload: unknown,
+  requireAdmin: boolean,
+): Promise<AuthFormState | never> {
   const token = tokenFromAuthPayload(payload);
   const user = normalizeUser(payload);
   if (!token || !user) {
@@ -33,7 +37,19 @@ async function establishSession(payload: unknown, requireAdmin: boolean): Promis
   return { ok: true, fieldErrors: {} };
 }
 
-export async function signIn(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
+async function establishDemoSession(requireAdmin: boolean) {
+  const jar = await cookies();
+  jar.set(
+    TOKEN_COOKIE,
+    requireAdmin ? `${DEMO_TOKEN}-admin` : DEMO_TOKEN,
+    tokenCookieOptions,
+  );
+}
+
+export async function signIn(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
   const mode = String(formData.get("mode") ?? "user");
   const password = String(formData.get("password") ?? "");
   const phone = String(formData.get("phone") ?? "");
@@ -46,30 +62,61 @@ export async function signIn(_prev: AuthFormState, formData: FormData): Promise<
     if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       fieldErrors.email = "Enter a valid email";
     }
-  } else if (!phone.trim()) {
-    fieldErrors.phone = "Phone number is required";
+  } else {
+    const hasEmail = Boolean(email.trim());
+    const hasPhone = Boolean(phone.trim());
+    if (!hasEmail && !hasPhone) {
+      fieldErrors.email = "Enter email or phone";
+      fieldErrors.phone = "Enter email or phone";
+    } else if (hasEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      fieldErrors.email = "Enter a valid email";
+    }
   }
   if (Object.keys(fieldErrors).length) {
     return { ok: false, message: "Check the highlighted fields.", fieldErrors };
   }
 
-  try {
-    const { data } = await apiRequest<unknown>(authBase(), "/login", {
-      method: "POST",
-      body: loginPayload(mode === "admin" ? { email, password } : { phone, password }),
-    });
-    const result = await establishSession(data, mode === "admin");
-    if (!result.ok) return result;
-  } catch (error) {
-    return failure(error);
+  if (UI_ONLY) {
+    await establishDemoSession(mode === "admin");
+  } else {
+    try {
+      const { data } = await apiRequest<unknown>(authBase(), "/login", {
+        method: "POST",
+        body:
+          mode === "admin"
+            ? loginPayload({ email, password })
+            : loginPayload(
+                email.trim() ? { email, password } : { phone, password },
+              ),
+      });
+      const result = await establishSession(data, mode === "admin");
+      if (!result.ok) return result;
+    } catch (error) {
+      return failure(error);
+    }
   }
 
-  const destination = mode === "admin" && next.startsWith("/admin") ? next : mode === "admin" ? "/admin" : "/";
+  const safeNext =
+    next.startsWith("/") && !next.startsWith("//") && !next.includes("://")
+      ? next
+      : "";
+  const destination =
+    mode === "admin"
+      ? safeNext.startsWith("/admin")
+        ? safeNext
+        : "/admin"
+      : safeNext || "/";
   redirect(destination);
 }
 
-export async function signUp(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
-  const name = String(formData.get("name") ?? "");
+export async function signUp(
+  _prev: AuthFormState,
+  formData: FormData,
+): Promise<AuthFormState> {
+  const first = String(formData.get("first_name") ?? "").trim();
+  const last = String(formData.get("last_name") ?? "").trim();
+  const legacyName = String(formData.get("name") ?? "").trim();
+  const name = [first, last].filter(Boolean).join(" ") || legacyName;
   const phone = String(formData.get("phone") ?? "");
   const password = String(formData.get("password") ?? "");
   const passwordConfirmation = String(formData.get("password_confirmation") ?? "");
@@ -78,10 +125,17 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
   const fieldErrors: Record<string, string> = {};
   if (!phone.trim()) fieldErrors.phone = "Phone number is required";
   if (password.length < 8) fieldErrors.password = "Use at least 8 characters";
-  if (password !== passwordConfirmation) fieldErrors.password_confirmation = "Passwords do not match";
+  if (password !== passwordConfirmation) {
+    fieldErrors.password_confirmation = "Passwords do not match";
+  }
   if (!terms) fieldErrors.terms = "Accept Terms & Privacy to continue";
   if (Object.keys(fieldErrors).length) {
     return { ok: false, message: "Check the highlighted fields.", fieldErrors };
+  }
+
+  if (UI_ONLY) {
+    await establishDemoSession(false);
+    redirect("/account");
   }
 
   try {
@@ -95,12 +149,12 @@ export async function signUp(_prev: AuthFormState, formData: FormData): Promise<
     return failure(error);
   }
 
-  redirect("/");
+  redirect("/verify");
 }
 
 export async function signOut() {
   const token = await readToken();
-  if (token) {
+  if (token && !UI_ONLY) {
     try {
       await apiRequest(authBase(), "/logout", { method: "POST", token });
     } catch {

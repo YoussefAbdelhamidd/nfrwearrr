@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/Button";
+
 export function RouteError({
   error,
   reset,
@@ -11,11 +13,12 @@ export function RouteError({
 }) {
   return (
     <div className="mx-auto max-w-lg px-5 py-20 text-center">
-      <h1 className="font-display text-3xl text-gold">{title}</h1>
-      <p className="mt-3 text-sm text-muted">{error.message}</p>
-      <button type="button" onClick={reset} className="mt-6 text-sm uppercase tracking-wider text-gold">
+      <p className="nfr-label text-fg-3">Error</p>
+      <h1 className="font-display nfr-display-s mt-4 text-glow">{title}</h1>
+      <p className="mt-4 text-sm leading-relaxed text-fg-2">{error.message}</p>
+      <Button type="button" onClick={reset} className="mt-8" variant="secondary">
         Try again
-      </button>
+      </Button>
     </div>
   );
 }

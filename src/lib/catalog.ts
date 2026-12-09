@@ -57,14 +57,57 @@ export type JournalArticle = {
 };
 
 const FALLBACK_PRODUCT_IMAGE = {
-  src: "/nfr/assets/shop/black-hoodie.png",
+  src: "/nfr/assets/pack/product-card-1.jpg",
   alt: "NFR product",
 };
 
 const FALLBACK_JOURNAL_IMAGE = {
-  src: "/nfr/assets/journal/lookbook-portrait.png",
+  src: "/nfr/assets/pack/journal-featured.jpg",
   alt: "NFR journal",
 };
+
+/** Swap legacy temple / sandstone / yellow assets for neon pack shots. */
+const LEGACY_IMAGE_REMAP: Record<string, string> = {
+  "/nfr/assets/shop/sandstone-hoodie.png": "/nfr/assets/pack/product-card-2.jpg",
+  "/nfr/assets/shop/sandstone-pants.png": "/nfr/assets/pack/product-card-4.jpg",
+  "/nfr/assets/shop/sandstone-set.png": "/nfr/assets/pack/product-card-1.jpg",
+  "/nfr/assets/shop/cartouche-hoodie.png": "/nfr/assets/pack/wish-3.jpg",
+  "/nfr/assets/shop/wing-hoodie.png": "/nfr/assets/pack/wish-1.jpg",
+  "/nfr/assets/shop/black-hoodie.png": "/nfr/assets/pack/product-card-1.jpg",
+  "/nfr/assets/shop/black-sweatpants.png": "/nfr/assets/pack/product-card-3.jpg",
+  "/nfr/assets/shop/black-set.png": "/nfr/assets/pack/product-card-1.jpg",
+  "/nfr/assets/enhanced/editorial-portrait.png": "/nfr/assets/pack/home-hero.jpg",
+  "/nfr/assets/enhanced/home-hero.png": "/nfr/assets/pack/home-hero.jpg",
+  "/nfr/assets/enhanced/temple-hoodie.png": "/nfr/assets/pack/home-hero.jpg",
+  "/nfr/assets/enhanced/shop-banner.png": "/nfr/assets/pack/shadow-banner.jpg",
+  "/nfr/assets/enhanced/pyramid-banner.png": "/nfr/assets/pack/shadow-banner.jpg",
+  "/nfr/assets/enhanced/about-hero.png": "/nfr/assets/pack/about-hero.jpg",
+  "/nfr/assets/enhanced/about-portrait.png": "/nfr/assets/pack/about-hero.jpg",
+  "/nfr/assets/enhanced/journal-hero.png": "/nfr/assets/pack/journal-featured.jpg",
+  "/nfr/assets/enhanced/contact-pharaoh.png": "/nfr/assets/pack/newsletter-portrait.jpg",
+  "/nfr/assets/enhanced/contact-hero.png": "/nfr/assets/pack/about-hero.jpg",
+  "/nfr/assets/enhanced/new-drop-black-hoodie.png": "/nfr/assets/pack/product-card-1.jpg",
+  "/nfr/assets/enhanced/new-drop-black-pants.png": "/nfr/assets/pack/product-card-3.jpg",
+  "/nfr/assets/enhanced/hood-logo-detail.png": "/nfr/assets/pack/wish-1.jpg",
+  "/nfr/assets/product/hero-temple-hoodie.png": "/nfr/assets/pack/product-hero.jpg",
+  "/nfr/assets/journal/lookbook-portrait.png": "/nfr/assets/pack/article-hero.jpg",
+  "/nfr/assets/journal/temple-back-hoodie.png": "/nfr/assets/pack/wish-1.jpg",
+  "/nfr/assets/journal/nile-pyramids.png": "/nfr/assets/pack/shadow-banner.jpg",
+};
+
+export function neonImageSrc(src: string) {
+  if (!src) return FALLBACK_PRODUCT_IMAGE.src;
+  if (LEGACY_IMAGE_REMAP[src]) return LEGACY_IMAGE_REMAP[src];
+  // Catch remaining temple / sandstone / relief / pharaoh paths
+  if (
+    /sandstone|cartouche|temple|pyramid|pharaoh|ankh|hieroglyph|winged-sun|wing-pyramid|relief|scarab/i.test(
+      src,
+    )
+  ) {
+    return FALLBACK_PRODUCT_IMAGE.src;
+  }
+  return src;
+}
 
 function asRecord(value: unknown): Record<string, unknown> | null {
   return value && typeof value === "object" && !Array.isArray(value)
@@ -152,14 +195,25 @@ export function mapProduct(raw: unknown): Product | null {
       const mediaRecord = asRecord(item);
       const src = asString(mediaRecord?.url);
       if (!src) return null;
-      return { src, alt: asString(mediaRecord?.alt) || asString(record.name) };
+      return {
+        src: neonImageSrc(src),
+        alt: asString(mediaRecord?.alt) || asString(record.name),
+      };
     })
     .filter((image): image is { src: string; alt: string } => image != null);
 
   if (images.length === 0 && asString(record.image_url)) {
-    images.push({ src: asString(record.image_url), alt: asString(record.name) });
+    images.push({
+      src: neonImageSrc(asString(record.image_url)),
+      alt: asString(record.name),
+    });
   }
-  if (images.length === 0) images.push({ ...FALLBACK_PRODUCT_IMAGE, alt: asString(record.name) || FALLBACK_PRODUCT_IMAGE.alt });
+  if (images.length === 0) {
+    images.push({
+      ...FALLBACK_PRODUCT_IMAGE,
+      alt: asString(record.name) || FALLBACK_PRODUCT_IMAGE.alt,
+    });
+  }
 
   const category = asRecord(record.category);
   const categoryName = asString(category?.name || record.category);
@@ -210,16 +264,18 @@ export function findVariant(product: Product, colorLabel: string, sizeName: stri
   );
 }
 
+/** "EGP 2,450" — prefix, NBSP, comma thousands; decimals only when needed. */
 export function formatPrice(amount: number, currency = "EGP") {
   const code = currency || "EGP";
+  const hasFraction = Math.abs(amount % 1) > 1e-9;
   try {
-    return new Intl.NumberFormat(code === "EGP" ? "en-EG" : "en-US", {
-      style: "currency",
-      currency: code,
-      minimumFractionDigits: 2,
+    const formatted = new Intl.NumberFormat("en-US", {
+      minimumFractionDigits: hasFraction ? 2 : 0,
+      maximumFractionDigits: hasFraction ? 2 : 0,
     }).format(amount);
+    return `${code}\u00A0${formatted}`;
   } catch {
-    return `${amount.toFixed(2)} ${code}`;
+    return `${code}\u00A0${amount.toFixed(hasFraction ? 2 : 0)}`;
   }
 }
 
@@ -296,7 +352,7 @@ export function mapArticle(raw: unknown, index = 0): JournalArticle | null {
     category,
     dateLabel: dateLabel === "Invalid Date" ? category : dateLabel,
     image: imageSrc
-      ? { src: imageSrc, alt: asString(record.title) }
+      ? { src: neonImageSrc(imageSrc), alt: asString(record.title) }
       : { ...FALLBACK_JOURNAL_IMAGE, alt: asString(record.title) || FALLBACK_JOURNAL_IMAGE.alt },
     body: asString(record.body_markdown || record.body || record.excerpt),
     featured: index === 0 || record.featured === true,

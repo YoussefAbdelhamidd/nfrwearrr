@@ -3,12 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { FREE_SHIPPING_THRESHOLD } from "@/data/navigation";
 import { formatPrice } from "@/lib/catalog";
 import { Icon } from "@/components/ui/Icon";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Field";
 import { placeOrder, type CheckoutAddress } from "@/app/actions/checkout";
 import { readAttribution, track } from "@/lib/analytics";
 import { useCart } from "./CartProvider";
+import { cn } from "@/lib/cn";
 
 const emptyAddress: CheckoutAddress = {
   full_name: "",
@@ -34,6 +37,13 @@ const governorates = [
   "Aswan",
 ];
 
+const UPSELL = {
+  name: "Core Sweatpants — Black",
+  priceLabel: "EGP 2,150",
+  href: "/shop",
+  image: "/nfr/assets/pack/product-card-3.jpg",
+} as const;
+
 export function CartDrawer() {
   const {
     isOpen,
@@ -56,6 +66,10 @@ export function CartDrawer() {
   const [email, setEmail] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "instapay">("cod");
   const [address, setAddress] = useState<CheckoutAddress>(emptyAddress);
+
+  const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
+  const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
+  const currency = items[0]?.currency ?? "EGP";
 
   async function checkout() {
     setBusy(true);
@@ -127,11 +141,13 @@ export function CartDrawer() {
 
   if (!isOpen) return null;
 
-  const fieldClass =
-    "mt-1 w-full border border-border bg-background px-3 py-2 text-sm text-foreground outline-none focus:border-gold";
-
   return (
-    <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label="Shopping bag">
+    <div
+      className="fixed inset-0 z-[var(--z-drawer)]"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shopping bag"
+    >
       <button
         type="button"
         className="absolute inset-0 bg-black/70"
@@ -141,98 +157,87 @@ export function CartDrawer() {
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-border bg-surface outline-none"
+        className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-line bg-ink-950 outline-none"
       >
-        <div className="flex h-[72px] items-center justify-between border-b border-border px-6">
-          <h2 className="font-display text-2xl tracking-wide text-gold">
-            {step === "address" ? "CHECKOUT" : "YOUR BAG"}
+        <div className="flex h-[72px] items-center justify-between border-b border-line px-5">
+          <h2 className="nfr-label text-fg-1">
+            {step === "address" ? "Checkout" : `Your bag (${items.length})`}
           </h2>
           <button
             type="button"
             onClick={dismiss}
-            className="flex h-11 w-11 items-center justify-center text-gold"
+            className="flex h-11 w-11 items-center justify-center text-fg-1 focus-ring"
             aria-label="Close"
           >
             <Icon name="close" />
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto px-6 py-6">
+        {step === "bag" && items.length > 0 ? (
+          <div className="border-b border-line px-5 py-4">
+            <p className="nfr-label text-fg-2">
+              {remaining > 0
+                ? `You're ${formatPrice(remaining, currency)} away from free shipping`
+                : "You've unlocked free shipping"}
+            </p>
+            <div className="mt-3 h-px w-full bg-line-strong">
+              <div
+                className="h-px bg-fg-1 shadow-[var(--glow-sm)] transition-[width] duration-[var(--dur-base)]"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+          </div>
+        ) : null}
+
+        <div className="flex-1 overflow-y-auto px-5 py-6">
           {step === "address" ? (
             <div className="space-y-4">
               <button
                 type="button"
-                className="text-xs uppercase tracking-[0.14em] text-muted hover:text-gold"
+                className="nfr-label text-fg-3 hover:text-fg-1"
                 onClick={() => setStep("bag")}
               >
                 ← Back to bag
               </button>
-              <label className="block text-xs uppercase tracking-wider text-muted">
-                Full name
-                <input
-                  className={fieldClass}
-                  value={address.full_name}
-                  onChange={(e) => setAddress((a) => ({ ...a, full_name: e.target.value }))}
-                />
-              </label>
-              <label className="block text-xs uppercase tracking-wider text-muted">
-                Phone
-                <input
-                  className={fieldClass}
-                  value={address.phone}
-                  onChange={(e) => setAddress((a) => ({ ...a, phone: e.target.value }))}
-                  placeholder="+20..."
-                />
-              </label>
-              <label className="block text-xs uppercase tracking-wider text-muted">
-                Email (optional)
-                <input
+              {(
+                [
+                  ["full_name", "Full name", address.full_name],
+                  ["phone", "Phone", address.phone],
+                  ["line1", "Address line", address.line1],
+                  ["line2", "Apartment / notes", address.line2 ?? ""],
+                  ["city", "City", address.city],
+                  ["area", "Area", address.area ?? ""],
+                ] as const
+              ).map(([key, label, value]) => (
+                <label key={key} className="block">
+                  <span className="nfr-label text-fg-3">{label}</span>
+                  <Input
+                    className="mt-2"
+                    value={value}
+                    placeholder={key === "phone" ? "+20..." : undefined}
+                    onChange={(e) =>
+                      setAddress((a) => ({ ...a, [key]: e.target.value }))
+                    }
+                  />
+                </label>
+              ))}
+              <label className="block">
+                <span className="nfr-label text-fg-3">Email (optional)</span>
+                <Input
                   type="email"
-                  className={fieldClass}
+                  className="mt-2"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                 />
               </label>
-              <label className="block text-xs uppercase tracking-wider text-muted">
-                Address line
-                <input
-                  className={fieldClass}
-                  value={address.line1}
-                  onChange={(e) => setAddress((a) => ({ ...a, line1: e.target.value }))}
-                />
-              </label>
-              <label className="block text-xs uppercase tracking-wider text-muted">
-                Apartment / notes
-                <input
-                  className={fieldClass}
-                  value={address.line2 ?? ""}
-                  onChange={(e) => setAddress((a) => ({ ...a, line2: e.target.value }))}
-                />
-              </label>
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block text-xs uppercase tracking-wider text-muted">
-                  City
-                  <input
-                    className={fieldClass}
-                    value={address.city}
-                    onChange={(e) => setAddress((a) => ({ ...a, city: e.target.value }))}
-                  />
-                </label>
-                <label className="block text-xs uppercase tracking-wider text-muted">
-                  Area
-                  <input
-                    className={fieldClass}
-                    value={address.area ?? ""}
-                    onChange={(e) => setAddress((a) => ({ ...a, area: e.target.value }))}
-                  />
-                </label>
-              </div>
-              <label className="block text-xs uppercase tracking-wider text-muted">
-                Governorate
+              <label className="block">
+                <span className="nfr-label text-fg-3">Governorate</span>
                 <select
-                  className={fieldClass}
+                  className="mt-2 min-h-12 w-full border border-line-strong bg-ink-1000 px-4 text-sm text-fg-1 focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]"
                   value={address.governorate}
-                  onChange={(e) => setAddress((a) => ({ ...a, governorate: e.target.value }))}
+                  onChange={(e) =>
+                    setAddress((a) => ({ ...a, governorate: e.target.value }))
+                  }
                 >
                   {governorates.map((g) => (
                     <option key={g} value={g}>
@@ -247,11 +252,12 @@ export function CartDrawer() {
                     key={method}
                     type="button"
                     onClick={() => setPaymentMethod(method)}
-                    className={`min-h-11 flex-1 border px-3 text-xs uppercase tracking-[0.14em] ${
+                    className={cn(
+                      "min-h-11 flex-1 border px-3 nfr-label",
                       paymentMethod === method
-                        ? "border-gold text-gold"
-                        : "border-border text-muted"
-                    }`}
+                        ? "border-fg-1 text-fg-1 shadow-[var(--glow-outline)]"
+                        : "border-line text-fg-3",
+                    )}
                   >
                     {method}
                   </button>
@@ -260,113 +266,165 @@ export function CartDrawer() {
             </div>
           ) : items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center gap-4 text-center">
-              <p className="text-muted">Your bag is empty.</p>
-              {message ? <p className="text-sm text-gold">{message}</p> : null}
+              <p className="font-display text-[32px] text-glow">Empty</p>
+              <p className="text-sm text-fg-3">Your bag is empty.</p>
+              {message ? <p className="text-sm text-fg-1">{message}</p> : null}
               {tracking ? (
-                <Link className="text-sm text-gold underline" href={`/track?token=${encodeURIComponent(tracking)}`}>
+                <Link
+                  className="nfr-label text-fg-1 underline underline-offset-4"
+                  href={`/track?token=${encodeURIComponent(tracking)}`}
+                >
                   {orderNumber ? `${orderNumber} · ` : null}Track order
                 </Link>
               ) : null}
-              <Button href="/shop" onClick={closeCart}>
-                CONTINUE SHOPPING
+              <Button href="/shop" onClick={closeCart} className="mt-2">
+                Continue shopping
               </Button>
             </div>
           ) : (
-            <ul className="space-y-6">
-              {items.map((item) => {
-                const key = itemKey(item);
-                return (
-                  <li key={key} className="flex gap-4 border-b border-border pb-6">
-                    <div className="relative h-24 w-20 shrink-0 bg-surface-raised">
-                      <Image
-                        src={item.image}
-                        alt={item.name}
-                        fill
-                        className="object-cover"
-                        sizes="80px"
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <Link
-                        href={`/product/${item.slug}`}
-                        onClick={dismiss}
-                        className="font-display text-lg text-foreground hover:text-gold-light"
-                      >
-                        {item.name}
-                      </Link>
-                      <p className="mt-1 text-xs uppercase tracking-wider text-muted">
-                        {item.color} / {item.size}
-                      </p>
-                      <p className="mt-1 text-sm text-gold">
-                        {formatPrice(item.price, item.currency)}
-                      </p>
-                      <div className="mt-3 flex items-center gap-3">
-                        <div className="flex items-center border border-border">
+            <>
+              <ul className="space-y-6">
+                {items.map((item) => {
+                  const key = itemKey(item);
+                  return (
+                    <li key={key} className="flex gap-4 border-b border-line pb-6">
+                      <div className="relative h-24 w-20 shrink-0 bg-ink-900">
+                        <Image
+                          src={item.image}
+                          alt={item.name}
+                          fill
+                          className="object-cover"
+                          sizes="80px"
+                        />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <Link
+                          href={`/product/${item.slug}`}
+                          onClick={dismiss}
+                          className="text-[13px] font-semibold uppercase tracking-[0.08em] text-fg-1 hover:text-fg-2"
+                        >
+                          {item.name}
+                        </Link>
+                        <p className="mt-1 text-xs uppercase tracking-wider text-fg-3">
+                          {item.color} / {item.size}
+                        </p>
+                        <p className="mt-1 text-sm text-fg-1">
+                          {formatPrice(item.price, item.currency)}
+                        </p>
+                        <div className="mt-3 flex items-center gap-3">
+                          <div className="flex items-center border border-line">
+                            <button
+                              type="button"
+                              className="flex h-9 w-9 items-center justify-center text-fg-1 focus-ring"
+                              aria-label="Decrease quantity"
+                              onClick={() => updateQuantity(key, item.quantity - 1)}
+                            >
+                              <Icon name="minus" size={16} />
+                            </button>
+                            <span className="w-8 text-center text-sm">{item.quantity}</span>
+                            <button
+                              type="button"
+                              className="flex h-9 w-9 items-center justify-center text-fg-1 focus-ring"
+                              aria-label="Increase quantity"
+                              onClick={() => updateQuantity(key, item.quantity + 1)}
+                            >
+                              <Icon name="plus" size={16} />
+                            </button>
+                          </div>
                           <button
                             type="button"
-                            className="flex h-9 w-9 items-center justify-center text-gold"
-                            aria-label="Decrease quantity"
-                            onClick={() => updateQuantity(key, item.quantity - 1)}
+                            className="nfr-label text-fg-3 hover:text-fg-1"
+                            onClick={() => removeItem(key)}
                           >
-                            <Icon name="minus" size={16} />
-                          </button>
-                          <span className="w-8 text-center text-sm">{item.quantity}</span>
-                          <button
-                            type="button"
-                            className="flex h-9 w-9 items-center justify-center text-gold"
-                            aria-label="Increase quantity"
-                            onClick={() => updateQuantity(key, item.quantity + 1)}
-                          >
-                            <Icon name="plus" size={16} />
+                            Remove
                           </button>
                         </div>
-                        <button
-                          type="button"
-                          className="text-xs uppercase tracking-wider text-muted hover:text-error"
-                          onClick={() => removeItem(key)}
-                        >
-                          Remove
-                        </button>
                       </div>
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className="mt-8 border-t border-line pt-6">
+                <p className="nfr-label text-fg-3">Pairs well with</p>
+                <div className="mt-4 flex gap-4">
+                  <div className="relative h-20 w-16 shrink-0 bg-ink-900">
+                    <Image
+                      src={UPSELL.image}
+                      alt={UPSELL.name}
+                      fill
+                      className="object-cover"
+                      sizes="64px"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1">
+                      {UPSELL.name}
+                    </p>
+                    <p className="mt-1 text-sm text-fg-2">{UPSELL.priceLabel}</p>
+                    <Button
+                      href={UPSELL.href}
+                      variant="secondary"
+                      className="mt-3 min-h-10 px-4 text-[11px]"
+                      onClick={dismiss}
+                    >
+                      Add
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </>
           )}
         </div>
 
         {items.length > 0 ? (
-          <div className="border-t border-border px-6 py-6">
-            <div className="mb-4 flex items-center justify-between text-sm">
-              <span className="uppercase tracking-wider text-muted">Subtotal</span>
-              <span className="text-gold">{formatPrice(subtotal, items[0]?.currency ?? "EGP")}</span>
+          <div className="border-t border-line px-5 py-5">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="nfr-label text-fg-3">Subtotal</span>
+              <span className="text-sm font-semibold text-fg-1">
+                {formatPrice(subtotal, currency)}
+              </span>
             </div>
+            <p className="mb-5 text-[12px] text-fg-3">
+              Shipping, COD fee and taxes calculated at checkout.
+            </p>
             {step === "bag" ? (
-              <Button variant="filled" className="w-full" onClick={() => setStep("address")}>
-                CHECKOUT
-              </Button>
+              <div className="space-y-3">
+                <Button
+                  href="/checkout"
+                  variant="primary"
+                  className="w-full"
+                  onClick={dismiss}
+                >
+                  Checkout →
+                </Button>
+                <Button href="/cart" variant="secondary" className="w-full" onClick={dismiss}>
+                  View bag
+                </Button>
+              </div>
             ) : (
               <Button
-                variant="filled"
+                variant="primary"
                 className="w-full"
+                loading={busy}
                 disabled={busy}
                 onClick={() => void checkout()}
               >
-                {busy ? "PLACING ORDER…" : `PLACE ORDER — ${paymentMethod.toUpperCase()}`}
+                {busy
+                  ? "Placing order…"
+                  : `Place order — ${paymentMethod.toUpperCase()}`}
               </Button>
             )}
             {message ? (
-              <p className="mt-3 text-center text-xs text-gold">{message}</p>
-            ) : (
-              <p className="mt-3 text-center text-xs text-muted">
-                Egypt delivery via NFR Command Center. Shipping quoted at checkout.
-              </p>
-            )}
+              <p className="mt-3 text-center text-xs text-fg-1">{message}</p>
+            ) : null}
             {tracking ? (
-              <p className="mt-2 text-center text-xs text-muted">
+              <p className="mt-2 text-center text-xs text-fg-3">
                 {orderNumber ? `${orderNumber} · ` : null}
-                <Link className="text-gold underline" href={`/track?token=${encodeURIComponent(tracking)}`}>
+                <Link
+                  className="text-fg-1 underline"
+                  href={`/track?token=${encodeURIComponent(tracking)}`}
+                >
                   Track order
                 </Link>
               </p>

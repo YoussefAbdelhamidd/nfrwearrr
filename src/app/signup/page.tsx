@@ -4,20 +4,25 @@ import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupForm } from "@/components/auth/SignupForm";
 
 export const metadata: Metadata = {
-  title: "Create account",
-  description: "Join the NFR universe.",
+  title: "Sign up",
+  description: "Join the NFR inner circle.",
 };
 
 export default function SignupPage() {
   return (
-    <AuthShell title="CREATE ACCOUNT" description="Join the NFR universe.">
+    <AuthShell
+      eyebrow="Join the inner circle"
+      title="Sign up"
+      footer={
+        <p className="text-sm text-fg-3">
+          Already have an account?{" "}
+          <Link href="/login" className="text-fg-1 underline underline-offset-4">
+            Log in
+          </Link>
+        </p>
+      }
+    >
       <SignupForm />
-      <p className="mt-6 text-sm text-muted">
-        Already have an account?{" "}
-        <Link href="/login" className="text-gold underline-offset-4 hover:underline">
-          Sign in
-        </Link>
-      </p>
     </AuthShell>
   );
 }

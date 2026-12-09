@@ -1,65 +1,137 @@
+"use client";
+
 import Link from "next/link";
-import { footerLegal, primaryNav } from "@/data/navigation";
+import { useState } from "react";
+import { footerColumns } from "@/data/navigation";
+import { BrandMark } from "@/components/ui/BrandMark";
+import { Icon } from "@/components/ui/Icon";
+import { openCookiePreferences } from "@/components/popups/SitePopups";
+import { NewsletterForm } from "./NewsletterForm";
+import { cn } from "@/lib/cn";
+
+function FooterLink({
+  href,
+  label,
+  external,
+}: {
+  href: string;
+  label: string;
+  external?: boolean;
+}) {
+  if (href === "#cookie-settings") {
+    return (
+      <button
+        type="button"
+        onClick={() => openCookiePreferences()}
+        className="text-sm text-fg-3 transition-colors hover:text-fg-1"
+      >
+        {label}
+      </button>
+    );
+  }
+  if (external) {
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="text-sm text-fg-3 transition-colors hover:text-fg-1"
+      >
+        {label}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className="text-sm text-fg-3 transition-colors hover:text-fg-1">
+      {label}
+    </Link>
+  );
+}
 
 export function Footer() {
+  const [openId, setOpenId] = useState<string | null>(null);
+
   return (
-    <footer className="mt-auto border-t border-border bg-background">
-      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-14 md:grid-cols-2 lg:grid-cols-4 lg:px-16">
-        <div>
-          <p className="font-display text-3xl tracking-[0.08em] text-gold">NFR</p>
-          <p className="mt-4 max-w-xs font-editorial text-base italic leading-relaxed text-muted">
-            From Kemet to the streets — modern essentials rooted in heritage.
-          </p>
-        </div>
-        <div>
-          <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-gold-dark">
-            Explore
-          </p>
-          <ul className="space-y-3">
-            {primaryNav.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="text-sm uppercase tracking-[0.12em] text-muted transition-colors hover:text-gold"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-gold-dark">
-            Support
-          </p>
-          <ul className="space-y-3">
-            {footerLegal.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.href}
-                  className="text-sm text-muted transition-colors hover:text-gold"
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-        <div>
-          <p className="mb-4 text-[11px] uppercase tracking-[0.2em] text-gold-dark">
-            Connect
-          </p>
-          <p className="text-sm leading-relaxed text-muted">
-            Social and studio details pending verification. Reach us via the{" "}
-            <Link href="/contact" className="text-gold underline-offset-4 hover:underline">
-              contact form
-            </Link>
-            .
-          </p>
-        </div>
+    <footer className="relative mt-auto overflow-hidden border-t border-line bg-ink-1000">
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[520px] lg:h-[760px]">
+        <div className="nfr-smoke nfr-smoke-bottom" />
       </div>
-      <div className="border-t border-border/60 px-5 py-5 text-center text-xs text-muted lg:px-16">
-        © 2026 NFR. All rights reserved.
+
+      <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-8 pt-14 lg:pt-16">
+        <div className="grid gap-12 lg:grid-cols-[1.1fr_1.6fr] lg:gap-16">
+          <div className="max-w-md">
+            <BrandMark size={32} href={null} className="mb-6" />
+            <p className="nfr-label text-fg-1">Join the inner circle</p>
+            <p className="mt-3 max-w-sm text-sm leading-relaxed text-fg-3">
+              Early access to drops, restocks and the journal. No noise.
+            </p>
+            <NewsletterForm className="mt-6" />
+          </div>
+
+          {/* Desktop columns */}
+          <div className="hidden gap-8 sm:grid-cols-2 md:grid-cols-4 lg:grid">
+            {footerColumns.map((col) => (
+              <div key={col.id}>
+                <p className="nfr-label text-fg-1">{col.title}</p>
+                <ul className="mt-4 space-y-3">
+                  {col.links.map((link) => (
+                    <li key={link.label}>
+                      <FooterLink
+                        href={link.href}
+                        label={link.label}
+                        external={"external" in link ? link.external : false}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+
+          {/* Mobile accordion */}
+          <div className="divide-y divide-line border-y border-line lg:hidden">
+            {footerColumns.map((col) => {
+              const open = openId === col.id;
+              return (
+                <div key={col.id}>
+                  <button
+                    type="button"
+                    className="flex min-h-14 w-full items-center justify-between nfr-label text-fg-1 focus-ring"
+                    aria-expanded={open}
+                    onClick={() => setOpenId(open ? null : col.id)}
+                  >
+                    {col.title}
+                    <Icon name={open ? "minus" : "plus"} size={16} />
+                  </button>
+                  {open ? (
+                    <ul className="space-y-3 pb-5">
+                      {col.links.map((link) => (
+                        <li key={link.label}>
+                          <FooterLink
+                            href={link.href}
+                            label={link.label}
+                            external={"external" in link ? link.external : false}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div
+          className={cn(
+            "mt-12 flex flex-col gap-3 border-t border-line pt-5 text-[11px] uppercase tracking-[0.16em] text-fg-3 sm:flex-row sm:items-center sm:justify-between",
+          )}
+        >
+          <p>NFR — Streetwear</p>
+          <p>
+            © 2026 NFR Wear · Instagram · TikTok · EGP
+          </p>
+        </div>
       </div>
     </footer>
   );

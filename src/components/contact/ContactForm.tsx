@@ -1,41 +1,36 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/Button";
+import { Field, Input, TextArea } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
+import { Badge } from "@/components/ui/Badge";
 import { cn } from "@/lib/cn";
 
 type Status = "idle" | "pending" | "success" | "error";
 
-export function ContactForm({ compact = false }: { compact?: boolean }) {
+export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [sentTo, setSentTo] = useState("");
 
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
     const data = new FormData(form);
     const nextErrors: Record<string, string> = {};
 
-    const firstName = String(data.get("firstName") ?? "").trim();
-    const lastName = String(data.get("lastName") ?? "").trim();
-    const email = String(data.get("email") ?? "").trim();
-    const message = String(data.get("message") ?? "").trim();
-    const inquiry = String(data.get("inquiry") ?? "").trim();
     const name = String(data.get("name") ?? "").trim();
-    const subject = String(data.get("subject") ?? "").trim();
+    const email = String(data.get("email") ?? "").trim();
+    const order = String(data.get("order") ?? "").trim();
+    const topic = String(data.get("topic") ?? "").trim();
+    const message = String(data.get("message") ?? "").trim();
 
-    if (compact) {
-      if (!name) nextErrors.name = "Name is required";
-      if (!subject) nextErrors.subject = "Subject is required";
-    } else {
-      if (!firstName) nextErrors.firstName = "First name is required";
-      if (!lastName) nextErrors.lastName = "Last name is required";
-      if (!inquiry) nextErrors.inquiry = "Select an inquiry type";
-    }
+    if (!name) nextErrors.name = "Name is required";
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      nextErrors.email = "Enter a valid email";
+      nextErrors.email = "Enter a valid email address";
     }
+    if (!topic) nextErrors.topic = "Select a topic";
     if (message.length < 10) nextErrors.message = "Message is too short";
 
     setErrors(nextErrors);
@@ -45,17 +40,18 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
     try {
       const { sendContact } = await import("@/app/actions/contact");
       const result = await sendContact({
-        name: compact ? name : `${firstName} ${lastName}`.trim(),
+        name,
         email,
-        message: compact ? `[${subject}] ${message}` : `[${inquiry}] ${message}`,
-        subject: compact ? subject : inquiry,
-        inquiry: compact ? subject : inquiry,
+        message: order ? `[${topic}] [Order ${order}] ${message}` : `[${topic}] ${message}`,
+        subject: topic,
+        inquiry: topic,
       });
       if (!result.ok) {
         setErrors(result.fieldErrors);
         setStatus("error");
         return;
       }
+      setSentTo(email);
       setStatus("success");
       form.reset();
     } catch {
@@ -64,148 +60,83 @@ export function ContactForm({ compact = false }: { compact?: boolean }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4" noValidate>
-      {compact ? (
-        <>
-          <Field
-            label="Name"
-            name="name"
-            error={errors.name}
-            required
-          />
-          <Field
-            label="Email"
-            name="email"
-            type="email"
-            error={errors.email}
-            required
-          />
-          <Field
-            label="Subject"
-            name="subject"
-            error={errors.subject}
-            required
-          />
-        </>
-      ) : (
-        <>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field
-              label="First name"
-              name="firstName"
-              error={errors.firstName}
-              required
-            />
-            <Field
-              label="Last name"
-              name="lastName"
-              error={errors.lastName}
-              required
-            />
-          </div>
-          <Field
-            label="Email"
-            name="email"
-            type="email"
-            error={errors.email}
-            required
-          />
-          <div>
-            <label className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-gold">
-              Inquiry type <span className="text-error">*</span>
-            </label>
-            <select
-              name="inquiry"
-              className={cn(
-                "min-h-12 w-full border bg-surface px-3 outline-none focus:border-gold",
-                errors.inquiry ? "border-error" : "border-border",
-              )}
-              defaultValue=""
-            >
-              <option value="" disabled>
-                Select…
-              </option>
-              <option value="general">General</option>
-              <option value="order">Order support</option>
-              <option value="collab">Collaboration</option>
-              <option value="press">Press</option>
-            </select>
-            {errors.inquiry ? (
-              <p className="mt-1 text-xs text-error">{errors.inquiry}</p>
-            ) : null}
-          </div>
-        </>
-      )}
+    <form onSubmit={onSubmit} className="space-y-5" noValidate>
+      <Field label="Name" htmlFor="name" error={errors.name}>
+        <Input id="name" name="name" autoComplete="name" invalid={Boolean(errors.name)} />
+      </Field>
 
-      <div>
-        <label className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-gold">
-          Your message <span className="text-error">*</span>
-        </label>
-        <textarea
-          name="message"
-          rows={5}
-          className={cn(
-            "min-h-[140px] w-full resize-y border bg-surface px-3 py-3 outline-none focus:border-gold",
-            errors.message ? "border-error" : "border-border",
-          )}
+      <Field label="Email" htmlFor="email" error={errors.email}>
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          invalid={Boolean(errors.email)}
         />
-        {errors.message ? (
-          <p className="mt-1 text-xs text-error">{errors.message}</p>
-        ) : null}
-      </div>
+      </Field>
 
-      <Button
-        type="submit"
-        variant="filled"
-        className="w-full"
-        disabled={status === "pending"}
-      >
-        {status === "pending" ? "SENDING…" : "SEND MESSAGE"}
-        <Icon name="arrow-right" size={16} />
+      <Field label="Order number (optional)" htmlFor="order">
+        <Input id="order" name="order" placeholder="NFR-10482" />
+      </Field>
+
+      <Field label="Topic" htmlFor="topic" error={errors.topic}>
+        <select
+          id="topic"
+          name="topic"
+          defaultValue=""
+          className={cn(
+            "min-h-12 w-full border bg-ink-1000 px-4 text-[14px] text-fg-1 focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]",
+            errors.topic ? "border-2 border-fg-1" : "border-line-strong",
+          )}
+        >
+          <option value="" disabled>
+            Select…
+          </option>
+          <option value="general">General</option>
+          <option value="order">Order support</option>
+          <option value="returns">Returns</option>
+          <option value="collab">Collaboration</option>
+          <option value="press">Press</option>
+        </select>
+      </Field>
+
+      <Field label="Message" htmlFor="message" error={errors.message}>
+        <TextArea id="message" name="message" rows={5} invalid={Boolean(errors.message)} />
+      </Field>
+
+      <Button type="submit" className="w-full" loading={status === "pending"}>
+        Send message
       </Button>
 
       {status === "success" ? (
-        <p className="text-sm text-success" role="status">
-          Message received. The NFR studio will follow up by email.
-        </p>
+        <div
+          className="flex items-start gap-3 border border-fg-1 p-4 shadow-[var(--glow-outline)]"
+          role="status"
+        >
+          <Icon name="check" size={16} className="mt-0.5 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <p className="nfr-label text-fg-1">Message sent</p>
+            <p className="mt-1 text-sm text-fg-2">
+              We&apos;ll reply to {sentTo || "your email"} within 24h.
+            </p>
+          </div>
+          <button
+            type="button"
+            className="text-fg-3 hover:text-fg-1"
+            aria-label="Dismiss"
+            onClick={() => setStatus("idle")}
+          >
+            <Icon name="close" size={14} />
+          </button>
+        </div>
       ) : null}
+
       {status === "error" ? (
-        <p className="text-sm text-error" role="alert">
+        <p className="inline-flex items-center gap-2 text-sm text-fg-1" role="alert">
+          <Badge tone="solid">Error</Badge>
           Something went wrong. Please try again.
         </p>
       ) : null}
     </form>
-  );
-}
-
-function Field({
-  label,
-  name,
-  type = "text",
-  error,
-  required,
-}: {
-  label: string;
-  name: string;
-  type?: string;
-  error?: string;
-  required?: boolean;
-}) {
-  return (
-    <div>
-      <label className="mb-2 block text-[11px] uppercase tracking-[0.16em] text-gold">
-        {label} {required ? <span className="text-error">*</span> : null}
-      </label>
-      <input
-        name={name}
-        type={type}
-        className={cn(
-          "min-h-12 w-full border bg-surface px-3 outline-none focus:border-gold",
-          error ? "border-error" : "border-border",
-        )}
-        aria-invalid={Boolean(error)}
-      />
-      {error ? <p className="mt-1 text-xs text-error">{error}</p> : null}
-    </div>
   );
 }

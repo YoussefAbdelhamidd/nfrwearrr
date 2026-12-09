@@ -15,23 +15,37 @@ export default function AdminLoginPage({
   searchParams: Promise<{ next?: string }>;
 }) {
   return (
-    <Suspense fallback={<p className="px-5 py-16 text-sm text-muted">Loading sign in…</p>}>
+    <Suspense
+      fallback={
+        <p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading sign in…</p>
+      }
+    >
       <AdminLoginForm searchParams={searchParams} />
     </Suspense>
   );
 }
 
-async function AdminLoginForm({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
+async function AdminLoginForm({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
   const { next } = await searchParams;
   return (
-    <AuthShell title="ADMIN" description="Sign in with the admin email and password.">
+    <AuthShell
+      eyebrow="Staff"
+      title="Admin"
+      description="Sign in with the admin email and password."
+      footer={
+        <p className="text-sm text-fg-3">
+          Customer account?{" "}
+          <Link href="/login" className="text-fg-1 underline underline-offset-4">
+            Log in
+          </Link>
+        </p>
+      }
+    >
       <LoginForm mode="admin" next={next} />
-      <p className="mt-6 text-sm text-muted">
-        Customer account?{" "}
-        <Link href="/login" className="text-gold underline-offset-4 hover:underline">
-          Sign in with phone
-        </Link>
-      </p>
     </AuthShell>
   );
 }

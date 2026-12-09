@@ -5,24 +5,48 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { searchCatalog } from "@/app/actions/catalog";
 import { formatPrice, type Product } from "@/lib/catalog";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { Icon } from "@/components/ui/Icon";
 import { useCart } from "@/components/cart/CartProvider";
+
+const TRENDING = ["SHADOW COMBAT", "HOODIES", "OVERSIZED", "GREY"] as const;
+const RECENT_KEY = "nfr-recent-searches";
+
+function readRecent(): string[] {
+  try {
+    const raw = localStorage.getItem(RECENT_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed)
+      ? parsed.filter((x): x is string => typeof x === "string").slice(0, 6)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeRecent(next: string[]) {
+  localStorage.setItem(RECENT_KEY, JSON.stringify(next.slice(0, 6)));
+}
 
 export function SearchOverlay() {
   const { searchOpen, closeSearch } = useCart();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Product[]>([]);
+  const [recent, setRecent] = useState<string[]>([]);
   const [status, setStatus] = useState<"idle" | "loading" | "error">("idle");
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!searchOpen) return;
+    setRecent(readRecent());
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     inputRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setQuery("");
+        setResults([]);
         closeSearch();
       }
     };
@@ -35,7 +59,11 @@ export function SearchOverlay() {
 
   useEffect(() => {
     const q = query.trim();
-    if (!q) return;
+    if (!q) {
+      setResults([]);
+      setStatus("idle");
+      return;
+    }
     let cancelled = false;
     const timer = window.setTimeout(() => {
       setStatus("loading");
@@ -58,60 +86,187 @@ export function SearchOverlay() {
 
   if (!searchOpen) return null;
 
-  const handleClose = () => {
+  function handleClose() {
     setQuery("");
+    setResults([]);
     closeSearch();
-  };
+  }
+
+  function remember(q: string) {
+    const next = [q, ...readRecent().filter((x) => x.toLowerCase() !== q.toLowerCase())];
+    writeRecent(next);
+    setRecent(next);
+  }
+
+  function runSuggestion(value: string) {
+    setQuery(value);
+    remember(value);
+  }
+
+  const trimmed = query.trim();
+  const preview = results.slice(0, 4);
 
   return (
-    <div className="fixed inset-0 z-[85]" role="dialog" aria-modal="true" aria-label="Search">
-      <button type="button" className="absolute inset-0 bg-black/80" aria-label="Close search" onClick={handleClose} />
-      <div className="relative mx-auto mt-16 w-[min(720px,92vw)] border border-border bg-background p-6 md:p-8">
-        <div className="mb-6 flex items-center gap-3 border-b border-border pb-4">
-          <Icon name="search" className="text-gold" />
-          <input
-            ref={inputRef}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search NFR…"
-            className="w-full bg-transparent text-lg text-foreground outline-none placeholder:text-muted"
-            aria-label="Search products"
-          />
-          <button type="button" onClick={handleClose} className="flex h-11 w-11 items-center justify-center text-gold" aria-label="Close">
+    <div
+      className="fixed inset-0 z-[var(--z-modal)] overflow-y-auto bg-ink-1000"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search"
+    >
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[420px]">
+        <div className="nfr-smoke nfr-smoke-bottom" />
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-16 pt-6">
+        <div className="flex items-center gap-4 border-b border-line pb-4 md:gap-8">
+          <div className="hidden md:block">
+            <BrandMark size={24} href={null} />
+          </div>
+
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <Icon name="search" className="shrink-0 text-fg-1" />
+            <input
+              ref={inputRef}
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && trimmed) remember(trimmed);
+              }}
+              placeholder="Search NFR"
+              className="w-full bg-transparent font-display text-[28px] leading-none text-fg-1 outline-none placeholder:text-fg-disabled md:text-[40px]"
+              aria-label="Search products"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={handleClose}
+            className="flex items-center gap-2 nfr-label text-fg-2 transition-colors hover:text-fg-1 focus-ring"
+            aria-label="Close search"
+          >
+            <span className="hidden sm:inline">Esc</span>
             <Icon name="close" />
           </button>
         </div>
 
-        {!query.trim() ? (
-          <p className="text-sm text-muted">Type to search the catalog.</p>
-        ) : status === "loading" ? (
-          <p className="text-sm text-muted">Searching…</p>
-        ) : status === "error" ? (
-          <p className="text-sm text-error">Search is unavailable right now.</p>
-        ) : results.length === 0 ? (
-          <p className="text-sm text-muted">No results for “{query}”.</p>
-        ) : (
-          <ul className="max-h-[60vh] space-y-3 overflow-y-auto">
-            {results.map((product) => (
-              <li key={product.id}>
-                <Link
-                  href={`/product/${product.slug}`}
-                  onClick={closeSearch}
-                  className="flex items-center gap-4 border border-transparent p-2 transition-colors hover:border-border hover:bg-surface"
-                >
-                  <div className="relative h-16 w-14 bg-surface-raised">
-                    <Image src={product.images[0].src} alt={product.images[0].alt} fill className="object-cover" sizes="56px" />
-                  </div>
-                  <div>
-                    <p className="font-display text-lg text-gold">{product.name}</p>
-                    <p className="text-sm text-muted">{formatPrice(product.price, product.currency)}</p>
-                  </div>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div className="mt-10 grid gap-10 lg:grid-cols-[240px_1fr] lg:gap-14">
+          <aside className="space-y-8">
+            <div>
+              <p className="nfr-label text-fg-3">Recent searches</p>
+              {recent.length === 0 ? (
+                <p className="mt-3 text-sm text-fg-disabled">No recent searches.</p>
+              ) : (
+                <ul className="mt-3 space-y-2">
+                  {recent.map((item) => (
+                    <li key={item} className="flex items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        className="text-left text-sm text-fg-1 hover:text-fg-2"
+                        onClick={() => runSuggestion(item)}
+                      >
+                        {item}
+                      </button>
+                      <button
+                        type="button"
+                        className="text-fg-3 hover:text-fg-1"
+                        aria-label={`Remove ${item}`}
+                        onClick={() => {
+                          const next = recent.filter((x) => x !== item);
+                          writeRecent(next);
+                          setRecent(next);
+                        }}
+                      >
+                        <Icon name="close" size={14} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+
+            <div>
+              <p className="nfr-label text-fg-3">Trending</p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                {TRENDING.map((tag) => (
+                  <button
+                    key={tag}
+                    type="button"
+                    onClick={() => runSuggestion(tag)}
+                    className="border border-line-strong px-3 py-2 nfr-label text-fg-1 transition-[box-shadow] hover:shadow-[var(--glow-outline)]"
+                  >
+                    {tag}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </aside>
+
+          <div>
+            {!trimmed ? (
+              <p className="text-sm text-fg-3">Start typing to search the drop.</p>
+            ) : status === "loading" ? (
+              <p className="text-sm text-fg-3">Searching…</p>
+            ) : status === "error" ? (
+              <p className="text-sm text-fg-1">Search is unavailable right now.</p>
+            ) : results.length === 0 ? (
+              <p className="text-sm text-fg-3">No results for “{trimmed}”.</p>
+            ) : (
+              <>
+                <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-line pb-4">
+                  <p className="nfr-label text-fg-1">Products ({results.length})</p>
+                  <Link
+                    href={`/search?q=${encodeURIComponent(trimmed)}`}
+                    onClick={() => {
+                      remember(trimmed);
+                      handleClose();
+                    }}
+                    className="nfr-label text-fg-2 transition-colors hover:text-fg-1"
+                  >
+                    View all {results.length} results for ‘{trimmed}’ →
+                  </Link>
+                </div>
+                <ul className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+                  {preview.map((product) => {
+                    const visual = product.cardImage ?? product.images[0];
+                    return (
+                      <li key={product.id}>
+                        <Link
+                          href={`/product/${product.slug}`}
+                          onClick={() => {
+                            remember(trimmed);
+                            handleClose();
+                          }}
+                          className="group block"
+                        >
+                          <div className="relative aspect-[3/4] overflow-hidden bg-ink-900">
+                            <Image
+                              src={visual.src}
+                              alt={visual.alt}
+                              fill
+                              className="object-cover transition-transform duration-[var(--dur-base)] group-hover:scale-[1.03]"
+                              sizes="200px"
+                            />
+                            <span className="absolute right-3 top-3 text-fg-1 opacity-70">
+                              <Icon name="heart" size={16} />
+                            </span>
+                          </div>
+                          <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1">
+                            {product.name}
+                          </p>
+                          <p className="mt-1 text-sm text-fg-2">
+                            {formatPrice(product.price, product.currency)}
+                          </p>
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </>
+            )}
+          </div>
+        </div>
       </div>
+
     </div>
   );
 }

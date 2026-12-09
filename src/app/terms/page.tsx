@@ -1,14 +1,23 @@
 import type { Metadata } from "next";
+import { ContentHero } from "@/components/content/ContentHero";
+import { LegalClient } from "@/components/content/LegalClient";
 
-export const metadata: Metadata = { title: "Terms & Conditions" };
+export const metadata: Metadata = {
+  title: "Terms of service",
+  description: "NFR terms of service.",
+};
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-2xl px-5 py-16">
-      <h1 className="font-display text-4xl text-gold">Terms & Conditions</h1>
-      <p className="mt-6 text-muted">
-        Placeholder page. Replace with verified legal copy before launch.
-      </p>
-    </div>
+    <>
+      <ContentHero
+        title="Privacy & terms"
+        crumbs={[
+          { label: "Home", href: "/" },
+          { label: "Legal" },
+        ]}
+      />
+      <LegalClient initial="terms" />
+    </>
   );
 }
