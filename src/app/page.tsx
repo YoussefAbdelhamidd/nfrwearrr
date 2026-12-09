@@ -7,6 +7,8 @@ import { getProducts } from "@/lib/catalog-data";
 import { Button } from "@/components/ui/Button";
 import { SmokeBand } from "@/components/ui/Atmosphere";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { SectionHeader } from "@/components/ui/SectionHeader";
+import { NewsletterBand } from "@/components/home/NewsletterBand";
 
 const editorialBlocks = [
   {
@@ -39,7 +41,7 @@ export default function HomePage() {
   return (
     <>
       {/* Hero — full-bleed, brand first */}
-      <section className="relative min-h-[min(92vh,820px)] overflow-hidden border-b border-line">
+      <section className="relative min-h-[calc(100svh-100px)] overflow-hidden border-b border-line md:min-h-[min(92vh,820px)]">
         <div className="absolute inset-0">
           <Image
             src={assets.photos.heroHoodie.src}
@@ -55,7 +57,8 @@ export default function HomePage() {
           <SmokeBand className="bottom-0 left-0 right-0 !absolute" />
         </div>
 
-        <div className="relative z-10 mx-auto flex min-h-[min(92vh,820px)] max-w-[var(--content-max)] flex-col justify-end px-[var(--gutter)] pb-14 pt-28 md:justify-center md:pb-24 md:pt-20">
+        <div className="relative z-10 mx-auto flex min-h-[calc(100svh-100px)] max-w-[var(--content-max)] flex-col justify-between px-[var(--gutter)] pb-8 pt-10 md:min-h-[min(92vh,820px)] md:justify-center md:pb-24 md:pt-20">
+          <div>
           <p className="animate-fade-up nfr-label text-fg-2">NFR Streetwear</p>
           <h1 className="animate-fade-up font-display nfr-display-xl mt-4 max-w-[14ch] text-glow">
             Made to dominate
@@ -66,8 +69,9 @@ export default function HomePage() {
           >
             Shadow-driven streetwear for a higher instinct.
           </p>
+          </div>
           <div
-            className="animate-fade-up mt-8 flex w-full max-w-md flex-col gap-3 sm:max-w-none sm:flex-row"
+            className="animate-fade-up mt-8 flex w-full flex-col gap-3 sm:flex-row"
             style={{ animationDelay: "140ms" }}
           >
             <Button href="/shop" className="w-full sm:w-auto">
@@ -81,17 +85,9 @@ export default function HomePage() {
       </section>
 
       {/* Featured products */}
-      <section className="border-b border-line">
-        <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] py-12 md:py-16">
-          <div className="mb-8 flex items-end justify-between gap-4 border-b border-line pb-4">
-            <h2 className="nfr-label text-fg-1">Featured products</h2>
-            <Link
-              href="/shop"
-              className="nfr-label text-fg-2 transition-colors hover:text-fg-1"
-            >
-              View all →
-            </Link>
-          </div>
+      <section>
+        <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-10 pt-12 md:pb-14 md:pt-16">
+          <SectionHeader title="Featured products" href="/shop" />
           <Suspense
             fallback={
               <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
@@ -106,39 +102,41 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Shadow Combat banner */}
-      <section className="relative min-h-[420px] overflow-hidden border-b border-line md:min-h-[520px]">
-        <div className="absolute inset-0">
+      {/* Shadow Combat banner: bordered card inside the gutter */}
+      <section className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)]">
+        <div className="relative min-h-[560px] overflow-hidden border border-line md:min-h-[600px]">
           <Image
             src={assets.photos.model1.src}
             alt={assets.photos.model1.alt}
             fill
             quality={90}
-            className="object-cover object-[70%_18%]"
-            sizes="100vw"
+            className="object-cover object-[62%_18%] md:object-[70%_18%]"
+            sizes="(max-width:1440px) 100vw, 1440px"
           />
-          <div className="absolute inset-0 bg-ink-1000/35 md:bg-gradient-to-r md:from-ink-1000 md:via-ink-1000/45 md:to-transparent" />
-        </div>
-        <div className="relative z-10 mx-auto flex min-h-[420px] max-w-[var(--content-max)] flex-col justify-center px-[var(--gutter)] py-16 text-center md:min-h-[520px] md:text-left">
-          <p className="nfr-label text-fg-2">New collection</p>
-          <h2 className="font-display nfr-display-l mt-3 text-glow">Shadow Combat</h2>
-          <p className="mt-4 nfr-label text-fg-2">Discipline / Power / Control</p>
-          <div className="mt-8 flex justify-center md:justify-start">
-            <Button href="/collections" variant="secondary">
-              Explore the collection →
-            </Button>
+          <div className="absolute inset-0 bg-gradient-to-b from-ink-1000/70 via-ink-1000/10 to-ink-1000/60 md:bg-gradient-to-r md:from-ink-1000 md:via-ink-1000/45 md:to-transparent" />
+          <div className="relative z-10 flex min-h-[560px] flex-col justify-between p-6 md:min-h-[600px] md:justify-center md:px-12 md:py-16">
+            <div>
+              <p className="nfr-label text-fg-2">New collection</p>
+              <h2 className="font-display nfr-display-l mt-3 text-glow">Shadow Combat</h2>
+              <p className="mt-4 nfr-label text-fg-2">Discipline / Power / Control</p>
+            </div>
+            <div className="mt-8">
+              <Button href="/collections/shadow-combat" variant="secondary" className="w-full md:w-auto">
+                Explore the collection →
+              </Button>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Editorial trio */}
-      <section className="border-b border-line">
-        <div className="mx-auto grid max-w-[var(--content-max)] gap-0 md:grid-cols-3">
+      {/* Editorial trio: three bordered cards */}
+      <section className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pt-4 md:pt-5">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-3 md:gap-5">
           {editorialBlocks.map((block) => (
             <Link
               key={block.title}
               href={block.href}
-              className="group relative min-h-[320px] overflow-hidden border-b border-line last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0 md:min-h-[420px]"
+              className="group relative min-h-[290px] overflow-hidden border border-line transition-shadow hover:shadow-[var(--glow-outline)] md:min-h-[320px]"
             >
               <Image
                 src={block.image.src}
@@ -154,24 +152,25 @@ export default function HomePage() {
                   alt=""
                   width={72}
                   height={55}
-                  className="absolute right-[16%] top-[30%] w-20 [filter:var(--eye-filter)]"
+                  className="absolute right-[16%] top-[24%] w-20 [filter:var(--eye-filter)]"
                 />
               ) : null}
-              <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-ink-1000/55 to-ink-1000/15" />
-              <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
-                <h3 className="font-display text-[28px] leading-none text-glow md:text-[32px]">
-                  {block.title}
-                </h3>
-                <p className="mt-3 max-w-xs text-sm leading-relaxed text-fg-2">
-                  {block.body}
-                </p>
-                <span className="nfr-label mt-5 inline-block text-fg-1">
+              <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-ink-1000/45 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-5 md:p-6">
+                <h3 className="nfr-label text-fg-1">{block.title}</h3>
+                <p className="mt-3 max-w-xs text-sm leading-relaxed text-fg-2">{block.body}</p>
+                <span className="nfr-label mt-4 inline-block text-fg-1 underline-offset-4 group-hover:underline">
                   {block.cta}
                 </span>
               </div>
             </Link>
           ))}
         </div>
+      </section>
+
+      {/* Inline newsletter band (design section 13) */}
+      <section className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-16 pt-12 md:pb-24 md:pt-16">
+        <NewsletterBand />
       </section>
     </>
   );
