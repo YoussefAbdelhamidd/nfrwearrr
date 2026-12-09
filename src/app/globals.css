@@ -476,3 +476,14 @@
 .nfr-range:focus-visible::-moz-range-thumb {
   box-shadow: var(--focus-ring);
 }
+
+/* PDP sold-out size: diagonal strike (design 06-product). */
+.nfr-size-soldout {
+  background-image: linear-gradient(
+    to top right,
+    transparent calc(50% - 0.5px),
+    var(--line-strong) calc(50% - 0.5px),
+    var(--line-strong) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+}

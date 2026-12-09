@@ -6,7 +6,7 @@ import { AccountShell } from "@/components/account/AccountShell";
 import { LogoutModal } from "@/components/account/LogoutModal";
 import { OrderStatusBadge } from "@/components/account/OrderStatusBadge";
 import { OrderTracker } from "@/components/account/OrderTracker";
-import { firstNameFrom } from "@/data/account";
+import { welcomeTitle } from "@/data/account";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -25,13 +25,12 @@ export default function AccountLogoutPage() {
 async function LogoutPage() {
   await connection();
   const user = await getCurrentUser();
-  const first = firstNameFrom(user?.name);
   const latest = (await listAccountOrders())[0] ?? null;
 
   return (
     <>
       <AccountShell
-        title={`Welcome back, ${first}`}
+        title={welcomeTitle(user?.name)}
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Account" },
