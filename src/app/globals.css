@@ -130,6 +130,21 @@
   font-style: normal;
 }
 
+/* 404 digits: outlined display numerals (grey fill, white stroke, neon glow) */
+.nfr-404-digit {
+  font-family: var(--font-display-family);
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125, "wght" 900;
+  font-size: clamp(150px, 23.8vw, 343px);
+  line-height: 0.82;
+  color: var(--fg-2);
+  -webkit-text-stroke: 2px var(--fg-1);
+  paint-order: stroke fill;
+  text-shadow: 0 0 22px rgba(255, 255, 255, 0.5), 0 0 60px rgba(255, 255, 255, 0.2);
+}
+
 .nfr-label {
   font-family: var(--font-ui);
   font-size: var(--label);
@@ -151,6 +166,17 @@
 .nfr-display-m {
   font-size: var(--display-m);
   line-height: 0.94;
+}
+
+/* Collection hero title: two stacked lines at design size (≈176px @1440, ≈68px @390) */
+.nfr-display-hero {
+  font-size: clamp(56px, 17.5vw, 72px);
+  line-height: 0.9;
+}
+@media (min-width: 768px) {
+  .nfr-display-hero {
+    font-size: clamp(72px, 12.2vw, 176px);
+  }
 }
 
 .nfr-display-s {
@@ -211,6 +237,8 @@ body {
   color: var(--fg-1);
   font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
+  /* Room for the fixed cookie banner (set by CookieBanner while visible) so it never covers content. */
+  padding-bottom: var(--cookie-banner-h, 0px);
 }
 
 ::selection {
@@ -218,22 +246,25 @@ body {
   color: var(--fg-1);
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+/* These element resets MUST live in @layer base. Unlayered rules beat every
+   Tailwind utility (utilities are layered), which turned `<a class="text-black">`
+   buttons into white-on-white and overrode font sizes on form controls. */
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 
-/* Do not force `color: inherit` on buttons — it beats Tailwind utilities
-   and turns primary (white) buttons into white-on-white. */
-input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
-}
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
 
-button {
-  font: inherit;
+  button {
+    font: inherit;
+  }
 }
 
 img {

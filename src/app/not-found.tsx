@@ -5,43 +5,37 @@ import { Icon } from "@/components/ui/Icon";
 export default function NotFound() {
   return (
     <div className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="nfr-smoke nfr-smoke-top !opacity-30" />
-        <div className="nfr-smoke nfr-smoke-bottom" />
-      </div>
-
-      <div className="relative z-10 mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center px-[var(--gutter)] py-20 text-center md:py-28">
-        <p className="nfr-label text-fg-3">Error 404 — Page not found</p>
-
+      <div className="relative z-10 mx-auto flex min-h-[70vh] max-w-4xl flex-col items-center px-[var(--gutter)] pb-20 pt-12 text-center md:pb-28 md:pt-20">
+        {/* Outlined "4 👁 4": grey fill, white stroke, soft neon glow */}
         <div
-          className="mt-8 flex items-center justify-center gap-2 font-display text-[clamp(72px,18vw,160px)] leading-none text-glow md:gap-4"
+          className="flex items-center justify-center gap-1 md:gap-4"
           aria-hidden
         >
-          <span>4</span>
+          <span className="nfr-404-digit">4</span>
           <Image
             src="/brand/eye-of-horus.svg"
             alt=""
-            width={120}
-            height={92}
-            className="w-[clamp(56px,12vw,120px)]"
+            width={176}
+            height={160}
+            className="w-[clamp(60px,12.2vw,176px)]"
             style={{ filter: "var(--glow-eye)" }}
             unoptimized
           />
-          <span>4</span>
+          <span className="nfr-404-digit">4</span>
         </div>
 
-        <h1 className="font-display nfr-display-m mt-6 text-glow">Lost in the smoke</h1>
-        <p className="mt-5 max-w-md text-sm leading-relaxed text-fg-3 md:text-[15px]">
+        <p className="nfr-label mt-8 text-fg-1 md:mt-10">Error 404 — Page not found</p>
+        <h1 className="font-display nfr-display-s mt-4 text-glow">Lost in the smoke</h1>
+        <p className="mt-5 max-w-[34ch] text-[15px] leading-relaxed text-fg-2 md:max-w-md">
           The page you&apos;re looking for doesn&apos;t exist or has moved. Try a search or
           head back to the drop.
         </p>
 
         <form
-          action="/shop"
+          action="/search"
           method="get"
-          className="mt-8 flex w-full max-w-md items-center gap-3 border border-line-strong bg-ink-950 px-4 focus-within:shadow-[var(--focus-ring)]"
+          className="mt-8 flex w-full max-w-[420px] items-center border border-line-strong bg-ink-950/60 pl-4 pr-3 focus-within:shadow-[var(--focus-ring)]"
         >
-          <Icon name="search" className="text-fg-1" />
           <label className="sr-only" htmlFor="not-found-search">
             Search products
           </label>
@@ -49,13 +43,22 @@ export default function NotFound() {
             id="not-found-search"
             name="q"
             placeholder="Search products"
-            className="min-h-12 w-full bg-transparent text-sm text-fg-1 outline-none placeholder:text-fg-disabled"
+            className="min-h-12 w-full bg-transparent text-sm text-fg-1 outline-none placeholder:text-fg-3"
           />
+          <button
+            type="submit"
+            aria-label="Search"
+            className="flex size-9 shrink-0 items-center justify-center text-fg-2 hover:text-fg-1 focus-ring"
+          >
+            <Icon name="search" size={16} />
+          </button>
         </form>
 
-        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-          <Button href="/">Back to home</Button>
-          <Button href="/shop" variant="secondary">
+        <div className="mt-6 flex w-full max-w-[420px] flex-col items-stretch gap-3 md:max-w-none md:flex-row md:justify-center">
+          <Button href="/" className="shadow-[var(--glow-btn)] md:min-w-[180px]">
+            Back to home
+          </Button>
+          <Button href="/shop" variant="secondary" className="shadow-[var(--glow-outline)] md:min-w-[150px]">
             Shop all
           </Button>
         </div>

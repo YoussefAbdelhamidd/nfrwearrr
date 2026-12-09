@@ -38,6 +38,34 @@ export default function CollectionPage({ params }: Props) {
   );
 }
 
+function CollectionInterlude() {
+  return (
+    <section className="relative col-span-full min-h-[200px] overflow-hidden border border-line md:min-h-[240px]">
+      <Image
+        src={assets.shop.collectionHero.src}
+        alt=""
+        fill
+        quality={85}
+        className="object-cover object-[20%_18%]"
+        sizes="100vw"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-ink-1000/55 via-ink-1000/70 to-ink-1000/85" />
+      <div className="relative z-10 flex min-h-[200px] flex-col justify-center px-6 py-10 md:min-h-[240px] md:px-10">
+        <p className="nfr-label text-fg-2">The core</p>
+        <h2 className="font-display mt-3 text-[clamp(34px,5.3vw,78px)] leading-[0.95] text-glow">
+          Discipline is the drop.
+        </h2>
+        <Link
+          href="/journal"
+          className="nfr-label mt-6 self-start border-b border-fg-1 pb-1 text-fg-1 hover:text-fg-2"
+        >
+          Read the story →
+        </Link>
+      </div>
+    </section>
+  );
+}
+
 async function CollectionData({ params }: Props) {
   await connection();
   const { slug } = await params;
@@ -61,35 +89,11 @@ async function CollectionData({ params }: Props) {
         mode="collection"
         title={match.name}
         eyebrow={eyebrow}
+        tagline={presentation.tagline}
         description={presentation.blurb || match.description}
         heroImage={presentation.image}
+        interlude={<CollectionInterlude />}
       />
-
-      <section className="relative min-h-[320px] overflow-hidden border-y border-line md:min-h-[380px]">
-        <Image
-          src={assets.home.editorialPortrait.src}
-          alt={assets.home.editorialPortrait.alt}
-          fill
-          quality={88}
-          className="object-cover object-center"
-          sizes="100vw"
-        />
-        <div className="absolute inset-0 bg-ink-1000/60" />
-        <div className="relative z-10 mx-auto flex min-h-[320px] max-w-[var(--content-max)] flex-col justify-center px-[var(--gutter)] py-16 text-center md:min-h-[380px]">
-          <p className="nfr-label text-fg-2">The core</p>
-          <h2 className="font-display nfr-display-s mt-3 text-glow md:nfr-display-m">
-            Discipline is the drop.
-          </h2>
-          <div className="mt-8 flex justify-center">
-            <Link
-              href="/journal"
-              className="nfr-label text-fg-1 underline underline-offset-4 hover:text-fg-2"
-            >
-              Read the story →
-            </Link>
-          </div>
-        </div>
-      </section>
 
       {products.length === 0 ? (
         <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] py-12 text-center">

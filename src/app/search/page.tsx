@@ -66,29 +66,40 @@ async function SearchResults({ searchParams }: Props) {
 
   const suggestion = query && productHits.length === 0 ? didYouMean(query) : null;
   const total = productHits.length + collections.length + journalHits.length;
+  const noResults =
+    Boolean(query) &&
+    productHits.length === 0 &&
+    collections.length === 0 &&
+    journalHits.length === 0;
+  // "Trending now" must come from the whole catalog: `products` is already
+  // filtered by the (empty) query, so it can never feed the no-results row.
+  const trending = noResults ? (await getProducts().catch(() => [])).slice(0, 4) : [];
   const activeTab = tab === "collections" || tab === "journal" ? tab : "products";
 
   return (
     <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-16 pt-8 md:pt-10">
       <SearchQueryBar initialQuery={query} />
 
-      {query ? (
-        <div className="mt-8 flex flex-wrap items-end justify-between gap-4 border-b border-line pb-4">
+      {query && !noResults ? (
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
           <p className="nfr-label text-fg-2">
-            {total} results for ‘{query}’
+            {total} {total === 1 ? "result" : "results"} for “{query}”
           </p>
-          <p className="nfr-label text-fg-3">Sort: Relevance</p>
+          <p className="flex items-center gap-1.5 nfr-label text-fg-1">
+            Sort: Relevance
+            <Icon name="chevron-down" size={14} />
+          </p>
         </div>
-      ) : (
+      ) : !query ? (
         <h1 className="font-display nfr-display-s mt-8 text-glow">Search</h1>
-      )}
+      ) : null}
 
-      {query && productHits.length === 0 && collections.length === 0 && journalHits.length === 0 ? (
-        <EmptySearch query={query} suggestion={suggestion} trending={products.slice(0, 4)} />
+      {noResults ? (
+        <EmptySearch query={query} suggestion={suggestion} trending={trending} />
       ) : (
         <>
           {query ? (
-            <div className="mt-6 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 border-b border-line">
               {(
                 [
                   ["products", `Products (${productHits.length})`],
@@ -99,10 +110,11 @@ async function SearchResults({ searchParams }: Props) {
                 <Link
                   key={key}
                   href={`/search?q=${encodeURIComponent(query)}&tab=${key}`}
-                  className={`border px-3 py-2 nfr-label ${
+                  aria-current={activeTab === key ? "page" : undefined}
+                  className={`-mb-px border-b-2 py-3 nfr-label transition-colors ${
                     activeTab === key
-                      ? "border-white bg-white text-black"
-                      : "border-line-strong text-fg-1"
+                      ? "border-white text-fg-1"
+                      : "border-transparent text-fg-3 hover:text-fg-1"
                   }`}
                 >
                   {label}
@@ -112,7 +124,7 @@ async function SearchResults({ searchParams }: Props) {
           ) : null}
 
           {activeTab === "products" ? (
-            <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+            <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-5">
               {productHits.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
@@ -147,70 +159,11 @@ async function SearchResults({ searchParams }: Props) {
             </div>
           ) : null}
 
-          {activeTab === "journal" || (!query && journalHits.length > 0) ? (
-            <div className={activeTab === "journal" ? "mt-8" : "mt-14"}>
-              {activeTab !== "journal" ? (
-                <p className="mb-6 nfr-label text-fg-1">From the journal</p>
-              ) : null}
-              <div className="grid gap-4 md:grid-cols-2">
-                {journalHits.slice(0, 4).map((article) => (
-                  <Link
-                    key={article.slug}
-                    href={`/journal/${article.slug}`}
-                    className="group grid overflow-hidden border border-line sm:grid-cols-[160px_1fr]"
-                  >
-                    <div className="relative min-h-[140px] bg-ink-900">
-                      <Image
-                        src={article.image.src}
-                        alt={article.image.alt}
-                        fill
-                        className="object-cover transition-transform group-hover:scale-[1.03]"
-                        sizes="200px"
-                      />
-                    </div>
-                    <div className="flex flex-col justify-center p-5">
-                      <p className="nfr-label text-fg-3">
-                        Journal · {article.dateLabel}
-                      </p>
-                      <h3 className="mt-2 text-[16px] font-semibold uppercase tracking-[0.06em] text-fg-1">
-                        {article.title}
-                      </h3>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          ) : null}
-
-          {query && activeTab === "products" && journalHits.length > 0 ? (
-            <div className="mt-14">
-              <p className="mb-6 nfr-label text-fg-1">From the journal</p>
-              <div className="grid gap-4 md:grid-cols-2">
-                {journalHits.slice(0, 2).map((article) => (
-                  <Link
-                    key={article.slug}
-                    href={`/journal/${article.slug}`}
-                    className="group grid overflow-hidden border border-line sm:grid-cols-[160px_1fr]"
-                  >
-                    <div className="relative min-h-[140px] bg-ink-900">
-                      <Image
-                        src={article.image.src}
-                        alt={article.image.alt}
-                        fill
-                        className="object-cover"
-                        sizes="200px"
-                      />
-                    </div>
-                    <div className="flex flex-col justify-center p-5">
-                      <p className="nfr-label text-fg-3">Journal · {article.dateLabel}</p>
-                      <h3 className="mt-2 text-[16px] font-semibold uppercase tracking-[0.06em] text-fg-1">
-                        {article.title}
-                      </h3>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </div>
+          {activeTab === "journal" || (journalHits.length > 0 && activeTab === "products") ? (
+            <JournalList
+              articles={journalHits.slice(0, activeTab === "journal" ? 6 : 2)}
+              heading={activeTab !== "journal"}
+            />
           ) : null}
         </>
       )}
@@ -228,28 +181,28 @@ function EmptySearch({
   trending: Awaited<ReturnType<typeof getProducts>>;
 }) {
   return (
-    <div className="py-16 text-center">
-      <Icon name="search" size={40} className="mx-auto text-fg-1" />
-      <h1 className="font-display nfr-display-s mt-6 text-glow">
-        No results for ‘{query}’
+    <div className="pb-4 pt-14 text-center md:pt-20">
+      <Icon name="search" size={56} className="mx-auto text-fg-1 drop-shadow-[0_0_14px_rgba(255,255,255,0.55)]" />
+      <h1 className="font-display nfr-display-s mx-auto mt-6 max-w-[16ch] text-glow md:max-w-none">
+        No results for “{query}”
       </h1>
       <p className="mx-auto mt-4 max-w-md text-sm text-fg-3">
         {suggestion
-          ? `Did you mean ‘${suggestion}’? Check the spelling or try a broader word like ‘tee’ or ‘black’.`
-          : "Check the spelling or try a broader word like ‘tee’ or ‘black’."}
+          ? `Did you mean “${suggestion}”? Check the spelling or try a broader word like “tee” or “black”.`
+          : "Check the spelling or try a broader word like “tee” or “black”."}
       </p>
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
+      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
         {suggestion ? (
-          <Button href={`/search?q=${encodeURIComponent(suggestion)}`}>
+          <Button href={`/search?q=${encodeURIComponent(suggestion)}`} className="w-full shadow-[var(--glow-btn)] sm:w-auto">
             Search “{suggestion}”
           </Button>
         ) : null}
-        <Button href="/shop" variant="secondary">
+        <Button href="/shop" variant="secondary" className="w-full shadow-[var(--glow-outline)] sm:w-auto">
           Shop all
         </Button>
       </div>
 
-      <div className="mt-10">
+      <div className="mt-14">
         <p className="nfr-label text-fg-3">Popular searches</p>
         <div className="mt-4 flex flex-wrap justify-center gap-2">
           {POPULAR_SEARCHES.map((term) => (
@@ -265,20 +218,65 @@ function EmptySearch({
       </div>
 
       {trending.length > 0 ? (
-        <div className="mt-14 text-left">
-          <div className="mb-6 flex items-end justify-between border-b border-line pb-4">
-            <h2 className="nfr-label text-fg-1">Trending now</h2>
-            <Link href="/shop" className="nfr-label text-fg-2 hover:text-fg-1">
+        <div className="mt-16 text-left">
+          <div className="mb-6 flex items-center gap-6">
+            <h2 className="nfr-label shrink-0 text-fg-1">Trending now</h2>
+            <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-white/50 to-transparent" />
+            <Link href="/shop" className="nfr-label shrink-0 text-fg-1 hover:text-fg-2">
               View all →
             </Link>
           </div>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-4 md:gap-x-5">
             {trending.map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
         </div>
       ) : null}
+    </div>
+  );
+}
+
+function JournalList({
+  articles,
+  heading,
+}: {
+  articles: Awaited<ReturnType<typeof getArticles>>;
+  heading: boolean;
+}) {
+  return (
+    <div className={heading ? "mt-16" : "mt-8"}>
+      {heading ? (
+        <div className="mb-6 flex items-center gap-6">
+          <p className="nfr-label shrink-0 text-fg-1">From the journal</p>
+          <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-white/50 to-transparent" />
+        </div>
+      ) : null}
+      <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
+        {articles.map((article) => (
+          <Link
+            key={article.slug}
+            href={`/journal/${article.slug}`}
+            className="group flex items-center gap-5"
+          >
+            <div className="relative h-[60px] w-[100px] shrink-0 overflow-hidden bg-ink-900 md:h-[72px] md:w-[120px]">
+              <Image
+                src={article.image.src}
+                alt={article.image.alt}
+                fill
+                className="object-cover transition-transform group-hover:scale-[1.05]"
+                sizes="120px"
+              />
+            </div>
+            <div className="min-w-0">
+              <p className="nfr-label text-fg-3">Journal · {article.dateLabel}</p>
+              <h3 className="font-display mt-1.5 text-[clamp(16px,1.6vw,22px)] leading-[1.05] text-fg-1 group-hover:text-glow">
+                {article.title}
+              </h3>
+            </div>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

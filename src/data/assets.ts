@@ -195,6 +195,20 @@ export const assets = {
     },
   },
   shop: {
+    /** Clean hooded-figure + smoke photo (no baked-in text) for collection heroes. */
+    collectionHero: {
+      src: "/nfr/assets/pack/collection-hero.jpg",
+      alt: "Hooded figure in smoke",
+      width: 1152,
+      height: 864,
+    },
+    /** Clean back-of-hood portrait used on the split-screen auth pages. */
+    authPortrait: {
+      src: "/nfr/assets/pack/auth-portrait.jpg",
+      alt: "Hooded figure in a beam of light",
+      width: 864,
+      height: 1152,
+    },
     heroFull: {
       src: "/nfr/assets/pack/shadow-banner.jpg",
       alt: "Shadow Combat editorial",

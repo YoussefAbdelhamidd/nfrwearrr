@@ -13,6 +13,9 @@ import { cn } from "@/lib/cn";
 type SortKey = "featured" | "newest" | "price-asc" | "price-desc" | "best";
 
 const PAGE_SIZE = 12;
+const COLLECTION_PAGE_SIZE = 8;
+/** Interlude banner sits after this many products in collection mode. */
+const INTERLUDE_AFTER = 4;
 const QUICK_CATEGORIES = ["all", "hoodies", "sweatpants", "tees", "accessories"] as const;
 
 type Props = {
@@ -23,8 +26,12 @@ type Props = {
   mode?: "shop" | "collection";
   title?: string;
   eyebrow?: string;
+  /** Short uppercase line between the title and the description (collection hero). */
+  tagline?: string;
   description?: string;
   heroImage?: { src: string; alt: string } | null;
+  /** Full-width banner rendered inside the grid after the first row (collection mode). */
+  interlude?: React.ReactNode;
 };
 
 function colorSwatch(hex: string | undefined, label: string) {
@@ -45,23 +52,27 @@ export function ShopClient({
   mode = "shop",
   title,
   eyebrow,
+  tagline,
   description,
   heroImage,
+  interlude,
 }: Props) {
   const router = useRouter();
   const [category, setCategory] = useState<string>(initialCategory || "all");
   const [color, setColor] = useState<string>("all");
   const [size, setSize] = useState<string>("all");
-  const [sort, setSort] = useState<SortKey>("featured");
+  const isCollection = mode === "collection";
+  const pageSize = isCollection ? COLLECTION_PAGE_SIZE : PAGE_SIZE;
+  const [sort, setSort] = useState<SortKey>(isCollection ? "newest" : "featured");
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [sidebarOpen, setSidebarOpen] = useState(!isCollection);
+  const [visible, setVisible] = useState(pageSize);
   const [priceMin, setPriceMin] = useState("");
   const [priceMax, setPriceMax] = useState("");
 
   useEffect(() => {
-    setVisible(PAGE_SIZE);
-  }, [category, color, size, sort, priceMin, priceMax]);
+    setVisible(pageSize);
+  }, [category, color, size, sort, priceMin, priceMax, pageSize]);
 
   const categories = useMemo(
     () => [...new Set(products.map((p) => p.category).filter(Boolean))].sort(),
@@ -150,7 +161,7 @@ export function ShopClient({
     setCategory("all");
     setColor("all");
     setSize("all");
-    setSort("featured");
+    setSort(isCollection ? "newest" : "featured");
     setPriceMin("");
     setPriceMax("");
   };
@@ -284,24 +295,27 @@ export function ShopClient({
   return (
     <>
       {mode === "collection" && heroImage ? (
-        <section className="relative min-h-[360px] overflow-hidden border-b border-line md:min-h-[460px]">
+        <section className="relative flex min-h-[600px] overflow-hidden border-b border-line md:min-h-[620px]">
           <Image
             src={heroImage.src}
             alt={heroImage.alt}
             fill
             priority
             quality={90}
-            className="object-cover object-center"
+            className="object-cover object-[50%_20%] md:object-[60%_15%]"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink-1000 via-ink-1000/70 to-ink-1000/25" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-transparent to-ink-1000/40" />
-          <div className="relative z-10 mx-auto flex min-h-[360px] max-w-[var(--content-max)] flex-col justify-end px-[var(--gutter)] pb-12 pt-24 md:min-h-[460px] md:justify-center md:pb-16">
+          <div className="absolute inset-0 bg-gradient-to-r from-ink-1000/60 via-ink-1000/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-1000/90 via-ink-1000/10 to-ink-1000/30" />
+          <div className="relative z-10 mx-auto flex w-full max-w-[var(--content-max)] flex-col justify-end px-[var(--gutter)] pb-10 pt-24 md:pb-14">
             <Breadcrumbs items={crumb} />
-            {eyebrow ? <p className="nfr-label mt-6 text-fg-2">{eyebrow}</p> : null}
-            <h1 className="font-display nfr-display-m mt-3 text-glow">{heading}</h1>
+            {eyebrow ? <p className="nfr-label mt-4 text-fg-1">{eyebrow}</p> : null}
+            <h1 className="font-display nfr-display-hero mt-3 max-w-[8.2em] text-glow">
+              {heading}
+            </h1>
+            {tagline ? <p className="nfr-label mt-6 text-fg-1">{tagline}</p> : null}
             {description ? (
-              <p className="mt-4 max-w-lg text-sm leading-relaxed text-fg-2 md:text-[15px]">
+              <p className="mt-4 max-w-[34rem] text-base leading-relaxed text-fg-2 md:text-[15px]">
                 {description}
               </p>
             ) : null}
@@ -345,30 +359,64 @@ export function ShopClient({
       )}
 
       <section className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] py-8 md:py-10">
-        <div className="mb-5 flex items-center gap-3 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setFiltersOpen(true)}
-            className="flex min-h-12 flex-1 items-center justify-center gap-2 border border-line-strong nfr-label text-fg-1"
-          >
-            <Icon name="filter" size={16} />
-            Filter{activeChips.length ? ` (${activeChips.length})` : ""}
-          </button>
-          <label className="flex min-h-12 flex-1 items-center justify-center border border-line-strong px-3">
-            <span className="sr-only">Sort</span>
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as SortKey)}
-              className="w-full bg-transparent nfr-label text-fg-1 outline-none"
+        {isCollection ? (
+          <div className="mb-6 flex items-center justify-between gap-4 border-y border-line">
+            <button
+              type="button"
+              onClick={() => {
+                if (typeof window !== "undefined" && window.matchMedia("(min-width: 1024px)").matches) {
+                  setSidebarOpen((v) => !v);
+                } else {
+                  setFiltersOpen(true);
+                }
+              }}
+              className="flex min-h-14 items-center gap-3 nfr-label text-fg-1 hover:text-fg-2"
+              aria-expanded={sidebarOpen}
             >
-              <option value="featured">Sort: Featured</option>
-              <option value="newest">Newest</option>
-              <option value="price-asc">Price: low to high</option>
-              <option value="price-desc">Price: high to low</option>
-              <option value="best">Best selling</option>
-            </select>
-          </label>
-        </div>
+              <Icon name="filter" size={16} />
+              Filter{activeChips.length ? ` (${activeChips.length})` : ""}
+            </button>
+            <label className="flex min-h-14 items-center gap-2 nfr-label text-fg-1">
+              <span className="sr-only">Sort</span>
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+                className="nfr-label cursor-pointer bg-transparent text-right outline-none"
+              >
+                <option value="featured">Sort: Featured</option>
+                <option value="newest">Sort: Newest</option>
+                <option value="price-asc">Sort: Price low to high</option>
+                <option value="price-desc">Sort: Price high to low</option>
+                <option value="best">Sort: Best selling</option>
+              </select>
+            </label>
+          </div>
+        ) : (
+          <div className="mb-5 flex items-center gap-3 lg:hidden">
+            <button
+              type="button"
+              onClick={() => setFiltersOpen(true)}
+              className="flex min-h-12 flex-1 items-center justify-center gap-2 border border-line-strong nfr-label text-fg-1"
+            >
+              <Icon name="filter" size={16} />
+              Filter{activeChips.length ? ` (${activeChips.length})` : ""}
+            </button>
+            <label className="flex min-h-12 flex-1 items-center justify-center border border-line-strong px-3">
+              <span className="sr-only">Sort</span>
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+                className="w-full bg-transparent nfr-label text-fg-1 outline-none"
+              >
+                <option value="featured">Sort: Featured</option>
+                <option value="newest">Newest</option>
+                <option value="price-asc">Price: low to high</option>
+                <option value="price-desc">Price: high to low</option>
+                <option value="best">Best selling</option>
+              </select>
+            </label>
+          </div>
+        )}
 
         {activeChips.length > 0 ? (
           <div className="mb-5 flex flex-wrap items-center gap-2">
@@ -407,7 +455,12 @@ export function ShopClient({
           ) : null}
 
           <div>
-            <div className="mb-6 hidden items-center justify-between gap-4 border-b border-line pb-4 lg:flex">
+            <div
+              className={cn(
+                "mb-6 hidden items-center justify-between gap-4 border-b border-line pb-4",
+                !isCollection && "lg:flex",
+              )}
+            >
               <button
                 type="button"
                 onClick={() => setSidebarOpen((v) => !v)}
@@ -444,14 +497,22 @@ export function ShopClient({
                     mode === "collection" ? "lg:grid-cols-4" : "lg:grid-cols-3",
                   )}
                 >
-                  {shown.map((product, index) => (
-                    <ProductCard
-                      key={product.id}
-                      product={product}
-                      priority={index < 4}
-                      sizes="(max-width:768px) 50vw, 25vw"
-                    />
-                  ))}
+                  {shown.flatMap((product, index) => {
+                    const card = (
+                      <ProductCard
+                        key={product.id}
+                        product={product}
+                        priority={index < 4}
+                        sizes="(max-width:768px) 50vw, 25vw"
+                      />
+                    );
+                    return interlude && index === INTERLUDE_AFTER - 1 && shown.length > INTERLUDE_AFTER
+                      ? [card, <div key="interlude" className="col-span-full">{interlude}</div>]
+                      : [card];
+                  })}
+                  {interlude && shown.length <= INTERLUDE_AFTER ? (
+                    <div className="col-span-full mt-4">{interlude}</div>
+                  ) : null}
                 </div>
 
                 <div className="mt-10 flex flex-col items-center gap-4">
@@ -469,7 +530,7 @@ export function ShopClient({
                   {shown.length < filtered.length ? (
                     <Button
                       variant="secondary"
-                      onClick={() => setVisible((v) => v + PAGE_SIZE)}
+                      onClick={() => setVisible((v) => v + pageSize)}
                     >
                       Load more
                     </Button>
