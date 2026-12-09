@@ -35,7 +35,7 @@ export function AnalyticsBeacon() {
       <div className="mt-3 flex gap-2">
         <button
           type="button"
-          className="min-h-10 flex-1 border border-gold bg-gold px-3 text-[11px] uppercase tracking-[0.14em] text-background"
+          className="min-h-10 flex-1 border border-white bg-white px-3 text-[11px] uppercase tracking-[0.14em] text-black"
           onClick={() => {
             setConsent("granted");
             setShowBanner(false);

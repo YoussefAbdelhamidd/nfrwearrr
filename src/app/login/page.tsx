@@ -1,29 +1,53 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
 
 export const metadata: Metadata = {
-  title: "Sign in",
-  description: "Sign in to your NFR account with your phone number.",
+  title: "Log in",
+  description: "Welcome back to NFR.",
 };
 
-export default function LoginPage() {
+type Props = { searchParams: Promise<{ next?: string }> };
+
+export default function LoginPage(props: Props) {
   return (
-    <AuthShell title="WELCOME BACK" description="Sign in with the phone number on your account.">
-      <LoginForm />
-      <p className="mt-6 text-sm text-muted">
-        New to NFR?{" "}
-        <Link href="/signup" className="text-gold underline-offset-4 hover:underline">
-          Create an account
-        </Link>
-      </p>
-      <p className="mt-4 text-sm text-muted">
-        Store staff?{" "}
-        <Link href="/admin/login" className="text-gold underline-offset-4 hover:underline">
-          Admin sign in
-        </Link>
-      </p>
+    <Suspense
+      fallback={
+        <AuthShell eyebrow="Welcome back" title="Log in">
+          <p className="text-sm text-fg-3">Loading…</p>
+        </AuthShell>
+      }
+    >
+      <LoginContent {...props} />
+    </Suspense>
+  );
+}
+
+async function LoginContent({ searchParams }: Props) {
+  const { next } = await searchParams;
+  const safeNext =
+    next && next.startsWith("/") && !next.startsWith("//") ? next : undefined;
+
+  return (
+    <AuthShell
+      eyebrow="Welcome back"
+      title="Log in"
+      footer={
+        <p className="text-sm text-fg-3">
+          New to NFR?{" "}
+          <Link href="/signup" className="text-fg-1 underline underline-offset-4">
+            Create an account
+          </Link>
+          <span className="mx-2 text-fg-disabled">·</span>
+          <Link href="/admin/login" className="text-fg-2 hover:text-fg-1">
+            Admin
+          </Link>
+        </p>
+      }
+    >
+      <LoginForm next={safeNext} />
     </AuthShell>
   );
 }

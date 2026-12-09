@@ -1,52 +1,198 @@
 @import "tailwindcss";
 
 :root {
-  --background: #080808;
-  --surface: #10100f;
-  --surface-raised: #181613;
-  --gold: #c5a369;
-  --gold-light: #e9c583;
-  --gold-dark: #8c6d38;
-  --border: #59462a;
-  --text: #e8e0d2;
-  --muted: #a89f91;
-  --error: #e07770;
-  --success: #8fb795;
+  /* Colour — black, white and greys only. No status colours. */
+  --ink-1000: #000000;
+  --ink-950: #0a0a0a;
+  --ink-900: #121212;
+  --line: #242424;
+  --line-strong: #3a3a3a;
+  --fg-disabled: #5c5c5c;
+  --fg-3: #8a8a8a;
+  --fg-2: #bdbdbd;
+  --fg-1: #ffffff;
+
+  /* Legacy aliases — migrate off these as pages are restyled */
+  --background: var(--ink-1000);
+  --surface: var(--ink-950);
+  --surface-raised: var(--ink-900);
+  --border: var(--line);
+  --text: var(--fg-1);
+  --muted: var(--fg-3);
+  --gold: var(--fg-1);
+  --gold-light: var(--fg-1);
+  --gold-dark: var(--fg-2);
+  --error: var(--fg-1);
+  --success: var(--fg-1);
   --gutter: 20px;
+
+  /* Neon-white glow */
+  --glow-text:
+    0 0 6px rgba(255, 255, 255, 0.85), 0 0 24px rgba(255, 255, 255, 0.45),
+    0 0 56px rgba(255, 255, 255, 0.2);
+  --glow-sm: 0 0 8px rgba(255, 255, 255, 0.55);
+  --glow-btn:
+    0 0 0 1px #fff, 0 0 16px rgba(255, 255, 255, 0.7),
+    0 0 44px rgba(255, 255, 255, 0.32);
+  --glow-outline:
+    inset 0 0 14px rgba(255, 255, 255, 0.1), 0 0 14px rgba(255, 255, 255, 0.25);
+  --glow-eye:
+    drop-shadow(0 0 3px rgba(255, 255, 255, 0.9))
+    drop-shadow(0 0 16px rgba(255, 255, 255, 0.55));
+  --focus-ring: 0 0 0 2px #fff, 0 0 18px rgba(255, 255, 255, 0.6);
+
+  /* Atmosphere */
+  --fog-blend: screen;
+  --smoke-url: url("/brand/smoke.jpg");
+  --grain-url: url("/brand/grain.svg");
+
+  /* Type */
+  --font-display-family: var(--font-archivo), "Arial Black", Impact, sans-serif;
+  --font-ui: var(--font-inter), system-ui, sans-serif;
+  --display-xl: clamp(50px, 10.4vw, 150px);
+  --display-l: clamp(54px, 8.6vw, 124px);
+  --display-m: clamp(46px, 6.6vw, 96px);
+  --display-s: clamp(36px, 4.2vw, 60px);
+  --label: 11px;
+  --label-tracking: 0.3em;
+
+  /* Space (4-pt) */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+  --s10: 128px;
+
+  /* Shape & motion */
+  --radius: 0;
+  --border-default: 1px solid var(--line);
+  --dur-fast: 150ms;
+  --dur-base: 250ms;
+  --dur-drawer: 350ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --z-header: 50;
+  --z-drawer: 80;
+  --z-modal: 90;
+  --z-toast: 100;
+  --content-max: 1440px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-surface-raised: var(--surface-raised);
-  --color-gold: var(--gold);
-  --color-gold-light: var(--gold-light);
-  --color-gold-dark: var(--gold-dark);
-  --color-border: var(--border);
-  --color-foreground: var(--text);
-  --color-muted: var(--muted);
-  --color-error: var(--error);
-  --color-success: var(--success);
-  --font-sans: var(--font-manrope), Arial, sans-serif;
-  --font-display: var(--font-cormorant), Georgia, serif;
-  --font-editorial: var(--font-cormorant), Georgia, serif;
+  --color-background: var(--ink-1000);
+  --color-ink-1000: var(--ink-1000);
+  --color-ink-950: var(--ink-950);
+  --color-ink-900: var(--ink-900);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg-disabled: var(--fg-disabled);
+  --color-fg-3: var(--fg-3);
+  --color-fg-2: var(--fg-2);
+  --color-fg-1: var(--fg-1);
+  --color-surface: var(--ink-950);
+  --color-surface-raised: var(--ink-900);
+  --color-border: var(--line);
+  --color-foreground: var(--fg-1);
+  --color-muted: var(--fg-3);
+  --color-gold: var(--fg-1);
+  --color-gold-light: var(--fg-1);
+  --color-gold-dark: var(--fg-2);
+  --color-error: var(--fg-1);
+  --color-success: var(--fg-1);
+  --font-sans: var(--font-ui);
+  --font-display: var(--font-display-family);
+  --radius-none: 0;
+  --radius-sm: 0;
+  --radius-md: 0;
+  --radius-lg: 0;
+  --radius-xl: 0;
+  --radius-2xl: 0;
+  --radius-3xl: 0;
+  --radius-full: 9999px;
 }
 
 .font-display {
-  font-family: var(--font-display);
+  font-family: var(--font-display-family);
+  font-style: italic;
+  font-weight: 900;
+  font-stretch: 125%;
+  font-variation-settings: "wdth" 125, "wght" 900;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
 }
 
 .font-editorial {
-  font-family: var(--font-editorial);
+  font-family: var(--font-ui);
+  font-style: normal;
 }
 
-@media (min-width: 768px) {
+.nfr-label {
+  font-family: var(--font-ui);
+  font-size: var(--label);
+  font-weight: 600;
+  letter-spacing: var(--label-tracking);
+  text-transform: uppercase;
+}
+
+.nfr-display-xl {
+  font-size: var(--display-xl);
+  line-height: 0.9;
+}
+
+.nfr-display-l {
+  font-size: var(--display-l);
+  line-height: 0.92;
+}
+
+.nfr-display-m {
+  font-size: var(--display-m);
+  line-height: 0.94;
+}
+
+.nfr-display-s {
+  font-size: var(--display-s);
+  line-height: 0.96;
+}
+
+.text-glow {
+  color: var(--fg-1);
+  text-shadow: var(--glow-text);
+}
+
+.glow-sm {
+  box-shadow: var(--glow-sm);
+}
+
+.glow-btn {
+  box-shadow: var(--glow-btn);
+}
+
+.glow-outline {
+  box-shadow: var(--glow-outline);
+}
+
+.focus-ring:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (min-width: 600px) {
   :root {
-    --gutter: 32px;
+    --gutter: 24px;
   }
 }
 
 @media (min-width: 1024px) {
+  :root {
+    --gutter: 48px;
+  }
+}
+
+@media (min-width: 1280px) {
   :root {
     --gutter: 64px;
   }
@@ -61,15 +207,15 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--text);
-  font-family: var(--font-manrope), Arial, sans-serif;
+  background: var(--ink-1000);
+  color: var(--fg-1);
+  font-family: var(--font-ui);
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--gold) 35%, transparent);
-  color: var(--text);
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--fg-1);
 }
 
 a {
@@ -77,7 +223,8 @@ a {
   text-decoration: none;
 }
 
-button,
+/* Do not force `color: inherit` on buttons — it beats Tailwind utilities
+   and turns primary (white) buttons into white-on-white. */
 input,
 select,
 textarea {
@@ -85,31 +232,106 @@ textarea {
   color: inherit;
 }
 
+button {
+  font: inherit;
+}
+
 img {
   max-width: 100%;
   height: auto;
 }
 
-.nfr-grain {
-  position: relative;
+/* Grain overlay — fixed full-page texture */
+.nfr-grain,
+.nfr-grain-layer {
+  pointer-events: none;
 }
 
-.nfr-grain::after {
+.nfr-grain::after,
+.nfr-grain-layer {
   content: "";
-  pointer-events: none;
   position: absolute;
   inset: 0;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: soft-light;
-  z-index: 1;
+  z-index: 2;
+  opacity: 0.15;
+  background-image: var(--grain-url);
+  background-size: 220px 220px;
+  mix-blend-mode: overlay;
+}
+
+.nfr-grain-layer {
+  position: fixed;
+  z-index: 40;
+}
+
+/* Smoke bands — static image, screen blend */
+.nfr-smoke {
+  pointer-events: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  background-image: var(--smoke-url);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  mix-blend-mode: var(--fog-blend);
+  /* Soft fade so edges dissolve into black */
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 18%,
+    #000 82%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    #000 18%,
+    #000 82%,
+    transparent 100%
+  );
+}
+
+.nfr-smoke-top {
+  top: 0;
+  height: 200px;
+  opacity: 0.22;
+}
+
+.nfr-smoke-bottom {
+  bottom: 0;
+  height: 520px;
+  opacity: 0.34;
+}
+
+.nfr-smoke-hero {
+  height: 300px;
+  opacity: 0.4;
+}
+
+@media (min-width: 1024px) {
+  .nfr-smoke-top {
+    height: 260px;
+  }
+
+  .nfr-smoke-bottom {
+    height: 760px;
+  }
+}
+
+@media (prefers-reduced-data: reduce) {
+  .nfr-grain::after,
+  .nfr-grain-layer,
+  .nfr-smoke {
+    display: none !important;
+  }
 }
 
 .nfr-fade-left {
   background: linear-gradient(
     90deg,
-    #080808 0%,
-    rgba(8, 8, 8, 0.85) 30%,
+    #000 0%,
+    rgba(0, 0, 0, 0.85) 30%,
     transparent 70%
   );
 }
@@ -118,15 +340,15 @@ img {
   background: linear-gradient(
     180deg,
     transparent 40%,
-    rgba(8, 8, 8, 0.75) 75%,
-    #080808 100%
+    rgba(0, 0, 0, 0.75) 75%,
+    #000 100%
   );
 }
 
 @keyframes nfr-fade-up {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -134,23 +356,8 @@ img {
   }
 }
 
-@keyframes nfr-reveal {
-  from {
-    opacity: 0;
-    transform: scale(1.02);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 .animate-fade-up {
-  animation: nfr-fade-up 0.65s ease-out both;
-}
-
-.animate-reveal {
-  animation: nfr-reveal 0.9s ease-out both;
+  animation: nfr-fade-up var(--dur-base) var(--ease) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -158,9 +365,15 @@ img {
     scroll-behavior: auto;
   }
 
-  .animate-fade-up,
-  .animate-reveal {
+  .animate-fade-up {
     animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
   }
 }
 

@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { ApiError, apiRequest, catalogBase, GUEST_CART_COOKIE } from "@/lib/api";
 import { planCartReconcile, type RemoteCartLine } from "@/lib/catalog";
 import { readToken } from "@/lib/session";
+import { UI_ONLY } from "@/lib/ui-mode";
 
 export type CheckoutLine = {
   variantId: number;
@@ -88,6 +89,21 @@ export async function placeOrder(input: {
     return { ok: false, message: "Please complete name, phone, and address line." };
   }
   if (!input.idempotencyKey) return { ok: false, message: "Missing checkout attempt id." };
+
+  if (UI_ONLY) {
+    const n = 10000 + Math.floor(Math.random() * 89999);
+    const orderNumber = `NFR-${n}`;
+    const trackingToken = `ui-${input.idempotencyKey.slice(0, 12)}`;
+    return {
+      ok: true,
+      orderNumber,
+      trackingToken,
+      message:
+        input.paymentMethod === "instapay"
+          ? `Order ${orderNumber} placed. Upload InstaPay proof from Track.`
+          : `Order ${orderNumber} placed (COD).`,
+    };
+  }
 
   const ctx: CartContext = { token: await readToken(), guest: (await cookies()).get(GUEST_CART_COOKIE)?.value ?? null };
 

@@ -2,12 +2,20 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
-import { assets } from "@/data/assets";
-import { findVariant, formatPrice, type Product } from "@/lib/catalog";
+import { useMemo, useState } from "react";
+import { FREE_SHIPPING_THRESHOLD } from "@/data/navigation";
+import { findVariant, formatPrice, type Product, type ProductColor } from "@/lib/catalog";
 import { useCart } from "@/components/cart/CartProvider";
 import { ProductViewer3D } from "@/components/product/ProductViewer3D";
+import { FitFinderModal } from "@/components/product/FitFinderModal";
+import { ProductReviews } from "@/components/product/ProductReviews";
+import { ProductZoom } from "@/components/product/ProductZoom";
+import { SizeGuideModal } from "@/components/product/SizeGuideModal";
+import { ProductCard } from "@/components/shop/ProductCard";
+import { Accordion } from "@/components/ui/Accordion";
+import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { track } from "@/lib/analytics";
@@ -19,111 +27,139 @@ export function ProductClient({
   product: Product;
   related: Product[];
 }) {
-  const { addItem } = useCart();
+  const { addItem, openCart } = useCart();
   const [index, setIndex] = useState(0);
   const [size, setSize] = useState(product.sizes[0] ?? "");
-  const [color, setColor] = useState(product.colors[0]);
+  const [color, setColor] = useState<ProductColor | undefined>(product.colors[0]);
   const [qty, setQty] = useState(1);
-  const [lightbox, setLightbox] = useState(false);
-  const [mode, setMode] = useState<"2d" | "3d">(product.glbSrc ? "2d" : "2d");
+  const [zoomOpen, setZoomOpen] = useState(false);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [fitOpen, setFitOpen] = useState(false);
+  const [notifyEmail, setNotifyEmail] = useState("");
+  const [notifyDone, setNotifyDone] = useState(false);
+  const [mode, setMode] = useState<"2d" | "3d">("2d");
 
   const image = product.images[index] ?? product.images[0];
   const show3d = mode === "3d" && Boolean(product.glbSrc);
-  const variant = color ? findVariant(product, color.label, size) : product.variants.find((item) => item.sizeName === size) ?? product.variants[0] ?? null;
+  const variant = color
+    ? findVariant(product, color.label, size)
+    : (product.variants.find((item) => item.sizeName === size) ??
+      product.variants[0] ??
+      null);
   const unitPrice = variant?.price ?? product.price;
   const currency = variant?.currency ?? product.currency;
+  const inStock = variant ? variant.inStock : product.variants.some((v) => v.inStock);
+  const sizeSoldOut = Boolean(
+    size &&
+      product.variants.some((v) => v.sizeName === size) &&
+      !product.variants.some(
+        (v) =>
+          v.sizeName === size &&
+          (!color || v.colorName === color.label) &&
+          v.inStock,
+      ),
+  );
+  const lowStock = useMemo(() => {
+    if (!inStock || sizeSoldOut) return false;
+    const stocked = product.variants.filter(
+      (v) =>
+        v.sizeName === size &&
+        (!color || v.colorName === color.label) &&
+        v.inStock,
+    ).length;
+    return stocked > 0 && stocked <= 1;
+  }, [color, inStock, product.variants, size, sizeSoldOut]);
+
+  const displayName = product.name.replace(/^NFR\s+/i, "");
+  const colorLabel = color?.label ?? variant?.colorName ?? "";
+
+  function addToBag() {
+    if (!variant || sizeSoldOut || !inStock) return;
+    addItem({
+      productId: product.id,
+      slug: product.slug,
+      name: product.name,
+      price: unitPrice,
+      currency,
+      image: product.images[0]?.src ?? "",
+      size,
+      color: colorLabel,
+      quantity: qty,
+      variantId: variant.id,
+    });
+    void track("add_to_cart", {
+      slug: product.slug,
+      size,
+      color: colorLabel,
+      quantity: qty,
+    });
+    openCart();
+  }
+
+  function sizeAvailable(s: string) {
+    return product.variants.some(
+      (v) =>
+        v.sizeName === s &&
+        (!color || v.colorName === color.label) &&
+        v.inStock,
+    );
+  }
 
   return (
     <>
-      <div className="mx-auto grid max-w-[1440px] lg:grid-cols-[1.25fr_1fr]">
-        <div className="relative border-b border-border lg:border-b-0 lg:border-r">
-          {product.glbSrc ? (
-            <div className="absolute left-4 top-4 z-10 flex border border-border bg-background/80">
-              <button
-                type="button"
-                className={cn(
-                  "px-3 py-2 text-[10px] uppercase tracking-[0.16em]",
-                  mode === "2d" ? "text-gold" : "text-muted",
-                )}
-                onClick={() => setMode("2d")}
-              >
-                2D
-              </button>
-              <button
-                type="button"
-                className={cn(
-                  "px-3 py-2 text-[10px] uppercase tracking-[0.16em]",
-                  mode === "3d" ? "text-gold" : "text-muted",
-                )}
-                onClick={() => {
-                  setMode("3d");
-                  void track("product_3d_open", { slug: product.slug });
-                }}
-              >
-                3D
-              </button>
-            </div>
-          ) : null}
-          <div className="relative aspect-[4/5] bg-background lg:aspect-auto lg:min-h-[560px]">
-            {show3d && product.glbSrc ? (
-              <ProductViewer3D
-                glbSrc={product.glbSrc}
-                posterSrc={image.src}
-                alt={product.name}
-                className="h-full w-full"
-              />
-            ) : (
+      <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pt-6 md:pt-8">
+        <nav aria-label="Breadcrumb" className="nfr-label text-fg-3">
+          <ol className="flex flex-wrap items-center gap-2">
+            <li>
+              <Link href="/" className="hover:text-fg-1">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden>/</li>
+            <li>
+              <Link href="/shop" className="hover:text-fg-1">
+                Shop
+              </Link>
+            </li>
+            {product.category ? (
               <>
-            <Image
-              src={image.src}
-              alt={image.alt}
-              fill
-              priority
-              className={
-                image.src.includes("product-temple") || image.src.includes("hero-temple")
-                  ? "object-cover object-center"
-                  : "object-contain p-6 md:p-10"
-              }
-              sizes="(max-width:1024px) 100vw, 56vw"
-            />
-            <button
-              type="button"
-              className="absolute right-4 top-4 hidden h-11 w-11 items-center justify-center border border-border bg-background/70 text-gold lg:flex"
-              aria-label="Expand image"
-              onClick={() => setLightbox(true)}
-            >
-              <Icon name="expand" size={18} />
-            </button>
-            <button
-              type="button"
-              className="absolute left-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center border border-border bg-background/70 text-gold lg:flex"
-              aria-label="Previous image"
-              onClick={() =>
-                setIndex((i) => (i === 0 ? product.images.length - 1 : i - 1))
-              }
-            >
-              <Icon name="arrow-left" size={18} />
-            </button>
-            <button
-              type="button"
-              className="absolute right-4 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center border border-border bg-background/70 text-gold lg:flex"
-              aria-label="Next image"
-              onClick={() => setIndex((i) => (i + 1) % product.images.length)}
-            >
-              <Icon name="arrow-right" size={18} />
-            </button>
+                <li aria-hidden>/</li>
+                <li>
+                  <Link
+                    href={`/shop?category=${encodeURIComponent(product.categorySlug || product.category)}`}
+                    className="hover:text-fg-1"
+                  >
+                    {product.category}
+                  </Link>
+                </li>
               </>
-            )}
-          </div>
-          <div className="flex gap-2 overflow-x-auto px-4 py-4 lg:px-6">
+            ) : null}
+            <li aria-hidden>/</li>
+            <li className="text-fg-2">
+              {displayName}
+              {colorLabel ? ` — ${colorLabel}` : ""}
+            </li>
+          </ol>
+        </nav>
+      </div>
+
+      <div className="mx-auto grid max-w-[var(--content-max)] gap-8 px-[var(--gutter)] py-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-10">
+        {/* Gallery */}
+        <div className="grid gap-3 lg:grid-cols-[72px_1fr]">
+          <div className="order-2 flex gap-2 overflow-x-auto lg:order-1 lg:flex-col lg:overflow-visible">
             {product.images.map((img, i) => (
               <button
                 key={img.src + i}
                 type="button"
-                onClick={() => setIndex(i)}
+                onClick={() => {
+                  setIndex(i);
+                  setMode("2d");
+                }}
                 className={cn(
-                  "relative h-20 w-16 shrink-0 border bg-surface-raised",
-                  i === index ? "border-gold-light" : "border-border",
+                  "relative h-20 w-16 shrink-0 border bg-ink-900",
+                  i === index && mode === "2d"
+                    ? "border-fg-1 shadow-[var(--glow-sm)]"
+                    : "border-line",
                 )}
                 aria-label={`View image ${i + 1}`}
               >
@@ -131,104 +167,211 @@ export function ProductClient({
               </button>
             ))}
           </div>
-          <div className="flex justify-center gap-2 pb-4 lg:hidden">
-            {product.images.map((_, i) => (
-              <button
-                key={i}
-                type="button"
-                aria-label={`Go to image ${i + 1}`}
-                onClick={() => setIndex(i)}
-                className={cn(
-                  "h-2 w-2 rounded-full",
-                  i === index ? "bg-gold" : "border border-gold",
-                )}
+
+          <div className="relative order-1 aspect-[4/5] overflow-hidden bg-ink-900 lg:order-2 lg:aspect-auto lg:min-h-[640px]">
+            {product.badge === "NEW" ? (
+              <span className="absolute left-4 top-4 z-10">
+                <Badge>New</Badge>
+              </span>
+            ) : null}
+
+            {product.glbSrc ? (
+              <div className="absolute left-4 top-4 z-10 flex border border-line bg-ink-1000/80">
+                <button
+                  type="button"
+                  className={cn(
+                    "px-3 py-2 nfr-label",
+                    mode === "2d" ? "text-fg-1" : "text-fg-3",
+                  )}
+                  onClick={() => setMode("2d")}
+                >
+                  2D
+                </button>
+                <button
+                  type="button"
+                  className={cn(
+                    "px-3 py-2 nfr-label",
+                    mode === "3d" ? "text-fg-1" : "text-fg-3",
+                  )}
+                  onClick={() => {
+                    setMode("3d");
+                    void track("product_3d_open", { slug: product.slug });
+                  }}
+                >
+                  3D
+                </button>
+              </div>
+            ) : null}
+
+            {show3d && product.glbSrc ? (
+              <ProductViewer3D
+                glbSrc={product.glbSrc}
+                posterSrc={image?.src}
+                alt={product.name}
+                className="h-full w-full"
               />
-            ))}
+            ) : image ? (
+              <>
+                <Image
+                  src={image.src}
+                  alt={image.alt}
+                  fill
+                  priority
+                  className="object-cover object-center"
+                  sizes="(max-width:1024px) 100vw, 55vw"
+                />
+                <button
+                  type="button"
+                  className="absolute bottom-4 right-4 z-10 border border-line-strong bg-ink-1000/80 px-3 py-2 nfr-label text-fg-1 focus-ring"
+                  onClick={() => setZoomOpen(true)}
+                >
+                  Click to zoom
+                </button>
+              </>
+            ) : null}
           </div>
         </div>
 
-        <div className="px-5 py-8 lg:px-12 lg:py-12">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-gold">
-            {product.eyebrow}
+        {/* Buy box */}
+        <div>
+          <p className="nfr-label text-fg-3">
+            {product.eyebrow || `${product.category || "Core"} collection`}
           </p>
-          <h1 className="mt-3 font-display text-[34px] leading-tight text-gold md:text-[44px]">
-            {product.name}
-          </h1>
-          <p className="mt-3 text-lg text-gold-light">
-            {formatPrice(unitPrice, currency)}
-          </p>
-          <p className="mt-5 max-w-md text-sm leading-relaxed text-muted md:text-[15px]">
-            {product.description}
-          </p>
-          <div className="mt-6 h-px w-full bg-border" />
+          <h1 className="font-display nfr-display-s mt-3 text-glow">{displayName}</h1>
+          {colorLabel ? (
+            <p className="mt-2 nfr-label text-fg-2">{colorLabel}</p>
+          ) : null}
 
-          <div className="mt-6">
-            <div className="mb-3 flex items-center justify-between">
-              <p className="text-[11px] uppercase tracking-[0.18em] text-gold">SIZE</p>
-              <button
-                type="button"
-                className="text-[11px] uppercase tracking-[0.14em] text-muted underline-offset-4 hover:text-gold hover:underline"
-              >
-                Size guide
-              </button>
+          <div className="mt-5 flex flex-wrap items-center gap-3">
+            <p className="text-xl font-semibold text-fg-1">
+              {formatPrice(unitPrice, currency)}
+            </p>
+            <button
+              type="button"
+              className="inline-flex items-center gap-2 text-sm text-fg-3 hover:text-fg-1"
+              onClick={() =>
+                document.getElementById("reviews")?.scrollIntoView({ behavior: "smooth" })
+              }
+            >
+              <span className="text-fg-1">★★★★★</span>
+              <span>4.8</span>
+              <span>(126)</span>
+            </button>
+          </div>
+          <p className="mt-2 text-[12px] text-fg-3">
+            Price includes VAT. Shipping calculated at checkout.
+          </p>
+
+          {product.colors.length > 0 ? (
+            <div className="mt-8">
+              <p className="nfr-label text-fg-3">Color — {colorLabel}</p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                {product.colors.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    aria-label={c.label}
+                    aria-pressed={color?.id === c.id}
+                    onClick={() => setColor(c)}
+                    className={cn(
+                      "size-9 rounded-full border-2",
+                      color?.id === c.id
+                        ? "border-fg-1 shadow-[var(--glow-sm)]"
+                        : "border-line-strong",
+                    )}
+                    style={{ backgroundColor: c.hex || "#111" }}
+                  />
+                ))}
+              </div>
+            </div>
+          ) : null}
+
+          <div className="mt-8">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+              <p className="nfr-label text-fg-3">
+                Size{size ? ` — ${size}` : ""}
+              </p>
+              <div className="flex gap-4">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 nfr-label text-fg-1 hover:text-fg-2"
+                  onClick={() => setFitOpen(true)}
+                >
+                  <Icon name="expand" size={14} />
+                  Find my size
+                </button>
+                <button
+                  type="button"
+                  className="nfr-label text-fg-1 underline-offset-4 hover:underline"
+                  onClick={() => setSizeGuideOpen(true)}
+                >
+                  Size guide
+                </button>
+              </div>
             </div>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
-              {product.sizes.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  onClick={() => setSize(s)}
-                  className={cn(
-                    "min-h-11 border text-sm uppercase tracking-wider",
-                    size === s
-                      ? "border-2 border-gold-light text-gold-light"
-                      : "border-border text-muted hover:border-gold",
-                  )}
-                >
-                  {s}
-                </button>
-              ))}
+              {product.sizes.map((s) => {
+                const available = sizeAvailable(s);
+                return (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => {
+                      setSize(s);
+                      setNotifyDone(false);
+                    }}
+                    disabled={!available && false}
+                    className={cn(
+                      "relative min-h-11 border text-sm font-semibold uppercase tracking-wider transition-[box-shadow,background-color]",
+                      size === s
+                        ? "border-white bg-white text-black shadow-[var(--glow-sm)]"
+                        : "border-line-strong text-fg-1 hover:shadow-[var(--glow-outline)]",
+                      !available && "text-fg-disabled after:absolute after:inset-x-2 after:top-1/2 after:h-px after:bg-fg-disabled after:content-['']",
+                    )}
+                  >
+                    {s}
+                  </button>
+                );
+              })}
             </div>
+            <p className="mt-3 text-[12px] text-fg-3">
+              Oversized fit — model is 185 cm wearing L. (placeholder)
+            </p>
           </div>
 
           <div className="mt-6">
-            <p className="mb-3 text-[11px] uppercase tracking-[0.18em] text-gold">
-              COLOR
-            </p>
-            <div className="flex gap-3">
-              {product.colors.map((c) => (
-                <button
-                  key={c.id}
-                  type="button"
-                  aria-label={c.label}
-                  onClick={() => setColor(c)}
-                  className={cn(
-                    "h-11 w-11 rounded-full border-2",
-                    color?.id === c.id ? "border-gold-light" : "border-border",
-                  )}
-                  style={{ backgroundColor: c.hex }}
-                />
-              ))}
-            </div>
+            {sizeSoldOut ? (
+              <p className="inline-flex items-center gap-2 nfr-label text-fg-1">
+                <Icon name="close" size={14} />
+                <span className="line-through">{size} is sold out</span>
+              </p>
+            ) : lowStock ? (
+              <p className="inline-flex flex-wrap items-center gap-2">
+                <Badge>Only 3 left</Badge>
+                <span className="nfr-label text-fg-2">Low stock in {size}</span>
+              </p>
+            ) : (
+              <p className="inline-flex items-center gap-2 nfr-label text-fg-1">
+                <Icon name="check" size={14} />
+                In stock — ships in 24h
+              </p>
+            )}
           </div>
 
-          <div className="mt-6">
-            <p className="mb-3 text-[11px] uppercase tracking-[0.18em] text-gold">
-              QUANTITY
-            </p>
-            <div className="inline-flex items-center border border-border">
+          <div className="mt-6 flex items-center gap-3">
+            <div className="inline-flex items-center border border-line">
               <button
                 type="button"
-                className="flex h-12 w-12 items-center justify-center text-gold"
+                className="flex h-12 w-11 items-center justify-center text-fg-1 focus-ring"
                 aria-label="Decrease quantity"
                 onClick={() => setQty((q) => Math.max(1, q - 1))}
               >
                 <Icon name="minus" size={16} />
               </button>
-              <span className="w-10 text-center">{qty}</span>
+              <span className="w-8 text-center text-sm">{qty}</span>
               <button
                 type="button"
-                className="flex h-12 w-12 items-center justify-center text-gold"
+                className="flex h-12 w-11 items-center justify-center text-fg-1 focus-ring"
                 aria-label="Increase quantity"
                 onClick={() => setQty((q) => Math.min(10, q + 1))}
               >
@@ -237,159 +380,175 @@ export function ProductClient({
             </div>
           </div>
 
-          <div className="mt-8 flex gap-3">
-            <Button
-              variant="filled"
-              className="flex-1"
-              disabled={!variant}
-              onClick={() => {
-                if (!variant) return;
-                addItem({
-                  productId: product.id,
-                  slug: product.slug,
-                  name: product.name,
-                  price: unitPrice,
-                  currency,
-                  image: product.images[0].src,
-                  size,
-                  color: color?.label ?? variant.colorName,
-                  quantity: qty,
-                  variantId: variant.id,
-                });
-                void track("add_to_cart", {
-                  slug: product.slug,
-                  size,
-                  color: color.label,
-                  quantity: qty,
-                });
-              }}
-            >
-              ADD TO CART — {formatPrice(unitPrice * qty, currency)}
-            </Button>
-            <button
-              type="button"
-              className="flex h-12 w-12 items-center justify-center border border-border text-gold"
-              aria-label="Save for later (wishlist unavailable)"
-              title="Wishlist coming when account backend is connected"
-            >
-              <Icon name="heart" />
-            </button>
-          </div>
+          {sizeSoldOut ? (
+            <div className="mt-6 border border-line p-4">
+              <p className="nfr-label text-fg-1">Notify me when {size} is back</p>
+              <p className="mt-2 text-sm text-fg-3">
+                One email when it restocks. Nothing else.
+              </p>
+              {notifyDone ? (
+                <p className="mt-4 nfr-label text-fg-2" role="status">
+                  You’re on the list for {size}.
+                </p>
+              ) : (
+                <form
+                  className="mt-4 flex gap-0"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (!notifyEmail.trim()) return;
+                    setNotifyDone(true);
+                    setNotifyEmail("");
+                  }}
+                >
+                  <Input
+                    type="email"
+                    required
+                    placeholder="Email address"
+                    value={notifyEmail}
+                    onChange={(e) => setNotifyEmail(e.target.value)}
+                    className="min-h-12 flex-1 border-r-0"
+                  />
+                  <Button type="submit" variant="secondary" className="min-h-12 shrink-0 px-4">
+                    Notify me
+                  </Button>
+                </form>
+              )}
+              <Button variant="ghost" className="mt-4 w-full opacity-50" disabled>
+                Sold out
+              </Button>
+            </div>
+          ) : (
+            <div className="mt-6 flex gap-3">
+              <Button
+                variant="primary"
+                className="flex-1"
+                disabled={!variant}
+                onClick={addToBag}
+              >
+                Add to bag — {formatPrice(unitPrice * qty, currency)}
+              </Button>
+              <button
+                type="button"
+                className="flex h-12 w-12 items-center justify-center border border-line-strong text-fg-1 focus-ring"
+                aria-label="Save to wishlist"
+                title="Wishlist coming when account backend is connected"
+              >
+                <Icon name="heart" />
+              </button>
+            </div>
+          )}
 
-          <div className="mt-8 grid gap-4 border border-border p-4 sm:grid-cols-2">
-            <div className="flex gap-3">
-              <Icon name="truck" className="text-gold" />
-              <div>
-                <p className="text-xs uppercase tracking-wider text-gold">Shipping</p>
-                <p className="mt-1 text-sm text-muted">
-                  Shipping details pending verification.
-                </p>
-              </div>
-            </div>
-            <div className="flex gap-3">
-              <Icon name="layers" className="text-gold" />
-              <div>
-                <p className="text-xs uppercase tracking-wider text-gold">Details</p>
-                <p className="mt-1 text-sm text-muted">
-                  Specs shown as placeholders until confirmed.
-                </p>
-              </div>
-            </div>
-          </div>
+          <ul className="mt-8 grid gap-3 sm:grid-cols-2">
+            {[
+              { icon: "truck" as const, text: `Free shipping over ${formatPrice(FREE_SHIPPING_THRESHOLD)}` },
+              { icon: "bag" as const, text: "Cash on delivery available" },
+              { icon: "layers" as const, text: "30-day free returns" },
+              { icon: "lock" as const, text: "Secure checkout" },
+            ].map((item) => (
+              <li key={item.text} className="flex items-start gap-3 text-sm text-fg-2">
+                <Icon name={item.icon} size={16} className="mt-0.5 text-fg-1" />
+                <span>{item.text}</span>
+              </li>
+            ))}
+          </ul>
+
+          <Accordion
+            className="mt-10"
+            items={[
+              {
+                id: "description",
+                title: "Description",
+                content: product.description || "Details coming soon.",
+              },
+              {
+                id: "fabric",
+                title: "Fabric & fit",
+                content: (
+                  <ul className="space-y-2">
+                    {(product.materials.length ? product.materials : product.fit).map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                    {product.materials.length === 0 && product.fit.length === 0
+                      ? "Fabric and fit specs are placeholders until confirmed."
+                      : null}
+                  </ul>
+                ),
+              },
+              {
+                id: "care",
+                title: "Care",
+                content: (
+                  <ul className="space-y-2">
+                    {(product.details.length
+                      ? product.details
+                      : ["Machine wash cold", "Do not bleach", "Hang dry"]
+                    ).map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                ),
+              },
+              {
+                id: "shipping",
+                title: "Shipping, COD & returns",
+                content: (
+                  <p>
+                    Cash on delivery available across Egypt. Free shipping over{" "}
+                    {formatPrice(FREE_SHIPPING_THRESHOLD)}. 30-day returns on
+                    unworn items with tags.
+                  </p>
+                ),
+              },
+            ]}
+          />
         </div>
       </div>
 
-      <section className="relative border-y border-border">
-        <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-24 opacity-40 lg:block">
-          <Image
-            src={assets.product.leftRelief.src}
-            alt=""
-            fill
-            className="object-cover object-left"
-            sizes="96px"
-          />
-        </div>
-        <div className="pointer-events-none absolute inset-y-0 right-0 hidden w-24 opacity-40 lg:block">
-          <Image
-            src={assets.product.rightRelief.src}
-            alt=""
-            fill
-            className="object-cover object-right"
-            sizes="96px"
-          />
-        </div>
-        <div className="relative mx-auto grid max-w-[1100px] gap-8 px-5 py-12 md:grid-cols-3 lg:px-16">
-          <InfoBlock title="PRODUCT DETAILS" items={product.details} />
-          <InfoBlock title="MATERIALS" items={product.materials} />
-          <InfoBlock title="FIT" items={product.fit} />
-        </div>
-      </section>
+      <div id="reviews">
+        <ProductReviews productName={product.name} sizes={product.sizes} />
+      </div>
 
       {related.length > 0 ? (
-        <section className="mx-auto max-w-[1440px] px-5 py-12 lg:px-16">
-          <h2 className="mb-8 font-display text-[32px] text-gold">RELATED PRODUCTS</h2>
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-            {related.map((item) => (
-              <Link
-                key={item.id}
-                href={`/product/${item.slug}`}
-                className="group border border-border bg-surface hover:border-gold"
-              >
-                <div className="relative aspect-[4/5] bg-surface-raised">
-                  <Image
-                    src={item.images[0].src}
-                    alt={item.images[0].alt}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                    sizes="25vw"
-                  />
-                </div>
-                <div className="p-3">
-                  <p className="font-display text-sm text-foreground">{item.name}</p>
-                  <p className="mt-1 text-xs text-muted">
-                    {formatPrice(item.price, item.currency)}
-                  </p>
-                </div>
+        <section className="border-t border-line">
+          <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] py-12 md:py-16">
+            <div className="mb-8 flex items-end justify-between gap-4 border-b border-line pb-4">
+              <h2 className="nfr-label text-fg-1">Complete the look</h2>
+              <Link href="/shop" className="nfr-label text-fg-2 hover:text-fg-1">
+                View all →
               </Link>
-            ))}
+            </div>
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+              {related.map((item) => (
+                <ProductCard key={item.id} product={item} />
+              ))}
+            </div>
           </div>
         </section>
       ) : null}
 
-      {lightbox ? (
-        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/90 p-6">
-          <button
-            type="button"
-            className="absolute inset-0"
-            aria-label="Close lightbox"
-            onClick={() => setLightbox(false)}
-          />
-          <div className="relative z-10 h-[80vh] w-full max-w-3xl">
-            <Image src={image.src} alt={image.alt} fill className="object-contain" sizes="80vw" />
-          </div>
-          <button
-            type="button"
-            className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center text-gold"
-            aria-label="Close"
-            onClick={() => setLightbox(false)}
-          >
-            <Icon name="close" />
-          </button>
-        </div>
-      ) : null}
+      <ProductZoom
+        open={zoomOpen}
+        onClose={() => setZoomOpen(false)}
+        images={product.images}
+        index={index}
+        onIndexChange={setIndex}
+      />
+      <SizeGuideModal
+        open={sizeGuideOpen}
+        onClose={() => setSizeGuideOpen(false)}
+        productName={product.name}
+        highlightSize={size}
+        onFindSize={() => {
+          setSizeGuideOpen(false);
+          setFitOpen(true);
+        }}
+      />
+      <FitFinderModal
+        open={fitOpen}
+        onClose={() => setFitOpen(false)}
+        sizes={product.sizes}
+        onUseSize={(s) => setSize(s)}
+      />
     </>
-  );
-}
-
-function InfoBlock({ title, items }: { title: string; items: string[] }) {
-  return (
-    <div>
-      <h3 className="text-[12px] uppercase tracking-[0.18em] text-gold">{title}</h3>
-      <ul className="mt-4 space-y-2 text-sm text-muted">
-        {items.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-    </div>
   );
 }

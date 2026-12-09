@@ -1,192 +1,141 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { assets } from "@/data/assets";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
+import { SmokeBand } from "@/components/ui/Atmosphere";
 
 export const metadata: Metadata = {
   title: "About",
-  description: "NFR — from Kemet to the streets. Our story, craft, and symbolism.",
+  description: "More than clothing — a mindset for the relentless.",
 };
 
+const pillars = [
+  { n: "01", title: "Discipline", copy: "Show up when no one’s watching." },
+  { n: "02", title: "Power", copy: "Weight you can feel. Fits that hold." },
+  { n: "03", title: "Control", copy: "Monochrome, minimal, intentional." },
+];
+
+const craft = [
+  {
+    title: "400 GSM",
+    copy: "Heavyweight fleece texture.",
+    image: assets.pack.craft[0],
+  },
+  {
+    title: "Oversized",
+    copy: "Dropped shoulders, boxy body.",
+    image: assets.pack.craft[1],
+  },
+  {
+    title: "Made to endure",
+    copy: "Double-needle seams. Eye that holds.",
+    image: assets.pack.craft[2],
+  },
+];
+
 export default function AboutPage() {
+  const hero = assets.pack.aboutHero;
+  const storyImage = assets.pack.aboutHero;
+
   return (
     <>
-      {/* Mobile hero */}
-      <section className="lg:hidden">
-        <div className="relative aspect-[4/3]">
-          <Image
-            src={assets.about.mobileStatue.src}
-            alt={assets.about.mobileStatue.alt}
-            fill
-            priority
-            className="object-cover object-top"
-            sizes="100vw"
-          />
-          <div className="nfr-fade-bottom absolute inset-0" />
+      <section className="relative min-h-[70vh] overflow-hidden border-b border-line">
+        <Image
+          src={hero.src}
+          alt={hero.alt}
+          fill
+          priority
+          className="object-cover object-center opacity-80"
+          sizes="100vw"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-ink-1000/55 to-ink-1000/30" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40">
+          <SmokeBand variant="bottom" />
         </div>
-        <div className="px-5 py-10 text-center">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-gold">ABOUT NFR</p>
-          <h1 className="mt-3 font-display text-[36px] text-gold">HERITAGE IN MOTION</h1>
-          <div className="mx-auto mt-4 h-px w-16 bg-gold/70" />
-          <p className="mt-5 font-editorial text-base italic leading-relaxed text-muted">
-            NFR blends Egypt’s timeless heritage with modern streetwear, creating
-            bold, minimal pieces for a new generation.
+        <div className="relative z-10 mx-auto flex min-h-[70vh] max-w-[var(--content-max)] flex-col justify-end px-[var(--gutter)] pb-16 pt-28">
+          <p className="nfr-label text-fg-3">About NFR</p>
+          <h1 className="font-display nfr-display-l mt-4 max-w-[14ch] text-glow">
+            More than clothing.
+          </h1>
+          <p className="mt-4 nfr-label text-fg-2">A mindset for the relentless.</p>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-[var(--content-max)] gap-10 px-[var(--gutter)] py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
+        <div>
+          <p className="nfr-label text-fg-3">Our story</p>
+          <h2 className="font-display nfr-display-s mt-4 max-w-[16ch] text-glow">
+            Born in the shadows. Built for the grind.
+          </h2>
+        </div>
+        <div className="max-w-[680px] space-y-5 text-[16px] leading-[1.7] text-fg-2">
+          <p>
+            NFR started in Cairo — monochrome pieces cut for people who move with
+            intent. We borrow from Kemet’s symbols and discipline, then strip the
+            noise until only the silhouette remains.
+          </p>
+          <p>
+            Short paragraphs, 16 px body on 1.7 line-height, 680 px max measure.
+            Heritage isn’t costume here; it’s weight, fit, and a code you wear.
           </p>
         </div>
-        <div className="relative mx-5 aspect-[2/1] overflow-hidden">
-          <Image
-            src={assets.about.mobileRelief.src}
-            alt={assets.about.mobileRelief.alt}
-            fill
-            className="object-cover"
-            sizes="100vw"
-          />
-        </div>
-        <div className="grid grid-cols-3 gap-3 px-5 py-10">
-          {[
-            { icon: "ankh" as const, label: "HERITAGE ROOTS" },
-            { icon: "layers" as const, label: "PREMIUM QUALITY" },
-            { icon: "infinity" as const, label: "EVERYDAY WEAR" },
-          ].map((item) => (
-            <div key={item.label} className="text-center">
-              <Icon name={item.icon} className="mx-auto text-gold" />
-              <p className="mt-3 text-[10px] uppercase tracking-[0.12em] text-muted">
-                {item.label}
+      </section>
+
+      <section className="border-y border-line">
+        <div className="mx-auto grid max-w-[var(--content-max)] gap-10 px-[var(--gutter)] py-14 md:grid-cols-3 md:gap-8">
+          {pillars.map((p) => (
+            <div key={p.n} className="border-t border-line pt-6">
+              <p className="font-display text-[28px] text-glow">
+                {p.n} {p.title}
               </p>
+              <p className="mt-3 text-sm text-fg-2">{p.copy}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Desktop hero — clean portrait art, live HTML text (no baked copy) */}
-      <section className="relative hidden overflow-hidden border-b border-border lg:block">
-        <div className="relative mx-auto grid min-h-[420px] max-w-[1600px] lg:grid-cols-[0.85fr_1.25fr]">
-          <div className="relative z-10 flex flex-col justify-center bg-background px-16 py-14">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-gold">
-              ABOUT NFR
-            </p>
-            <h1 className="mt-4 font-display text-[56px] leading-[0.98] text-gold xl:text-[64px]">
-              FROM KEMET
-              <br />
-              TO THE
-              <br />
-              STREETS
-            </h1>
-            <p className="mt-6 max-w-md text-[15px] leading-relaxed text-[#d8cfc0]">
-              NFR is a modern streetwear house rooted in the legacy of Kemet. We
-              draw from the power of our heritage—its wisdom, artistry, and
-              resilience—and translate it into contemporary street culture. NFR is
-              a bridge between ancient identity and modern self-expression,
-              created for a generation that honors where it comes from while
-              shaping what’s next.
-            </p>
-            <Button href="#story" className="mt-8 w-fit">
-              OUR STORY
-              <Icon name="arrow-right" size={16} />
-            </Button>
-          </div>
-          <div className="relative min-h-[420px]">
-            <Image
-              src={assets.about.heritagePortrait.src}
-              alt={assets.about.heritagePortrait.alt}
-              fill
-              priority
-              quality={92}
-              className="object-cover object-[60%_center]"
-              sizes="55vw"
-            />
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-20 bg-gradient-to-r from-background to-transparent" />
-          </div>
-        </div>
-      </section>
-
-      <section id="story" className="border-y border-border">
-        <div className="mx-auto grid max-w-[1440px] items-center gap-8 px-5 py-12 lg:grid-cols-[0.85fr_1fr_1.2fr] lg:px-16">
-          <h2 className="font-display text-[32px] leading-tight text-gold md:text-[40px]">
-            THE BRIDGE BETWEEN PAST AND PRESENT
-          </h2>
-          <p className="text-[15px] leading-relaxed text-muted">
-            NFR exists at the intersection of heritage and street culture. We
-            believe identity is power, history is relevant, and style can carry
-            that legacy forward. Our philosophy is simple: honor the roots, evolve
-            the culture, and create timeless streetwear with meaning.
-          </p>
-          <div className="relative aspect-[711/163] overflow-hidden">
-            <Image
-              src={assets.about.pyramids.src}
-              alt={assets.about.pyramids.alt}
-              fill
-              className="object-cover"
-              sizes="(max-width:1024px) 100vw, 40vw"
-            />
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto grid max-w-[1440px] gap-6 px-5 py-12 md:grid-cols-2 lg:grid-cols-4 lg:px-8">
-        <div className="relative aspect-[386/206] overflow-hidden">
+      <section className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] py-16">
+        <div className="relative mb-10 hidden aspect-[21/7] overflow-hidden border border-line md:block">
           <Image
-            src={assets.about.embroidery.src}
-            alt={assets.about.embroidery.alt}
+            src={storyImage.src}
+            alt={storyImage.alt}
             fill
-            className="object-cover"
-            sizes="25vw"
+            className="object-cover object-[60%_center] grayscale"
+            sizes="1200px"
           />
         </div>
-        <div className="flex flex-col justify-center py-4">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-gold">
-            CRAFTSMANSHIP
-          </p>
-          <h3 className="mt-2 font-display text-[28px] text-gold">BUILT TO LAST</h3>
-          <p className="mt-4 text-sm leading-relaxed text-muted">
-            Thoughtfully designed, meticulously crafted. We use premium materials,
-            refined construction, and a modern fit to create pieces that feel as
-            enduring as the culture they’re inspired by.
-          </p>
-        </div>
-        <div className="relative aspect-[304/206] overflow-hidden">
-          <Image
-            src={assets.about.ankhRelief.src}
-            alt={assets.about.ankhRelief.alt}
-            fill
-            className="object-cover"
-            sizes="25vw"
-          />
-        </div>
-        <div className="flex flex-col justify-center py-4">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-gold">SYMBOLISM</p>
-          <h3 className="mt-2 font-display text-[28px] leading-tight text-gold">
-            ANCIENT MEANING, MODERN EXPRESSION
-          </h3>
-          <p className="mt-4 text-sm leading-relaxed text-muted">
-            Our designs draw from the symbols, forms, and stories of Kemet—such as
-            the Ankh (life), the winged sun (renewal), and timeless hieroglyphic
-            motifs—reinterpreted through the lens of contemporary streetwear.
-          </p>
+        <div className="grid gap-4 md:grid-cols-3">
+          {craft.map((item) => (
+            <figure key={item.title} className="border border-line bg-ink-900">
+              <div className="relative aspect-[4/3] overflow-hidden">
+                <Image
+                  src={item.image.src}
+                  alt={item.image.alt}
+                  fill
+                  className="object-cover grayscale"
+                  sizes="(max-width:768px) 100vw, 33vw"
+                />
+              </div>
+              <figcaption className="p-4">
+                <p className="nfr-label text-fg-1">{item.title}</p>
+                <p className="mt-2 text-sm text-fg-3">{item.copy}</p>
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 
-      <section className="border-t border-border">
-        <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-5 py-14 lg:grid-cols-[0.7fr_1fr_1.2fr] lg:px-16">
-          <div>
-            <h2 className="font-display text-[32px] text-gold">THE MEANING OF NFR</h2>
-            <p className="mt-4 font-display text-5xl tracking-[0.08em] text-gold">NFR</p>
-          </div>
-          <p className="text-[15px] leading-relaxed text-muted">
-            Historical etymology and brand naming claims are pending verification
-            before publication. Until then, NFR stands for a modern streetwear
-            house bridging Kemet heritage with contemporary culture.
-          </p>
-          <div className="relative aspect-[694/167] overflow-hidden">
-            <Image
-              src={assets.about.wingedSunRelief.src}
-              alt={assets.about.wingedSunRelief.alt}
-              fill
-              className="object-cover"
-              sizes="40vw"
-            />
-          </div>
+      <section className="relative overflow-hidden border-t border-line py-24 text-center">
+        <div className="pointer-events-none absolute inset-0">
+          <SmokeBand variant="bottom" />
+        </div>
+        <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)]">
+          <BrandMark size={36} href={null} className="mx-auto justify-center" />
+          <h2 className="font-display nfr-display-m mt-8 text-glow">Wear the instinct.</h2>
+          <Button href="/shop" className="mt-8">
+            Shop the drop →
+          </Button>
         </div>
       </section>
     </>

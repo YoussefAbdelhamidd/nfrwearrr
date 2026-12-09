@@ -5,13 +5,13 @@ import { JournalClient } from "@/components/journal/JournalClient";
 import { getArticles } from "@/lib/catalog-data";
 
 export const metadata: Metadata = {
-  title: "Journal",
-  description: "Stories of Kemet — heritage, fashion, and culture from NFR.",
+  title: "The journal",
+  description: "Culture, drops, and discipline from NFR.",
 };
 
 export default function JournalPage() {
   return (
-    <Suspense fallback={<p className="px-5 py-16 text-sm text-muted">Loading the journal…</p>}>
+    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading the journal…</p>}>
       <JournalData />
     </Suspense>
   );

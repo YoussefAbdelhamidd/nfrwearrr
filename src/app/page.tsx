@@ -3,207 +3,184 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { assets } from "@/data/assets";
-import { formatPrice } from "@/lib/catalog";
 import { getProducts } from "@/lib/catalog-data";
 import { Button } from "@/components/ui/Button";
-import { Icon } from "@/components/ui/Icon";
+import { SmokeBand } from "@/components/ui/Atmosphere";
+import { ProductCard } from "@/components/shop/ProductCard";
+
+const editorialBlocks = [
+  {
+    title: "The NFR Code",
+    body: "More than clothing — a mindset for the relentless.",
+    href: "/journal",
+    cta: "Read the journal →",
+    image: assets.pack.wish[0],
+  },
+  {
+    title: "Built Different",
+    body: "Oversized fits. Heavyweight premiums. Made to endure.",
+    href: "/about",
+    cta: "Learn more →",
+    image: assets.pack.craft[1],
+  },
+  {
+    title: "480 GSM Fleece",
+    body: "Brushed interior, double-needle seams.",
+    href: "/shop",
+    cta: "Shop core →",
+    image: assets.pack.cards[0],
+  },
+] as const;
 
 export default function HomePage() {
-
   return (
     <>
-      {/* Desktop hero — clean art on right, live HTML text on left (no baked text) */}
-      <section className="relative hidden overflow-hidden border-b border-border lg:block">
-        <div className="relative mx-auto grid min-h-[560px] max-w-[1600px] lg:grid-cols-[0.9fr_1.2fr] lg:min-h-[620px]">
-          <div className="relative z-10 flex flex-col justify-center bg-background px-16 py-16">
-            <p className="animate-fade-up text-[12px] uppercase tracking-[0.22em] text-gold">
-              NFR — EST. 2024
-            </p>
-            <h1
-              className="animate-fade-up mt-4 font-display text-[68px] font-normal leading-[0.98] tracking-wide text-gold"
-              style={{ animationDelay: "60ms" }}
-            >
-              FROM KEMET
-              <br />
-              TO THE
-              <br />
-              STREETS
-            </h1>
-            <p
-              className="animate-fade-up mt-8 max-w-[380px] font-editorial text-[17px] italic leading-relaxed text-[#d8cfc0]"
-              style={{ animationDelay: "120ms" }}
-            >
-              A modern streetwear house inspired by heritage, identity, and the
-              timeless power of Kemet.
-            </p>
-            <div
-              className="animate-fade-up mt-6 h-px w-16 bg-gold/70"
-              style={{ animationDelay: "160ms" }}
-            />
-            <div className="animate-fade-up mt-8" style={{ animationDelay: "200ms" }}>
-              <Button href="/shop" className="w-fit">
-                ENTER THE UNIVERSE
-                <Icon name="arrow-right" size={16} />
-              </Button>
-            </div>
-          </div>
-
-          <div className="relative min-h-[560px]">
-            <Image
-              src={assets.home.templeComposite.src}
-              alt={assets.home.templeComposite.alt}
-              fill
-              priority
-              quality={92}
-              className="object-cover object-[55%_center]"
-              sizes="(max-width:1280px) 55vw, 900px"
-            />
-            <div className="pointer-events-none absolute inset-y-0 left-0 w-24 bg-gradient-to-r from-background to-transparent" />
-          </div>
-        </div>
-      </section>
-
-      {/* Mobile hero */}
-      <section className="relative flex min-h-[620px] flex-col lg:hidden">
+      {/* Hero — full-bleed, brand first */}
+      <section className="relative min-h-[min(92vh,820px)] overflow-hidden border-b border-line">
         <div className="absolute inset-0">
           <Image
-            src={assets.home.mobileTemple.src}
-            alt={assets.home.mobileTemple.alt}
+            src={assets.pack.homeHero.src}
+            alt={assets.pack.homeHero.alt}
             fill
             priority
-            quality={90}
-            className="object-cover object-center"
+            quality={92}
+            className="object-cover object-[center_20%] md:object-[60%_center]"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/25 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink-1000 via-ink-1000/75 to-ink-1000/25 md:via-ink-1000/55 md:to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-transparent to-ink-1000/40" />
+          <SmokeBand variant="hero" className="bottom-0 left-0 right-0 !absolute" />
         </div>
-        <div className="relative z-10 flex flex-1 flex-col items-center px-5 pb-6 pt-14 text-center">
-          <h1 className="max-w-[320px] font-display text-[42px] leading-[0.98] text-gold">
-            FROM KEMET TO THE STREETS
+
+        <div className="relative z-10 mx-auto flex min-h-[min(92vh,820px)] max-w-[var(--content-max)] flex-col justify-end px-[var(--gutter)] pb-14 pt-28 md:justify-center md:pb-24 md:pt-20">
+          <p className="animate-fade-up nfr-label text-fg-2">NFR Streetwear</p>
+          <h1 className="animate-fade-up font-display nfr-display-xl mt-4 max-w-[14ch] text-glow">
+            Made to dominate
           </h1>
-          <p className="mt-5 text-[11px] uppercase tracking-[0.2em] text-gold">
-            STREETWEAR ROOTED IN EGYPTIAN HERITAGE
+          <p
+            className="animate-fade-up mt-5 max-w-md text-[13px] font-semibold uppercase tracking-[0.18em] text-fg-2 md:text-[14px]"
+            style={{ animationDelay: "80ms" }}
+          >
+            Shadow-driven streetwear for a higher instinct.
           </p>
-          <Button href="/shop" className="mt-8">
-            ENTER THE UNIVERSE
-            <Icon name="arrow-right" size={16} />
-          </Button>
-          <div className="relative mt-auto h-40 w-full max-w-sm">
-            <Image
-              src={assets.home.mobileStatue.src}
-              alt={assets.home.mobileStatue.alt}
-              fill
-              quality={90}
-              className="object-contain object-bottom"
-              sizes="390px"
-            />
-          </div>
-          <div className="mt-3 flex gap-2" aria-hidden>
-            <span className="h-2 w-2 rounded-full bg-gold" />
-            <span className="h-2 w-2 rounded-full border border-gold" />
-            <span className="h-2 w-2 rounded-full border border-gold" />
+          <div
+            className="animate-fade-up mt-8 flex w-full max-w-md flex-col gap-3 sm:max-w-none sm:flex-row"
+            style={{ animationDelay: "140ms" }}
+          >
+            <Button href="/shop" className="w-full sm:w-auto">
+              Shop the drop →
+            </Button>
+            <Button href="/collections" variant="secondary" className="w-full sm:w-auto">
+              Explore collection →
+            </Button>
           </div>
         </div>
       </section>
 
-      <section className="border-t border-border">
-        <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-10 lg:grid-cols-[1.1fr_0.85fr_1.2fr] lg:gap-8 lg:px-8 lg:py-8">
-          <div className="relative aspect-[476/326] overflow-hidden bg-surface">
-            <Image
-              src={assets.home.editorialPortrait.src}
-              alt={assets.home.editorialPortrait.alt}
-              fill
-              quality={90}
-              className="object-cover transition-transform duration-300 hover:scale-[1.02]"
-              sizes="(max-width:1024px) 100vw, 35vw"
-            />
-          </div>
-
-          <div className="flex flex-col justify-center border-border py-2 lg:border-r lg:pr-6">
-            <p className="text-[11px] uppercase tracking-[0.2em] text-gold">
-              OUR PHILOSOPHY
-            </p>
-            <h2 className="mt-3 font-display text-[36px] leading-tight text-gold md:text-[42px]">
-              HERITAGE IN MOTION
-            </h2>
-            <p className="mt-5 font-editorial text-[16px] italic leading-relaxed text-muted">
-              NFR bridges the legacy of Kemet with contemporary street culture —
-              creating essentials that carry history, purpose, and presence.
-            </p>
+      {/* Featured products */}
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] py-12 md:py-16">
+          <div className="mb-8 flex items-end justify-between gap-4 border-b border-line pb-4">
+            <h2 className="nfr-label text-fg-1">Featured products</h2>
             <Link
-              href="/about"
-              className="mt-6 inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.16em] text-gold hover:text-gold-light"
+              href="/shop"
+              className="nfr-label text-fg-2 transition-colors hover:text-fg-1"
             >
-              OUR STORY
-              <Icon name="arrow-right" size={14} />
+              View all →
             </Link>
           </div>
+          <Suspense
+            fallback={
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="aspect-[3/4] bg-ink-900" />
+                ))}
+              </div>
+            }
+          >
+            <FeaturedProducts />
+          </Suspense>
+        </div>
+      </section>
 
-          <div>
-            <div className="mb-5 flex items-end justify-between">
-              <h2 className="font-display text-[28px] text-gold md:text-[32px]">
-                NEW DROP
-              </h2>
-              <Link
-                href="/shop"
-                className="inline-flex items-center gap-1 text-[12px] uppercase tracking-[0.14em] text-gold hover:text-gold-light"
-              >
-                VIEW ALL
-                <Icon name="arrow-right" size={14} />
-              </Link>
-            </div>
-            <Suspense fallback={<p className="text-sm text-muted">Loading products…</p>}>
-              <NewDrop />
-            </Suspense>
+      {/* Shadow Combat banner */}
+      <section className="relative min-h-[420px] overflow-hidden border-b border-line md:min-h-[520px]">
+        <div className="absolute inset-0">
+          <Image
+            src={assets.pack.shadowBanner.src}
+            alt={assets.pack.shadowBanner.alt}
+            fill
+            quality={90}
+            className="object-cover object-[70%_center]"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-ink-1000/55 md:bg-gradient-to-r md:from-ink-1000 md:via-ink-1000/70 md:to-ink-1000/20" />
+          <SmokeBand variant="hero" className="bottom-0 left-0 right-0 !absolute !opacity-50" />
+        </div>
+        <div className="relative z-10 mx-auto flex min-h-[420px] max-w-[var(--content-max)] flex-col justify-center px-[var(--gutter)] py-16 text-center md:min-h-[520px] md:text-left">
+          <p className="nfr-label text-fg-2">New collection</p>
+          <h2 className="font-display nfr-display-l mt-3 text-glow">Shadow Combat</h2>
+          <p className="mt-4 nfr-label text-fg-2">Discipline / Power / Control</p>
+          <div className="mt-8 flex justify-center md:justify-start">
+            <Button href="/collections" variant="secondary">
+              Explore the collection →
+            </Button>
           </div>
+        </div>
+      </section>
+
+      {/* Editorial trio */}
+      <section className="border-b border-line">
+        <div className="mx-auto grid max-w-[var(--content-max)] gap-0 md:grid-cols-3">
+          {editorialBlocks.map((block) => (
+            <Link
+              key={block.title}
+              href={block.href}
+              className="group relative min-h-[320px] overflow-hidden border-b border-line last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0 md:min-h-[420px]"
+            >
+              <Image
+                src={block.image.src}
+                alt={block.image.alt}
+                fill
+                quality={88}
+                className="object-cover transition-transform duration-[var(--dur-base)] group-hover:scale-[1.04]"
+                sizes="(max-width:768px) 100vw, 33vw"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-ink-1000/55 to-ink-1000/15" />
+              <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
+                <h3 className="font-display text-[28px] leading-none text-glow md:text-[32px]">
+                  {block.title}
+                </h3>
+                <p className="mt-3 max-w-xs text-sm leading-relaxed text-fg-2">
+                  {block.body}
+                </p>
+                <span className="nfr-label mt-5 inline-block text-fg-1">
+                  {block.cta}
+                </span>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
     </>
   );
 }
 
-async function NewDrop() {
+async function FeaturedProducts() {
   await connection();
   const products = await getProducts();
-  const featured = products.filter((product) => product.featured).slice(0, 3);
-  const newDrop = featured.length > 0 ? featured : products.slice(0, 3);
+  const featured = products.filter((product) => product.featured).slice(0, 4);
+  const list = featured.length > 0 ? featured : products.slice(0, 4);
 
-  if (newDrop.length === 0) {
-    return <p className="text-sm text-muted">No products are published yet.</p>;
+  if (list.length === 0) {
+    return <p className="text-sm text-fg-3">No products are published yet.</p>;
   }
 
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-      {newDrop.map((product) => {
-        const visual = product.cardImage ?? product.images[0];
-        return (
-          <Link
-            key={product.id}
-            href={`/product/${product.slug}`}
-            className="group border border-border/80 bg-surface transition-colors hover:border-gold"
-          >
-            <div className="relative aspect-[4/5] overflow-hidden bg-surface-raised">
-              <Image
-                src={visual.src}
-                alt={visual.alt}
-                fill
-                quality={90}
-                className="object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-                sizes="160px"
-              />
-            </div>
-            <div className="flex items-start justify-between gap-2 p-3">
-              <div>
-                <p className="font-display text-sm leading-tight text-foreground">
-                  {product.name.replace("NFR ", "")}
-                </p>
-                <p className="mt-1 text-xs text-muted">{formatPrice(product.price, product.currency)}</p>
-              </div>
-              <Icon name="arrow-right" size={14} className="mt-1 text-gold opacity-70 group-hover:opacity-100" />
-            </div>
-          </Link>
-        );
-      })}
+    <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
+      {list.map((product, index) => (
+        <ProductCard key={product.id} product={product} priority={index < 2} />
+      ))}
     </div>
   );
 }

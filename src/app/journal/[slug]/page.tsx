@@ -4,19 +4,22 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
+import { BrandMark } from "@/components/ui/BrandMark";
 import { Icon } from "@/components/ui/Icon";
-import { getArticle } from "@/lib/catalog-data";
+import { ProductCard } from "@/components/shop/ProductCard";
+import { getArticle, getArticles, getProducts } from "@/lib/catalog-data";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return { title: slug.replaceAll("-", " ") };
+  const article = await getArticle(slug).catch(() => null);
+  return { title: article?.title ?? slug.replaceAll("-", " ") };
 }
 
 export default function JournalArticlePage({ params }: Props) {
   return (
-    <Suspense fallback={<p className="px-5 py-16 text-sm text-muted">Loading story…</p>}>
+    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
       <Article params={params} />
     </Suspense>
   );
@@ -25,25 +28,88 @@ export default function JournalArticlePage({ params }: Props) {
 async function Article({ params }: Props) {
   await connection();
   const { slug } = await params;
-  const article = await getArticle(slug);
+  const [article, articles, products] = await Promise.all([
+    getArticle(slug),
+    getArticles().catch(() => []),
+    getProducts().catch(() => []),
+  ]);
   if (!article) notFound();
 
+  const next =
+    articles.find((a) => a.slug !== article.slug) ??
+    articles[articles.findIndex((a) => a.slug === article.slug) + 1] ??
+    null;
+  const shop = products.filter((p) => p.featured).slice(0, 2);
+  const related = shop.length >= 2 ? shop : products.slice(0, 2);
+
   return (
-    <article className="mx-auto max-w-3xl px-5 py-12 lg:px-8">
-      <Link href="/journal" className="inline-flex items-center gap-2 text-[12px] uppercase tracking-[0.14em] text-gold">
-        <Icon name="arrow-left" size={14} />
-        Back to journal
-      </Link>
-      <p className="mt-8 text-[11px] uppercase tracking-[0.2em] text-gold-dark">
-        {article.category} · {article.dateLabel}
-      </p>
-      <h1 className="mt-3 font-display text-[40px] leading-tight text-gold md:text-[52px]">{article.title}</h1>
-      {article.summary ? <p className="mt-5 font-editorial text-lg italic text-muted">{article.summary}</p> : null}
-      <div className="relative mt-10 aspect-[16/9] overflow-hidden border border-border">
-        <Image src={article.image.src} alt={article.image.alt} fill className="object-cover" sizes="800px" priority />
+    <article className="pb-20">
+      <div className="relative aspect-[16/9] max-h-[560px] w-full overflow-hidden border-b border-line bg-ink-900 md:aspect-[21/9]">
+        <Image
+          src={article.image.src}
+          alt={article.image.alt}
+          fill
+          priority
+          className="object-cover grayscale"
+          sizes="100vw"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-transparent to-transparent" />
       </div>
-      {article.body ? (
-        <div className="mt-10 whitespace-pre-wrap text-[15px] leading-relaxed text-muted">{article.body}</div>
+
+      <div className="mx-auto max-w-[680px] px-[var(--gutter)] pt-10">
+        <p className="nfr-label text-fg-3">
+          {article.category} · {article.dateLabel} · 4 min read
+        </p>
+        <h1 className="font-display nfr-display-m mt-4 text-glow">{article.title}</h1>
+        {article.summary ? (
+          <p className="mt-4 text-[16px] leading-relaxed text-fg-2">{article.summary}</p>
+        ) : null}
+
+        <div className="mt-8 flex items-center justify-between gap-4 border-y border-line py-4">
+          <p className="nfr-label text-fg-3">Words: NFR team</p>
+          <button type="button" className="nfr-label inline-flex items-center gap-2 text-fg-2">
+            Share
+            <Icon name="arrow-right" size={14} />
+          </button>
+        </div>
+
+        {article.body ? (
+          <div className="mt-10 space-y-5 whitespace-pre-wrap text-[16px] leading-[1.7] text-fg-2">
+            {article.body}
+          </div>
+        ) : null}
+
+        <div className="mt-12 border border-line px-6 py-10 text-center">
+          <BrandMark size={28} href={null} className="mx-auto justify-center" />
+          <p className="font-display nfr-display-s mt-6 text-glow">Discipline is the drop.</p>
+        </div>
+      </div>
+
+      {related.length ? (
+        <section className="mx-auto mt-16 max-w-[var(--content-max)] px-[var(--gutter)]">
+          <div className="flex items-center gap-4">
+            <div className="h-px flex-1 bg-line" />
+            <h2 className="nfr-label shrink-0 text-fg-1">Shop the story</h2>
+            <div className="h-px flex-1 bg-line" />
+          </div>
+          <div className="mx-auto mt-8 grid max-w-3xl gap-8 sm:grid-cols-2">
+            {related.map((p) => (
+              <ProductCard key={p.id} product={p} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      {next ? (
+        <div className="mx-auto mt-16 max-w-[680px] px-[var(--gutter)]">
+          <Link
+            href={`/journal/${next.slug}`}
+            className="flex min-h-14 items-center justify-between gap-4 border border-line px-5 nfr-label text-fg-1 transition-shadow hover:shadow-[var(--glow-outline)]"
+          >
+            <span>Next article: {next.title}</span>
+            <Icon name="arrow-right" size={16} />
+          </Link>
+        </div>
       ) : null}
     </article>
   );

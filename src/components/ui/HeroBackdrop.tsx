@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { cn } from "@/lib/cn";
+import { SmokeBand } from "@/components/ui/Atmosphere";
 
 type Props = {
   src: string;
@@ -8,8 +9,9 @@ type Props = {
   position?: string;
   priority?: boolean;
   className?: string;
-  /** Soft left wash so live HTML covers baked screenshot text */
+  /** Soft wash so live HTML covers baked screenshot text */
   fade?: "left" | "bottom" | "both" | "none";
+  smoke?: boolean;
 };
 
 export function HeroBackdrop({
@@ -19,9 +21,10 @@ export function HeroBackdrop({
   priority,
   className,
   fade = "left",
+  smoke = false,
 }: Props) {
   return (
-    <div className={cn("absolute inset-0 overflow-hidden bg-background", className)}>
+    <div className={cn("absolute inset-0 overflow-hidden bg-ink-1000", className)}>
       <Image
         src={src}
         alt={alt}
@@ -36,7 +39,7 @@ export function HeroBackdrop({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(90deg,#080808 0%,rgba(8,8,8,.92) 28%,rgba(8,8,8,.55) 48%,transparent 72%)",
+              "linear-gradient(90deg,#000 0%,rgba(0,0,0,.92) 28%,rgba(0,0,0,.55) 48%,transparent 72%)",
           }}
         />
       ) : null}
@@ -45,10 +48,11 @@ export function HeroBackdrop({
           className="absolute inset-0"
           style={{
             background:
-              "linear-gradient(180deg,rgba(8,8,8,.45) 0%,transparent 28%,transparent 55%,rgba(8,8,8,.75) 82%,#080808 100%)",
+              "linear-gradient(180deg,rgba(0,0,0,.45) 0%,transparent 28%,transparent 55%,rgba(0,0,0,.75) 82%,#000 100%)",
           }}
         />
       ) : null}
+      {smoke ? <SmokeBand variant="hero" className="bottom-0" /> : null}
     </div>
   );
 }

@@ -11,15 +11,17 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [pending, setPending] = useState(false);
+  const [email, setEmail] = useState("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const email = String(new FormData(e.currentTarget).get("email") ?? "").trim();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    const value = String(new FormData(e.currentTarget).get("email") ?? "").trim();
+    if (!value || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
       setError("Enter a valid email");
       return;
     }
     setError("");
+    setEmail(value);
     setPending(true);
     await new Promise((r) => setTimeout(r, 500));
     setPending(false);
@@ -28,10 +30,16 @@ export default function ForgotPasswordPage() {
 
   return (
     <AuthShell
-      title="RESET PASSWORD"
-      description="Enter your email and we’ll send a reset link if an account exists."
+      eyebrow="Account recovery"
+      title="Forgot password"
+      description="Enter your email and we'll send a link to reset your password. The link expires in 30 minutes."
+      footer={
+        <Link href="/login" className="nfr-label text-fg-1 hover:text-fg-2">
+          ← Back to log in
+        </Link>
+      }
     >
-      <form onSubmit={onSubmit} className="space-y-4" noValidate>
+      <form onSubmit={onSubmit} className="space-y-5" noValidate>
         <AuthField
           label="Email"
           name="email"
@@ -40,22 +48,22 @@ export default function ForgotPasswordPage() {
           required
           error={error}
         />
-        <Button type="submit" variant="filled" className="w-full" disabled={pending}>
-          {pending ? "SENDING…" : "SEND RESET LINK"}
-          <Icon name="arrow-right" size={16} />
+        <Button type="submit" variant="primary" className="w-full" loading={pending} disabled={pending}>
+          {pending ? "Sending…" : "Send reset link"}
         </Button>
       </form>
       {done ? (
-        <p className="mt-4 text-sm text-muted" role="status">
-          If an account exists for that email, a reset link would be sent. (No email
-          provider configured yet.)
-        </p>
+        <div
+          className="mt-6 flex gap-3 border border-line bg-ink-900 px-4 py-4 text-sm text-fg-2"
+          role="status"
+        >
+          <Icon name="mail" className="mt-0.5 shrink-0 text-fg-1" />
+          <p>
+            Check your inbox — if an account exists for {email}, a reset link is on its
+            way. (Email provider not configured yet.)
+          </p>
+        </div>
       ) : null}
-      <p className="mt-6 text-sm text-muted">
-        <Link href="/login" className="text-gold underline-offset-4 hover:underline">
-          Back to sign in
-        </Link>
-      </p>
     </AuthShell>
   );
 }
