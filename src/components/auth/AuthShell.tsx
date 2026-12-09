@@ -21,7 +21,7 @@ export function AuthShell({
       {/* Mobile: slim photo strip under the header */}
       <div className="relative h-[92px] overflow-hidden border-b border-line lg:hidden">
         <Image
-          src={assets.shop.authPortrait.src}
+          src={assets.photos.model2.src}
           alt=""
           fill
           className="object-cover object-[50%_18%]"
@@ -33,8 +33,8 @@ export function AuthShell({
 
       <aside className="relative hidden overflow-hidden border-r border-line lg:block">
         <Image
-          src={assets.shop.authPortrait.src}
-          alt={assets.shop.authPortrait.alt}
+          src={assets.photos.model2.src}
+          alt={assets.photos.model2.alt}
           fill
           className="object-cover object-[50%_30%]"
           sizes="50vw"

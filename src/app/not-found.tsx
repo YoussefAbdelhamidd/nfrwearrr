@@ -18,7 +18,7 @@ export default function NotFound() {
             width={176}
             height={160}
             className="w-[clamp(60px,12.2vw,176px)]"
-            style={{ filter: "var(--glow-eye)" }}
+            style={{ filter: "var(--eye-filter)" }}
             unoptimized
           />
           <span className="nfr-404-digit">4</span>

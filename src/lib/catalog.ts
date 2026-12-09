@@ -57,54 +57,28 @@ export type JournalArticle = {
 };
 
 const FALLBACK_PRODUCT_IMAGE = {
-  src: "/nfr/assets/pack/product-card-1.jpg",
+  src: "/images/p-hoodie-black.jpg",
   alt: "NFR product",
 };
 
 const FALLBACK_JOURNAL_IMAGE = {
-  src: "/nfr/assets/pack/journal-featured.jpg",
+  src: "/images/model-2.jpg",
   alt: "NFR journal",
 };
 
-/** Swap legacy temple / sandstone / yellow assets for neon pack shots. */
-const LEGACY_IMAGE_REMAP: Record<string, string> = {
-  "/nfr/assets/shop/sandstone-hoodie.png": "/nfr/assets/pack/product-card-2.jpg",
-  "/nfr/assets/shop/sandstone-pants.png": "/nfr/assets/pack/product-card-4.jpg",
-  "/nfr/assets/shop/sandstone-set.png": "/nfr/assets/pack/product-card-1.jpg",
-  "/nfr/assets/shop/cartouche-hoodie.png": "/nfr/assets/pack/wish-3.jpg",
-  "/nfr/assets/shop/wing-hoodie.png": "/nfr/assets/pack/wish-1.jpg",
-  "/nfr/assets/shop/black-hoodie.png": "/nfr/assets/pack/product-card-1.jpg",
-  "/nfr/assets/shop/black-sweatpants.png": "/nfr/assets/pack/product-card-3.jpg",
-  "/nfr/assets/shop/black-set.png": "/nfr/assets/pack/product-card-1.jpg",
-  "/nfr/assets/enhanced/editorial-portrait.png": "/nfr/assets/pack/home-hero.jpg",
-  "/nfr/assets/enhanced/home-hero.png": "/nfr/assets/pack/home-hero.jpg",
-  "/nfr/assets/enhanced/temple-hoodie.png": "/nfr/assets/pack/home-hero.jpg",
-  "/nfr/assets/enhanced/shop-banner.png": "/nfr/assets/pack/shadow-banner.jpg",
-  "/nfr/assets/enhanced/pyramid-banner.png": "/nfr/assets/pack/shadow-banner.jpg",
-  "/nfr/assets/enhanced/about-hero.png": "/nfr/assets/pack/about-hero.jpg",
-  "/nfr/assets/enhanced/about-portrait.png": "/nfr/assets/pack/about-hero.jpg",
-  "/nfr/assets/enhanced/journal-hero.png": "/nfr/assets/pack/journal-featured.jpg",
-  "/nfr/assets/enhanced/contact-pharaoh.png": "/nfr/assets/pack/newsletter-portrait.jpg",
-  "/nfr/assets/enhanced/contact-hero.png": "/nfr/assets/pack/about-hero.jpg",
-  "/nfr/assets/enhanced/new-drop-black-hoodie.png": "/nfr/assets/pack/product-card-1.jpg",
-  "/nfr/assets/enhanced/new-drop-black-pants.png": "/nfr/assets/pack/product-card-3.jpg",
-  "/nfr/assets/enhanced/hood-logo-detail.png": "/nfr/assets/pack/wish-1.jpg",
-  "/nfr/assets/product/hero-temple-hoodie.png": "/nfr/assets/pack/product-hero.jpg",
-  "/nfr/assets/journal/lookbook-portrait.png": "/nfr/assets/pack/article-hero.jpg",
-  "/nfr/assets/journal/temple-back-hoodie.png": "/nfr/assets/pack/wish-1.jpg",
-  "/nfr/assets/journal/nile-pyramids.png": "/nfr/assets/pack/shadow-banner.jpg",
-};
+/**
+ * Images the storefront ships with. Anything else under /nfr/ (old temple /
+ * sandstone art a backend may still point at) is swapped for the
+ * monochrome set so no legacy artwork can reach the page.
+ */
+const LEGACY_PREFIXES = ["/nfr/assets/", "/brand/pack/"];
 
 export function neonImageSrc(src: string) {
   if (!src) return FALLBACK_PRODUCT_IMAGE.src;
-  if (LEGACY_IMAGE_REMAP[src]) return LEGACY_IMAGE_REMAP[src];
-  // Catch remaining temple / sandstone / relief / pharaoh paths
-  if (
-    /sandstone|cartouche|temple|pyramid|pharaoh|ankh|hieroglyph|winged-sun|wing-pyramid|relief|scarab/i.test(
-      src,
-    )
-  ) {
-    return FALLBACK_PRODUCT_IMAGE.src;
+  if (LEGACY_PREFIXES.some((prefix) => src.startsWith(prefix))) {
+    return /journal|article|lookbook|editorial|portrait/i.test(src)
+      ? FALLBACK_JOURNAL_IMAGE.src
+      : FALLBACK_PRODUCT_IMAGE.src;
   }
   return src;
 }

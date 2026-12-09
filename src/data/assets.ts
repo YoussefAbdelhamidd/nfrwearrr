@@ -1,395 +1,80 @@
-/** Neon-white pack assets (cropped from design screens) + monochrome product shots. */
+/**
+ * Round 2 monochrome brand assets: neon-white photography on black (static JPGs
+ * from the design pack) plus the Eye of Horus mark and smoke/grain textures.
+ * Files live in /public/images and /public/brand. No other photography.
+ */
 export const assets = {
   brand: {
-    wordmark: {
-      src: "/nfr/assets/ui/brand/nfr-wordmark.svg",
-      alt: "NFR",
-      width: 230,
-      height: 90,
-    },
-    eye: {
-      src: "/brand/eye-of-horus.svg",
-      alt: "",
-      width: 28,
-      height: 22,
-    },
-    smoke: {
-      src: "/brand/smoke.jpg",
-      alt: "",
+    eye: { src: "/brand/eye-of-horus.svg", alt: "", width: 650, height: 500 },
+    /** smoke.jpg is 1280x720: swap in a hi-res file here (and in globals.css --smoke-url). */
+    smoke: { src: "/brand/smoke.jpg", alt: "", width: 1280, height: 720 },
+  },
+  photos: {
+    heroHoodie: {
+      src: "/images/hero-hoodie.jpg",
+      alt: "Black hoodie floating in thick white smoke on a black background",
       width: 1280,
       height: 720,
     },
-  },
-  pack: {
-    homeHero: {
-      src: "/nfr/assets/pack/home-hero.jpg",
-      alt: "NFR black hoodie in smoke",
-      width: 1100,
-      height: 1400,
-    },
-    aboutHero: {
-      src: "/nfr/assets/pack/about-hero.jpg",
-      alt: "NFR portrait — more than clothing",
-      width: 1600,
-      height: 900,
-    },
-    shadowBanner: {
-      src: "/nfr/assets/pack/shadow-banner.jpg",
-      alt: "Shadow Combat editorial",
-      width: 1600,
-      height: 720,
-    },
-    journalFeatured: {
-      src: "/nfr/assets/pack/journal-featured.jpg",
-      alt: "Journal featured story",
-      width: 1200,
-      height: 900,
-    },
-    articleHero: {
-      src: "/nfr/assets/pack/article-hero.jpg",
-      alt: "Journal article hero",
-      width: 1600,
-      height: 720,
-    },
-    newsletter: {
-      src: "/nfr/assets/pack/newsletter-portrait.jpg",
-      alt: "Inner Circle portrait",
-      width: 800,
-      height: 1000,
-    },
-    productHero: {
-      src: "/nfr/assets/pack/product-hero.jpg",
-      alt: "Core hoodie product",
-      width: 1000,
-      height: 1300,
-    },
-    cards: [
-      {
-        src: "/nfr/assets/pack/product-card-1.jpg",
-        alt: "Core Hoodie — Black",
-        width: 800,
-        height: 900,
-      },
-      {
-        src: "/nfr/assets/pack/product-card-2.jpg",
-        alt: "Core Hoodie — Grey",
-        width: 800,
-        height: 900,
-      },
-      {
-        src: "/nfr/assets/pack/product-card-3.jpg",
-        alt: "Core Sweatpants — Black",
-        width: 800,
-        height: 900,
-      },
-      {
-        src: "/nfr/assets/pack/product-card-4.jpg",
-        alt: "Core Sweatpants — Grey",
-        width: 800,
-        height: 900,
-      },
-    ],
-    wish: [
-      {
-        src: "/nfr/assets/pack/wish-1.jpg",
-        alt: "Wishlist hoodie",
-        width: 800,
-        height: 900,
-      },
-      {
-        src: "/nfr/assets/pack/wish-2.jpg",
-        alt: "Wishlist piece",
-        width: 800,
-        height: 900,
-      },
-      {
-        src: "/nfr/assets/pack/wish-3.jpg",
-        alt: "Wishlist tee",
-        width: 800,
-        height: 900,
-      },
-    ],
-    craft: [
-      {
-        src: "/nfr/assets/pack/craft-1.jpg",
-        alt: "400 GSM fleece",
-        width: 900,
-        height: 900,
-      },
-      {
-        src: "/nfr/assets/pack/craft-2.jpg",
-        alt: "Oversized silhouette",
-        width: 900,
-        height: 900,
-      },
-      {
-        src: "/nfr/assets/pack/craft-3.jpg",
-        alt: "Made to endure",
-        width: 900,
-        height: 900,
-      },
-    ],
-  },
-  backgrounds: {
-    smoke: {
-      src: "/brand/smoke.jpg",
-      alt: "Atmospheric smoke",
-      width: 1280,
-      height: 720,
-    },
-  },
-  home: {
-    heroFull: {
-      src: "/nfr/assets/pack/home-hero.jpg",
-      alt: "NFR black hoodie in smoke",
-      width: 1100,
-      height: 1400,
-    },
-    templeComposite: {
-      src: "/nfr/assets/pack/home-hero.jpg",
-      alt: "NFR black hoodie in smoke",
-      width: 1100,
-      height: 1400,
-    },
-    editorialPortrait: {
-      src: "/nfr/assets/pack/home-hero.jpg",
-      alt: "NFR black hoodie in smoke",
-      width: 1100,
-      height: 1400,
-    },
-    wingedSun: {
-      src: "/brand/eye-of-horus.svg",
-      alt: "Eye of Horus",
-      width: 262,
-      height: 104,
-    },
-    newDropHoodie: {
-      src: "/nfr/assets/pack/product-card-1.jpg",
-      alt: "NFR black hoodie",
-      width: 800,
-      height: 900,
-    },
-    newDropPants: {
-      src: "/nfr/assets/pack/product-card-3.jpg",
-      alt: "NFR black sweatpants",
-      width: 800,
-      height: 900,
-    },
-    hoodDetail: {
-      src: "/nfr/assets/pack/wish-1.jpg",
-      alt: "NFR hood detail",
-      width: 800,
-      height: 900,
-    },
-    mobileTemple: {
-      src: "/nfr/assets/pack/home-hero.jpg",
-      alt: "NFR hoodie",
-      width: 1100,
-      height: 1400,
-    },
-    mobileStatue: {
-      src: "/nfr/assets/pack/about-hero.jpg",
-      alt: "NFR portrait",
-      width: 1600,
-      height: 900,
-    },
-  },
-  shop: {
-    /** Clean hooded-figure + smoke photo (no baked-in text) for collection heroes. */
-    collectionHero: {
-      src: "/nfr/assets/pack/collection-hero.jpg",
-      alt: "Hooded figure in smoke",
+    model1: {
+      src: "/images/model-1.jpg",
+      alt: "Man in a black hoodie with the hood up, face half in shadow, in thick smoke",
       width: 1152,
       height: 864,
     },
-    /** Clean back-of-hood portrait used on the split-screen auth pages. */
-    authPortrait: {
-      src: "/nfr/assets/pack/auth-portrait.jpg",
-      alt: "Hooded figure in a beam of light",
+    model2: {
+      src: "/images/model-2.jpg",
+      alt: "Man from behind in a black hood under a single spotlight and smoke",
       width: 864,
       height: 1152,
     },
-    heroFull: {
-      src: "/nfr/assets/pack/shadow-banner.jpg",
-      alt: "Shadow Combat editorial",
-      width: 1600,
-      height: 720,
+    hoodieBlack: {
+      src: "/images/p-hoodie-black.jpg",
+      alt: "Black oversized hoodie under a hard spotlight with smoke at the base",
+      width: 864,
+      height: 1152,
     },
-    bannerPortrait: {
-      src: "/nfr/assets/pack/shadow-banner.jpg",
-      alt: "Shadow Combat editorial",
-      width: 1600,
-      height: 720,
+    hoodieGrey: {
+      src: "/images/p-hoodie-grey.jpg",
+      alt: "Charcoal grey oversized hoodie spotlit in smoke",
+      width: 864,
+      height: 1152,
     },
-    featuredFull: {
-      src: "/nfr/assets/pack/shadow-banner.jpg",
-      alt: "Shadow Combat",
-      width: 1600,
-      height: 720,
+    pantsBlack: {
+      src: "/images/p-pants-black.jpg",
+      alt: "Black jogger sweatpants spotlit with smoke at the ankles",
+      width: 864,
+      height: 1152,
     },
-    pyramidBanner: {
-      src: "/nfr/assets/pack/shadow-banner.jpg",
-      alt: "Shadow Combat",
-      width: 1600,
-      height: 720,
+    pantsGrey: {
+      src: "/images/p-pants-grey.jpg",
+      alt: "Grey jogger sweatpants floating in fog under a spotlight",
+      width: 864,
+      height: 1152,
     },
-    wingDecoration: {
-      src: "/brand/eye-of-horus.svg",
-      alt: "Eye of Horus",
-      width: 220,
-      height: 200,
+    teeBlack: {
+      src: "/images/p-tee-black.jpg",
+      alt: "Black oversized tee floating in smoke",
+      width: 864,
+      height: 1152,
     },
-  },
-  about: {
-    heroFull: {
-      src: "/nfr/assets/pack/about-hero.jpg",
-      alt: "More than clothing",
-      width: 1600,
-      height: 900,
+    sleeve: {
+      src: "/images/detail-sleeve.jpg",
+      alt: "Close-up of a black hoodie sleeve with wisps of smoke",
+      width: 1024,
+      height: 1024,
     },
-    heritagePortrait: {
-      src: "/nfr/assets/pack/about-hero.jpg",
-      alt: "NFR portrait",
-      width: 1600,
-      height: 900,
+    fabric1: {
+      src: "/images/fabric-1.jpg",
+      alt: "Macro of heavyweight black fleece with a seam and smoke",
+      width: 1152,
+      height: 864,
     },
-    pyramids: {
-      src: "/nfr/assets/pack/shadow-banner.jpg",
-      alt: "NFR atmosphere",
-      width: 1600,
-      height: 720,
-    },
-    embroidery: {
-      src: "/nfr/assets/pack/craft-1.jpg",
-      alt: "400 GSM fleece",
-      width: 900,
-      height: 900,
-    },
-    ankhRelief: {
-      src: "/nfr/assets/pack/craft-3.jpg",
-      alt: "Made to endure",
-      width: 900,
-      height: 900,
-    },
-    wingedSunRelief: {
-      src: "/nfr/assets/pack/craft-2.jpg",
-      alt: "Oversized silhouette",
-      width: 900,
-      height: 900,
-    },
-    mobileStatue: {
-      src: "/nfr/assets/pack/about-hero.jpg",
-      alt: "NFR portrait",
-      width: 1600,
-      height: 900,
-    },
-    mobileRelief: {
-      src: "/nfr/assets/pack/craft-1.jpg",
-      alt: "Fabric detail",
-      width: 900,
-      height: 900,
-    },
-  },
-  journal: {
-    heroFull: {
-      src: "/nfr/assets/pack/journal-featured.jpg",
-      alt: "NFR journal",
-      width: 1200,
-      height: 900,
-    },
-    heroCenter: {
-      src: "/nfr/assets/pack/journal-featured.jpg",
-      alt: "NFR journal",
-      width: 1200,
-      height: 900,
-    },
-    lookbook: {
-      src: "/nfr/assets/pack/article-hero.jpg",
-      alt: "Lookbook portrait",
-      width: 1600,
-      height: 720,
-    },
-    nile: {
-      src: "/nfr/assets/pack/shadow-banner.jpg",
-      alt: "Atmosphere",
-      width: 1600,
-      height: 720,
-    },
-    fabric: {
-      src: "/nfr/assets/pack/craft-1.jpg",
-      alt: "Fabric detail",
-      width: 900,
-      height: 900,
-    },
-    sacred: {
-      src: "/nfr/assets/pack/wish-2.jpg",
-      alt: "Editorial",
-      width: 800,
-      height: 900,
-    },
-    templeBack: {
-      src: "/nfr/assets/pack/wish-1.jpg",
-      alt: "Hoodie back",
-      width: 800,
-      height: 900,
-    },
-    ancient: {
-      src: "/nfr/assets/pack/craft-3.jpg",
-      alt: "Detail",
-      width: 900,
-      height: 900,
-    },
-  },
-  contact: {
-    heroFull: {
-      src: "/nfr/assets/pack/about-hero.jpg",
-      alt: "NFR contact",
-      width: 1600,
-      height: 900,
-    },
-    pharaoh: {
-      src: "/nfr/assets/pack/newsletter-portrait.jpg",
-      alt: "NFR portrait",
-      width: 800,
-      height: 1000,
-    },
-    leftWall: {
-      src: "/brand/smoke.jpg",
-      alt: "",
-      width: 1280,
-      height: 720,
-    },
-    floor: {
-      src: "/brand/smoke.jpg",
-      alt: "",
-      width: 1280,
-      height: 720,
-    },
-    mobileScarab: {
-      src: "/brand/eye-of-horus.svg",
-      alt: "Eye of Horus",
-      width: 256,
-      height: 162,
-    },
-  },
-  product: {
-    heroTemple: {
-      src: "/nfr/assets/pack/product-hero.jpg",
-      alt: "Core hoodie",
-      width: 1000,
-      height: 1300,
-    },
-    leftRelief: {
-      src: "/brand/smoke.jpg",
-      alt: "",
-      width: 1280,
-      height: 720,
-    },
-    rightRelief: {
-      src: "/brand/smoke.jpg",
-      alt: "",
-      width: 1280,
-      height: 720,
+    fabric2: {
+      src: "/images/fabric-2.jpg",
+      alt: "Macro of grey ribbed knit cuff and jersey in fog",
+      width: 1152,
+      height: 864,
     },
   },
 } as const;

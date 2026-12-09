@@ -14,21 +14,24 @@ const editorialBlocks = [
     body: "More than clothing — a mindset for the relentless.",
     href: "/journal",
     cta: "Read the journal →",
-    image: assets.pack.wish[0],
+    image: assets.photos.fabric1,
+    eye: false,
   },
   {
     title: "Built Different",
     body: "Oversized fits. Heavyweight premiums. Made to endure.",
     href: "/about",
     cta: "Learn more →",
-    image: assets.pack.craft[1],
+    image: assets.photos.fabric2,
+    eye: false,
   },
   {
     title: "480 GSM Fleece",
     body: "Brushed interior, double-needle seams.",
     href: "/shop",
     cta: "Shop core →",
-    image: assets.pack.cards[0],
+    image: assets.photos.sleeve,
+    eye: true,
   },
 ] as const;
 
@@ -39,15 +42,15 @@ export default function HomePage() {
       <section className="relative min-h-[min(92vh,820px)] overflow-hidden border-b border-line">
         <div className="absolute inset-0">
           <Image
-            src={assets.pack.homeHero.src}
-            alt={assets.pack.homeHero.alt}
+            src={assets.photos.heroHoodie.src}
+            alt={assets.photos.heroHoodie.alt}
             fill
             priority
             quality={92}
-            className="object-cover object-[center_20%] md:object-[60%_center]"
+            className="object-cover object-[64%_center] md:object-[60%_center]"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink-1000 via-ink-1000/75 to-ink-1000/25 md:via-ink-1000/55 md:to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink-1000/80 via-ink-1000/40 to-transparent md:from-ink-1000 md:via-ink-1000/55" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-transparent to-ink-1000/40" />
           <SmokeBand className="bottom-0 left-0 right-0 !absolute" />
         </div>
@@ -107,14 +110,14 @@ export default function HomePage() {
       <section className="relative min-h-[420px] overflow-hidden border-b border-line md:min-h-[520px]">
         <div className="absolute inset-0">
           <Image
-            src={assets.pack.shadowBanner.src}
-            alt={assets.pack.shadowBanner.alt}
+            src={assets.photos.model1.src}
+            alt={assets.photos.model1.alt}
             fill
             quality={90}
-            className="object-cover object-[70%_center]"
+            className="object-cover object-[70%_18%]"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-ink-1000/55 md:bg-gradient-to-r md:from-ink-1000 md:via-ink-1000/70 md:to-ink-1000/20" />
+          <div className="absolute inset-0 bg-ink-1000/35 md:bg-gradient-to-r md:from-ink-1000 md:via-ink-1000/45 md:to-transparent" />
         </div>
         <div className="relative z-10 mx-auto flex min-h-[420px] max-w-[var(--content-max)] flex-col justify-center px-[var(--gutter)] py-16 text-center md:min-h-[520px] md:text-left">
           <p className="nfr-label text-fg-2">New collection</p>
@@ -145,6 +148,15 @@ export default function HomePage() {
                 className="object-cover transition-transform duration-[var(--dur-base)] group-hover:scale-[1.04]"
                 sizes="(max-width:768px) 100vw, 33vw"
               />
+              {block.eye ? (
+                <Image
+                  src={assets.brand.eye.src}
+                  alt=""
+                  width={72}
+                  height={55}
+                  className="absolute right-[16%] top-[30%] w-20 [filter:var(--eye-filter)]"
+                />
+              ) : null}
               <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-ink-1000/55 to-ink-1000/15" />
               <div className="absolute inset-x-0 bottom-0 p-6 md:p-8">
                 <h3 className="font-display text-[28px] leading-none text-glow md:text-[32px]">

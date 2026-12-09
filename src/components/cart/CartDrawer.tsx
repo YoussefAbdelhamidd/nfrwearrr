@@ -41,7 +41,7 @@ const UPSELL = {
   name: "Core Sweatpants — Black",
   priceLabel: "EGP 2,150",
   href: "/shop",
-  image: "/nfr/assets/pack/product-card-3.jpg",
+  image: "/images/p-pants-black.jpg",
 } as const;
 
 export function CartDrawer() {

@@ -16,20 +16,20 @@ export const collectionPresentation: Record<
     tagline: "Discipline / Power / Control",
     blurb:
       "Built for training at night — heavyweight pieces cut for movement and presence.",
-    image: assets.shop.collectionHero,
+    image: assets.photos.model1,
     featured: true,
   },
   core: {
     eyebrow: "Essentials",
     tagline: "The everyday uniform",
     blurb: "Oversized fits. Heavyweight premiums. Made to endure.",
-    image: assets.home.newDropHoodie,
+    image: assets.photos.hoodieBlack,
   },
   horus: {
     eyebrow: "Capsule · Placeholder",
     tagline: "Watch everything",
     blurb: "Mark of focus. Graphic tees and light layers.",
-    image: assets.home.hoodDetail,
+    image: assets.photos.sleeve,
   },
 };
 
@@ -57,7 +57,7 @@ export function presentCollection(slug: string) {
     collectionPresentation[key] ?? {
       eyebrow: "Collection",
       tagline: "Explore the drop",
-      image: assets.shop.heroFull,
+      image: assets.photos.model1,
       featured: false,
     }
   );

@@ -70,7 +70,7 @@ export function NewsletterModal() {
 
   if (!open) return null;
 
-  const image = assets.pack.newsletter;
+  const image = assets.photos.model1;
 
   return (
     <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center px-4">
