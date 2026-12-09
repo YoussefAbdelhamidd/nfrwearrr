@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useCart } from "@/components/cart/CartProvider";
 import type { AuthUser } from "@/lib/auth";
 import { cn } from "@/lib/cn";
+import { isAuthRoute } from "@/lib/chrome";
 import { AnnouncementBar } from "./AnnouncementBar";
 import { MobileDrawer } from "./MobileDrawer";
 import { ShopMegaMenu } from "./ShopMegaMenu";
@@ -49,7 +50,7 @@ export function Header({ user = null }: { user?: AuthUser | null }) {
 
   return (
     <>
-      <AnnouncementBar />
+      {isAuthRoute(pathname) ? null : <AnnouncementBar />}
       <header
         ref={headerRef}
         className="sticky top-0 z-[var(--z-header)] border-b border-line bg-ink-1000/95 backdrop-blur-sm"

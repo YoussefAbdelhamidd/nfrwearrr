@@ -26,7 +26,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         </Suspense>
         <main className="flex-1">{children}</main>
         <Suspense fallback={null}>
-          <ChromeGate>
+          <ChromeGate hideOnAuth>
             <Footer />
           </ChromeGate>
         </Suspense>
