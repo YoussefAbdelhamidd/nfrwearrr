@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   getProductReviews,
@@ -13,11 +14,35 @@ import { Field, Input, TextArea } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 
+const PAGE = 3;
+
+type Filter = "all" | "photos" | "5" | "4";
+
 type Props = {
   productSlug: string;
   productName: string;
   sizes: string[];
 };
+
+/** Maps free-text fit labels from the API to 0 (runs small) … 100 (runs big). */
+/** API fit values may be snake_case ("slightly_large") or free text. */
+function fitLabel(fit: string) {
+  const text = fit.replaceAll("_", " ").trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : "";
+}
+
+function fitPosition(reviews: ReviewDto[]): number | null {
+  const points: number[] = [];
+  for (const r of reviews) {
+    const f = r.fit.toLowerCase();
+    const slight = f.includes("slight");
+    if (f.includes("small")) points.push(slight ? 35 : 15);
+    else if (f.includes("big") || f.includes("large")) points.push(slight ? 65 : 85);
+    else if (f.includes("true")) points.push(50);
+  }
+  if (!points.length) return null;
+  return Math.round(points.reduce((a, b) => a + b, 0) / points.length);
+}
 
 export function ProductReviews({ productSlug, productName, sizes }: Props) {
   const [payload, setPayload] = useState<ReviewsPayload>({
@@ -26,110 +51,222 @@ export function ProductReviews({ productSlug, productName, sizes }: Props) {
     distribution: [],
     reviews: [],
   });
-  const [tab, setTab] = useState<"all" | "photos">("all");
+  const [loaded, setLoaded] = useState(false);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [sort, setSort] = useState<"newest" | "highest">("newest");
+  const [shown, setShown] = useState(PAGE);
   const [writeOpen, setWriteOpen] = useState(false);
   const [doneOpen, setDoneOpen] = useState(false);
-  const [pending, startTransition] = useTransition();
+  const [, startTransition] = useTransition();
 
   useEffect(() => {
     startTransition(() => {
-      void getProductReviews(productSlug).then(setPayload);
+      void getProductReviews(productSlug).then((next) => {
+        setPayload(next);
+        setLoaded(true);
+      });
     });
   }, [productSlug]);
 
-  const reviews =
-    tab === "photos" ? payload.reviews.filter((r) => r.photos?.length) : payload.reviews;
+  const photoCount = payload.reviews.filter((r) => r.photos?.length).length;
+  const filtered = payload.reviews.filter((r) =>
+    filter === "photos"
+      ? Boolean(r.photos?.length)
+      : filter === "5" || filter === "4"
+        ? r.rating === Number(filter)
+        : true,
+  );
+  // API returns newest first.
+  const sorted =
+    sort === "highest" ? [...filtered].sort((a, b) => b.rating - a.rating) : filtered;
+  const reviews = sorted.slice(0, shown);
+  const fitPos = fitPosition(payload.reviews);
+  const hasReviews = payload.count > 0;
+
+  const chips: { key: Filter; label: string }[] = [
+    { key: "all", label: "All" },
+    ...(photoCount ? [{ key: "photos" as const, label: `With photos (${photoCount})` }] : []),
+    { key: "5", label: "5★" },
+    { key: "4", label: "4★" },
+  ];
+  const chipClass = (active: boolean) =>
+    cn(
+      "min-h-9 border px-3 nfr-label transition-[box-shadow,background-color]",
+      active
+        ? "border-white bg-white text-black shadow-[var(--glow-sm)]"
+        : "border-line-strong text-fg-1 hover:shadow-[var(--glow-outline)]",
+    );
 
   return (
     <section className="border-t border-line">
       <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] py-12 md:py-16">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="font-display text-[36px] leading-none text-glow md:text-[48px]">
-            Reviews
+        <div className="flex items-center gap-4 md:gap-6">
+          <h2 className="nfr-label shrink-0 text-[13px] text-fg-1">
+            Reviews{hasReviews ? ` (${payload.count})` : ""}
           </h2>
-          <Button type="button" variant="secondary" onClick={() => setWriteOpen(true)}>
-            Write a review
-          </Button>
+          <span aria-hidden className="h-px flex-1 bg-line-strong" />
+          <button
+            type="button"
+            onClick={() => setWriteOpen(true)}
+            className="inline-flex min-h-11 shrink-0 items-center nfr-label text-fg-1 hover:text-fg-2 focus-ring"
+          >
+            Write a review →
+          </button>
         </div>
 
-        <div className="mt-10 grid gap-10 lg:grid-cols-[280px_1fr] lg:gap-14">
-          <div>
-            <div className="flex items-end gap-3">
-              <p className="font-display text-[64px] leading-none text-glow">
-                {payload.count ? payload.average.toFixed(1) : "—"}
-              </p>
-              <div className="pb-2">
-                <Stars value={Math.round(payload.average || 0)} />
-                <p className="mt-1 text-sm text-fg-3">
-                  {pending ? "Loading…" : `${payload.count} review${payload.count === 1 ? "" : "s"}`}
-                </p>
-              </div>
-            </div>
-            <ul className="mt-6 space-y-2">
-              {(payload.distribution.length
-                ? payload.distribution
-                : [5, 4, 3, 2, 1].map((stars) => ({ stars, pct: 0 }))
-              ).map((row) => (
-                <li key={row.stars} className="flex items-center gap-3 text-sm text-fg-2">
-                  <span className="w-8">{row.stars}★</span>
-                  <span className="h-px flex-1 bg-line">
-                    <span className="block h-px bg-fg-1" style={{ width: `${row.pct}%` }} />
-                  </span>
-                  <span className="w-10 text-right text-fg-3">{row.pct}%</span>
-                </li>
-              ))}
-            </ul>
+        {loaded && !hasReviews ? (
+          <div className="mt-8 border border-line p-8 text-center md:p-12">
+            <p className="font-display text-[28px] leading-none text-glow">No reviews yet</p>
+            <p className="mx-auto mt-3 max-w-sm text-sm text-fg-3">
+              Be the first to review {productName.replace(/^NFR\s+/i, "")}.
+            </p>
+            <Button
+              type="button"
+              variant="secondary"
+              className="mt-6"
+              onClick={() => setWriteOpen(true)}
+            >
+              Write a review
+            </Button>
           </div>
-
-          <div>
-            <div className="mb-6 flex flex-wrap gap-2">
-              {(
-                [
-                  ["all", "All"],
-                  ["photos", "With photos"],
-                ] as const
-              ).map(([key, label]) => (
-                <button
-                  key={key}
-                  type="button"
-                  onClick={() => setTab(key)}
-                  className={cn(
-                    "border px-3 py-2 nfr-label",
-                    tab === key
-                      ? "border-white bg-white text-black"
-                      : "border-line-strong text-fg-1",
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
-            {reviews.length === 0 ? (
-              <p className="border border-line p-8 text-sm text-fg-3">
-                No reviews yet. Be the first to write one.
-              </p>
-            ) : (
-              <ul className="space-y-8">
-                {reviews.map((review) => (
-                  <li key={review.id} className="border-b border-line pb-8">
-                    <div className="flex flex-wrap items-center gap-3">
-                      <Stars value={review.rating} />
-                      {review.verified ? <Badge tone="outline">Verified buyer</Badge> : null}
-                    </div>
-                    <h3 className="mt-3 text-[15px] font-semibold text-fg-1">{review.title}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-fg-2">{review.body}</p>
-                    <p className="mt-3 nfr-label text-fg-3">
-                      {review.name}
-                      {review.size ? ` · Size ${review.size}` : ""}
-                      {review.fit ? ` · ${review.fit}` : ""}
-                    </p>
+        ) : (
+          <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-14">
+            <div className="min-w-0">
+              <div className="flex items-center gap-4">
+                <p className="font-display text-[64px] leading-none text-glow">
+                  {hasReviews ? payload.average.toFixed(1) : "—"}
+                </p>
+                <div>
+                  <Stars value={Math.round(payload.average || 0)} />
+                  <p className="mt-1 text-sm text-fg-3">
+                    {loaded
+                      ? `Based on ${payload.count} review${payload.count === 1 ? "" : "s"}`
+                      : "Loading…"}
+                  </p>
+                </div>
+              </div>
+              <ul className="mt-6 space-y-2" aria-label="Rating breakdown">
+                {(payload.distribution.length
+                  ? payload.distribution
+                  : [5, 4, 3, 2, 1].map((stars) => ({ stars, pct: 0 }))
+                ).map((row) => (
+                  <li key={row.stars} className="flex items-center gap-3 text-sm text-fg-2">
+                    <span className="w-4">{row.stars}</span>
+                    <span className="h-[3px] flex-1 bg-line">
+                      <span
+                        className="block h-[3px] bg-fg-1 shadow-[var(--glow-sm)]"
+                        style={{ width: `${row.pct}%` }}
+                      />
+                    </span>
+                    <span className="w-10 text-right text-fg-3">{row.pct}%</span>
                   </li>
                 ))}
               </ul>
-            )}
+              {fitPos !== null ? (
+                <div className="mt-8">
+                  <p className="nfr-label text-fg-3">Fit</p>
+                  <div className="relative mt-4 h-px bg-line-strong">
+                    <span
+                      className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-fg-1 shadow-[var(--glow-sm)]"
+                      style={{ left: `${fitPos}%` }}
+                    />
+                  </div>
+                  <div className="mt-2 flex justify-between text-[10px] uppercase tracking-[0.16em] text-fg-3">
+                    <span>Runs small</span>
+                    <span>True</span>
+                    <span>Runs big</span>
+                  </div>
+                </div>
+              ) : null}
+              <Button
+                type="button"
+                variant="secondary"
+                className="mt-8 w-full"
+                onClick={() => setWriteOpen(true)}
+              >
+                Write a review
+              </Button>
+            </div>
+
+            <div className="min-w-0">
+              <div className="mb-2 flex flex-wrap gap-2" role="group" aria-label="Filter reviews">
+                {chips.map((chip) => (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    aria-pressed={filter === chip.key}
+                    onClick={() => {
+                      setFilter(chip.key);
+                      setShown(PAGE);
+                    }}
+                    className={chipClass(filter === chip.key)}
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => setSort((v) => (v === "newest" ? "highest" : "newest"))}
+                  className={chipClass(false)}
+                  aria-label={`Sort reviews: ${sort === "newest" ? "newest" : "highest rated"}`}
+                >
+                  Sort: {sort === "newest" ? "Newest" : "Highest"}
+                </button>
+              </div>
+
+              {reviews.length === 0 ? (
+                <p className="border-b border-line py-8 text-sm text-fg-3">
+                  No reviews match this filter yet.
+                </p>
+              ) : (
+                <ul>
+                  {reviews.map((review) => (
+                    <li key={review.id} className="border-b border-line py-6">
+                      <Stars value={review.rating} />
+                      <h3 className="mt-2 text-[15px] font-semibold text-fg-1">{review.title}</h3>
+                      <p className="mt-2 text-sm leading-relaxed text-fg-2">{review.body}</p>
+                      {review.photos?.length ? (
+                        <div className="mt-4 flex gap-2">
+                          {review.photos.map((src) => (
+                            <div
+                              key={src}
+                              className="relative size-[72px] overflow-hidden border border-line bg-ink-900"
+                            >
+                              <Image src={src} alt="" fill className="object-cover" sizes="72px" />
+                            </div>
+                          ))}
+                        </div>
+                      ) : null}
+                      <div className="mt-4 flex flex-wrap items-center gap-3">
+                        {review.verified ? (
+                          <Badge tone="solid">
+                            <span className="inline-flex items-center gap-1">
+                              <Icon name="check" size={10} />
+                              Verified buyer
+                            </span>
+                          </Badge>
+                        ) : null}
+                        <span className="text-[10px] uppercase tracking-[0.16em] text-fg-3">
+                          {[review.name, review.size ? `Size ${review.size}` : "", fitLabel(review.fit)]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+
+              {shown < sorted.length ? (
+                <div className="mt-6">
+                  <Button type="button" variant="secondary" onClick={() => setShown((n) => n + PAGE)}>
+                    Load more reviews
+                  </Button>
+                </div>
+              ) : null}
+            </div>
           </div>
-        </div>
+        )}
       </div>
 
       <WriteReviewModal
@@ -141,16 +278,23 @@ export function ProductReviews({ productSlug, productName, sizes }: Props) {
         onSubmitted={(review) => {
           setWriteOpen(false);
           setDoneOpen(true);
-          setPayload((prev) => ({
-            ...prev,
-            count: prev.count + 1,
-            average:
-              prev.count === 0
-                ? review.rating
-                : Math.round(((prev.average * prev.count + review.rating) / (prev.count + 1)) * 10) /
-                  10,
-            reviews: [review, ...prev.reviews],
-          }));
+          setPayload((prev) => {
+            const count = prev.count + 1;
+            const counts = new Map<number, number>();
+            for (const r of [review, ...prev.reviews]) counts.set(r.rating, (counts.get(r.rating) ?? 0) + 1);
+            return {
+              count,
+              average:
+                prev.count === 0
+                  ? review.rating
+                  : Math.round(((prev.average * prev.count + review.rating) / count) * 10) / 10,
+              distribution: [5, 4, 3, 2, 1].map((stars) => ({
+                stars,
+                pct: Math.round(((counts.get(stars) ?? 0) / count) * 100),
+              })),
+              reviews: [review, ...prev.reviews],
+            };
+          });
         }}
       />
       <ReviewSubmittedModal open={doneOpen} onClose={() => setDoneOpen(false)} />
