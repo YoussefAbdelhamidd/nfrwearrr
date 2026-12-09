@@ -198,7 +198,7 @@ export function MobileDrawer({ open, onClose, user }: Props) {
               TikTok
             </a>
           </p>
-          <p className="nfr-label text-fg-3">EGP · EN</p>
+          {/* Language/currency switcher hidden: English + EGP only (design decision). */}
         </div>
       </div>
     </div>
