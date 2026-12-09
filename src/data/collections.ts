@@ -16,7 +16,7 @@ export const collectionPresentation: Record<
     tagline: "Discipline / Power / Control",
     blurb:
       "Built for training at night — heavyweight pieces cut for movement and presence.",
-    image: assets.shop.bannerPortrait,
+    image: assets.shop.collectionHero,
     featured: true,
   },
   core: {
