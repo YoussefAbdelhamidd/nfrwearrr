@@ -96,7 +96,8 @@ export function CookieBanner({
         </div>
         <div className="grid grid-cols-2 gap-3 md:flex md:items-center md:gap-4">
           <Button
-            className="order-first col-span-2 min-h-12 shadow-[var(--glow-btn)] md:order-last md:col-auto md:min-h-11 md:px-6"
+            variant="secondary"
+            className="order-first col-span-2 min-h-12 md:order-last md:col-auto md:min-h-11 md:px-6"
             onClick={() => choose("accepted")}
           >
             Accept all
@@ -110,7 +111,7 @@ export function CookieBanner({
           </Button>
           <button
             type="button"
-            className="nfr-label min-h-12 border border-line-strong text-fg-1 hover:shadow-[var(--glow-outline)] md:order-first md:min-h-0 md:border-0 md:underline md:underline-offset-4 md:hover:shadow-none"
+            className="nfr-label min-h-12 border border-white/80 text-fg-1 hover:bg-white hover:text-black hover:shadow-[var(--glow-outline)] focus-visible:shadow-[var(--glow-outline)] focus-visible:outline-none md:order-first md:min-h-11 md:px-6"
             onClick={onPreferences}
           >
             Preferences
