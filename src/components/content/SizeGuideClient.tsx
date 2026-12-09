@@ -45,8 +45,8 @@ export function SizeGuideClient() {
       : null;
 
   return (
-    <div className="mx-auto grid max-w-[var(--content-max)] gap-10 px-[var(--gutter)] pb-20 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
-      <div>
+    <div className="mx-auto grid max-w-[var(--content-max)] grid-cols-[minmax(0,1fr)] gap-10 px-[var(--gutter)] pb-20 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12">
+      <div className="min-w-0">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex gap-1 overflow-x-auto">
             {(Object.keys(sizeCharts) as Cat[]).map((key) => (
@@ -113,7 +113,7 @@ export function SizeGuideClient() {
         </div>
       </div>
 
-      <aside className="border border-fg-1/40 p-5 shadow-[var(--glow-outline)] lg:self-start">
+      <aside className="min-w-0 border border-fg-1/40 p-5 shadow-[var(--glow-outline)] lg:self-start">
         <p className="inline-flex items-center gap-2 nfr-label text-fg-1">
           <Icon name="expand" size={14} />
           Fit finder

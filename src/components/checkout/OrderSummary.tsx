@@ -44,7 +44,7 @@ export function OrderSummary({
   });
 
   return (
-    <aside className={cn("border border-line bg-ink-950 p-5 md:p-6", className)}>
+    <aside className={cn("min-w-0 border border-line bg-ink-950 p-5 md:p-6", className)}>
       <p className="nfr-label text-fg-1">Order summary ({count})</p>
 
       <ul className="mt-5 space-y-4">

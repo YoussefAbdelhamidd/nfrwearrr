@@ -97,8 +97,8 @@ export function CartPageClient({ featured }: { featured: Product[] }) {
         />
       </div>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[1.3fr_0.7fr] lg:gap-12">
-        <ul className="space-y-0 divide-y divide-line border-y border-line">
+      <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)] lg:gap-12">
+        <ul className="min-w-0 space-y-0 divide-y divide-line border-y border-line">
           {items.map((item) => {
             const key = itemKey(item);
             return (
@@ -164,7 +164,7 @@ export function CartPageClient({ featured }: { featured: Product[] }) {
           })}
         </ul>
 
-        <aside className="h-fit border border-line bg-ink-950 p-5 md:p-6 lg:sticky lg:top-28">
+        <aside className="h-fit min-w-0 border border-line bg-ink-950 p-5 md:p-6 lg:sticky lg:top-28">
           <form
             className="flex"
             onSubmit={(e) => {

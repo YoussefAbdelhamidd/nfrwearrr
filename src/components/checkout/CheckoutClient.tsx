@@ -181,8 +181,8 @@ export function CheckoutClient() {
 
   return (
     <CheckoutChrome step={step}>
-      <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-12">
-        <div>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12">
+        <div className="min-w-0">
           {payError && step === 3 ? (
             <div className="mb-6 border border-fg-1 bg-white px-4 py-4 text-black shadow-[var(--glow-btn)]">
               <p className="nfr-label">Payment failed</p>
@@ -332,7 +332,7 @@ function InformationStep({
 }) {
   return (
     <div>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3">
         {["Mobile wallet", "Apple Pay*", "Google Pay*"].map((label) => (
           <button
             key={label}
@@ -346,7 +346,7 @@ function InformationStep({
         ))}
       </div>
 
-      <div className="mt-8 grid gap-3 sm:grid-cols-2">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
         {(
           [
             [true, "Check out as guest"],
