@@ -52,11 +52,7 @@ export function Footer() {
   const [openId, setOpenId] = useState<string | null>(null);
 
   return (
-    <footer className="relative mt-auto overflow-hidden border-t border-line bg-ink-1000">
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[520px] lg:h-[760px]">
-        <div className="nfr-smoke nfr-smoke-bottom" />
-      </div>
-
+    <footer className="relative mt-auto overflow-hidden border-t border-line">
       <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-8 pt-14 lg:pt-16">
         <div className="grid gap-12 lg:grid-cols-[1.1fr_1.6fr] lg:gap-16">
           <div className="max-w-md">

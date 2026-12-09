@@ -49,7 +49,7 @@ export default function HomePage() {
           />
           <div className="absolute inset-0 bg-gradient-to-r from-ink-1000 via-ink-1000/75 to-ink-1000/25 md:via-ink-1000/55 md:to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-transparent to-ink-1000/40" />
-          <SmokeBand variant="hero" className="bottom-0 left-0 right-0 !absolute" />
+          <SmokeBand className="bottom-0 left-0 right-0 !absolute" />
         </div>
 
         <div className="relative z-10 mx-auto flex min-h-[min(92vh,820px)] max-w-[var(--content-max)] flex-col justify-end px-[var(--gutter)] pb-14 pt-28 md:justify-center md:pb-24 md:pt-20">
@@ -115,7 +115,6 @@ export default function HomePage() {
             sizes="100vw"
           />
           <div className="absolute inset-0 bg-ink-1000/55 md:bg-gradient-to-r md:from-ink-1000 md:via-ink-1000/70 md:to-ink-1000/20" />
-          <SmokeBand variant="hero" className="bottom-0 left-0 right-0 !absolute !opacity-50" />
         </div>
         <div className="relative z-10 mx-auto flex min-h-[420px] max-w-[var(--content-max)] flex-col justify-center px-[var(--gutter)] py-16 text-center md:min-h-[520px] md:text-left">
           <p className="nfr-label text-fg-2">New collection</p>

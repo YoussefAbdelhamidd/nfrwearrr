@@ -50,9 +50,7 @@ export default function AboutPage() {
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-ink-1000/55 to-ink-1000/30" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40">
-          <SmokeBand variant="bottom" />
-        </div>
+        <SmokeBand className="bottom-0 left-0 right-0 !absolute" />
         <div className="relative z-10 mx-auto flex min-h-[70vh] max-w-[var(--content-max)] flex-col justify-end px-[var(--gutter)] pb-16 pt-28">
           <p className="nfr-label text-fg-3">About NFR</p>
           <h1 className="font-display nfr-display-l mt-4 max-w-[14ch] text-glow">
@@ -127,9 +125,6 @@ export default function AboutPage() {
       </section>
 
       <section className="relative overflow-hidden border-t border-line py-24 text-center">
-        <div className="pointer-events-none absolute inset-0">
-          <SmokeBand variant="bottom" />
-        </div>
         <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)]">
           <BrandMark size={36} href={null} className="mx-auto justify-center" />
           <h2 className="font-display nfr-display-m mt-8 text-glow">Wear the instinct.</h2>

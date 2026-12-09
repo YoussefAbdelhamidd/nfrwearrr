@@ -10,7 +10,6 @@ import { useCart } from "@/components/cart/CartProvider";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
-import { SmokeBand } from "@/components/ui/Atmosphere";
 import type { Product } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 
@@ -35,10 +34,6 @@ export function CartPageClient({ featured }: { featured: Product[] }) {
   if (items.length === 0) {
     return (
       <div className="relative overflow-hidden">
-        <div className="pointer-events-none absolute inset-0">
-          <SmokeBand variant="top" />
-          <SmokeBand variant="bottom" />
-        </div>
         <div className="relative z-10 mx-auto flex min-h-[50vh] max-w-[var(--content-max)] flex-col items-center px-[var(--gutter)] py-20 text-center">
           <Icon name="bag" size={40} className="text-fg-1" />
           <h1 className="font-display nfr-display-m mt-6 text-glow">Your bag is empty</h1>

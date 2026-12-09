@@ -272,7 +272,7 @@ img {
   height: auto;
 }
 
-/* Grain overlay — fixed full-page texture */
+/* Grain overlay — full-page texture, rendered inside <Atmosphere /> */
 .nfr-grain,
 .nfr-grain-layer {
   pointer-events: none;
@@ -288,11 +288,6 @@ img {
   background-image: var(--grain-url);
   background-size: 220px 220px;
   mix-blend-mode: overlay;
-}
-
-.nfr-grain-layer {
-  position: fixed;
-  z-index: 40;
 }
 
 /* Smoke bands — static image, screen blend */
@@ -323,18 +318,28 @@ img {
   );
 }
 
+/* Page-level bands: top (fog hangs from the top edge) and bottom (fog rises
+   from the page foot). Rendered once, by <Atmosphere />. */
 .nfr-smoke-top {
   top: 0;
   height: 200px;
   opacity: 0.22;
+  background-position: center bottom;
+  transform: scaleY(-1);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 100%);
 }
 
 .nfr-smoke-bottom {
   bottom: 0;
   height: 520px;
   opacity: 0.34;
+  background-position: center bottom;
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 100%);
 }
 
+/* Hero band: only used inside a hero image, see <SmokeBand />. */
 .nfr-smoke-hero {
   height: 300px;
   opacity: 0.4;

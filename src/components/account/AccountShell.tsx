@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { AccountSidebar } from "@/components/account/AccountSidebar";
-import { SmokeBand } from "@/components/ui/Atmosphere";
 
 type Crumb = { label: string; href?: string };
 
@@ -15,10 +14,6 @@ export function AccountShell({
 }) {
   return (
     <div className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[420px]">
-        <SmokeBand variant="top" />
-      </div>
-
       <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-20 pt-8 md:pt-10">
         <nav aria-label="Breadcrumb" className="nfr-label text-fg-3">
           {crumbs.map((c, i) => (

@@ -13,11 +13,6 @@ export default function GlobalError({
 
   return (
     <div className="relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0">
-        <div className="nfr-smoke nfr-smoke-top !opacity-35" />
-        <div className="nfr-smoke nfr-smoke-bottom" />
-      </div>
-
       <div className="relative z-10 mx-auto flex min-h-[70vh] max-w-3xl flex-col items-center px-[var(--gutter)] py-20 text-center md:py-28">
         <p
           className="font-display text-[clamp(80px,20vw,180px)] leading-none text-glow"
