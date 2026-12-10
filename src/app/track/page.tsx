@@ -2,8 +2,9 @@
 
 import { FormEvent, Suspense, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { lookupOrder, uploadPaymentProof } from "@/app/actions/orders";
+import { lookupOrder } from "@/app/actions/orders";
 import { Button } from "@/components/ui/Button";
+import { INSTAPAY_DESTINATION, whatsappProofUrl, WHATSAPP_NUMBER } from "@/lib/payments";
 
 function TrackForm() {
   const params = useSearchParams();
@@ -11,15 +12,10 @@ function TrackForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<Record<string, unknown> | null>(null);
-  const [proofRef, setProofRef] = useState("");
-  const [proofFile, setProofFile] = useState<File | null>(null);
-  const [proofMessage, setProofMessage] = useState<string | null>(null);
-
   async function lookup(nextToken = token) {
     setBusy(true);
     setError(null);
     setOrder(null);
-    setProofMessage(null);
     try {
       const res = await lookupOrder(nextToken.trim());
       if (!res.ok) throw new Error(res.message);
@@ -47,31 +43,9 @@ function TrackForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 
-  async function uploadProof() {
-    if (!order || !proofFile || !proofRef.trim()) {
-      setProofMessage("Reference and file are required.");
-      return;
-    }
-    setBusy(true);
-    setProofMessage(null);
-    try {
-      const form = new FormData();
-      form.append("transfer_reference", proofRef.trim());
-      form.append("file", proofFile);
-      form.append("tracking_token", token.trim());
-      const uploaded = await uploadPaymentProof(String(order.id), form);
-      if (!uploaded.ok) throw new Error(uploaded.message);
-      setProofMessage("Proof submitted for review.");
-      await lookup();
-    } catch (err) {
-      setProofMessage(err instanceof Error ? err.message : "Upload failed");
-    } finally {
-      setBusy(false);
-    }
-  }
-
   const payment = order?.payment as Record<string, unknown> | undefined;
   const needsProof = payment?.method === "instapay" && payment?.status !== "paid";
+  const orderNumber = String(order?.order_number ?? "");
 
   return (
     <div className="mx-auto max-w-xl px-5 py-16">
@@ -125,24 +99,18 @@ function TrackForm() {
             <div className="mt-6 space-y-3 border-t border-border pt-5">
               <p className="text-[11px] uppercase tracking-[0.16em] text-fg-1">InstaPay proof</p>
               <p className="text-xs text-muted">
-                Transfer to the published NFR InstaPay destination, then upload reference + evidence.
+                Transfer to <span className="text-fg-1">{INSTAPAY_DESTINATION}</span>, then send the
+                screenshot on WhatsApp
+                {WHATSAPP_NUMBER ? ` (${WHATSAPP_NUMBER})` : ""} with order {orderNumber}.
               </p>
-              <input
-                value={proofRef}
-                onChange={(e) => setProofRef(e.target.value)}
-                placeholder="Transfer reference"
-                className="w-full border border-border bg-background px-3 py-2 text-sm outline-none focus:border-fg-1"
-              />
-              <input
-                type="file"
-                accept="image/*,application/pdf"
-                onChange={(e) => setProofFile(e.target.files?.[0] ?? null)}
-                className="w-full text-xs text-muted"
-              />
-              <Button type="button" variant="filled" className="w-full" disabled={busy} onClick={() => void uploadProof()}>
-                Upload proof
-              </Button>
-              {proofMessage ? <p className="text-xs text-fg-1">{proofMessage}</p> : null}
+              <a
+                href={whatsappProofUrl(orderNumber)}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-12 w-full items-center justify-center border border-white bg-white px-6 text-[12px] font-semibold uppercase tracking-[0.16em] text-black"
+              >
+                Send proof on WhatsApp
+              </a>
             </div>
           ) : null}
         </div>

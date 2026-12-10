@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
+import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -28,7 +30,14 @@ export default function LoginPage(props: Props) {
 async function LoginContent({ searchParams }: Props) {
   const { next } = await searchParams;
   const safeNext =
-    next && next.startsWith("/") && !next.startsWith("//") ? next : undefined;
+    next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login")
+      ? next
+      : undefined;
+
+  const user = await getCurrentUser();
+  if (user) {
+    redirect(safeNext || (user.role === "admin" ? "/admin" : "/account"));
+  }
 
   return (
     <AuthShell

@@ -63,6 +63,7 @@ export function CartDrawer() {
   const [message, setMessage] = useState<string | null>(null);
   const [tracking, setTracking] = useState<string | null>(null);
   const [orderNumber, setOrderNumber] = useState<string | null>(null);
+  const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "instapay">("cod");
   const [address, setAddress] = useState<CheckoutAddress>(emptyAddress);
@@ -101,6 +102,7 @@ export function CartDrawer() {
       setTracking(result.trackingToken);
       setOrderNumber(result.orderNumber);
       setMessage(result.message);
+      setWhatsappUrl(result.whatsappUrl ?? null);
       clearCart();
       idempotencyKey.current = null;
       attemptSignature.current = "";
@@ -269,6 +271,16 @@ export function CartDrawer() {
               <p className="font-display text-[32px] text-glow">Empty</p>
               <p className="text-sm text-fg-3">Your bag is empty.</p>
               {message ? <p className="text-sm text-fg-1">{message}</p> : null}
+              {whatsappUrl ? (
+                <a
+                  className="nfr-label text-fg-1 underline underline-offset-4"
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Send InstaPay proof on WhatsApp
+                </a>
+              ) : null}
               {tracking ? (
                 <Link
                   className="nfr-label text-fg-1 underline underline-offset-4"

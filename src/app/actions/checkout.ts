@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { ApiError, apiRequest, catalogBase, GUEST_CART_COOKIE } from "@/lib/api";
 import { planCartReconcile, type RemoteCartLine } from "@/lib/catalog";
+import { INSTAPAY_DESTINATION, whatsappProofUrl } from "@/lib/payments";
 import { readToken } from "@/lib/session";
 import { UI_ONLY } from "@/lib/ui-mode";
 
@@ -24,7 +25,14 @@ export type CheckoutAddress = {
 };
 
 export type CheckoutResult =
-  | { ok: true; orderNumber: string; trackingToken: string; message: string }
+  | {
+      ok: true;
+      orderNumber: string;
+      trackingToken: string;
+      message: string;
+      whatsappUrl?: string;
+      instapayDestination?: string;
+    }
   | { ok: false; message: string };
 
 type CartResponse = {
@@ -95,14 +103,21 @@ export async function placeOrder(input: {
     const n = 10000 + Math.floor(Math.random() * 89999);
     const orderNumber = `NFR-${n}`;
     const trackingToken = `ui-${input.idempotencyKey.slice(0, 12)}`;
+    if (input.paymentMethod === "instapay") {
+      return {
+        ok: true,
+        orderNumber,
+        trackingToken,
+        message: `Order ${orderNumber} placed. Pay via InstaPay, then send proof on WhatsApp.`,
+        whatsappUrl: whatsappProofUrl(orderNumber),
+        instapayDestination: INSTAPAY_DESTINATION,
+      };
+    }
     return {
       ok: true,
       orderNumber,
       trackingToken,
-      message:
-        input.paymentMethod === "instapay"
-          ? `Order ${orderNumber} placed. Upload InstaPay proof from Track.`
-          : `Order ${orderNumber} placed (COD).`,
+      message: `Order ${orderNumber} placed (COD).`,
     };
   }
 
@@ -173,14 +188,26 @@ export async function placeOrder(input: {
 
     const orderNumber = String(order.data?.order_number ?? "");
     const trackingToken = String(order.data?.tracking_token ?? "");
-    const needsProof = order.data?.next_action?.type === "upload_proof";
+    const nextType = order.data?.next_action?.type;
+    const needsProof =
+      input.paymentMethod === "instapay" ||
+      nextType === "upload_proof" ||
+      nextType === "whatsapp_proof";
+    if (needsProof) {
+      return {
+        ok: true,
+        orderNumber,
+        trackingToken,
+        message: `Order ${orderNumber} placed. Pay via InstaPay to ${INSTAPAY_DESTINATION}, then send the screenshot on WhatsApp.`,
+        whatsappUrl: whatsappProofUrl(orderNumber),
+        instapayDestination: INSTAPAY_DESTINATION,
+      };
+    }
     return {
       ok: true,
       orderNumber,
       trackingToken,
-      message: needsProof
-        ? `Order ${orderNumber} placed. Upload InstaPay proof from Track.`
-        : `Order ${orderNumber} placed (${input.paymentMethod.toUpperCase()}).`,
+      message: `Order ${orderNumber} placed (COD).`,
     };
   } catch (error) {
     return { ok: false, message: error instanceof Error ? error.message : "Checkout failed" };

@@ -97,7 +97,10 @@ export async function signIn(
   }
 
   const safeNext =
-    next.startsWith("/") && !next.startsWith("//") && !next.includes("://")
+    next.startsWith("/") &&
+    !next.startsWith("//") &&
+    !next.includes("://") &&
+    !next.startsWith("/login")
       ? next
       : "";
   const destination =
@@ -105,7 +108,7 @@ export async function signIn(
       ? safeNext.startsWith("/admin")
         ? safeNext
         : "/admin"
-      : safeNext || "/";
+      : safeNext || "/account";
   redirect(destination);
 }
 

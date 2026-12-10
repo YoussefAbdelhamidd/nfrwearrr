@@ -6,7 +6,7 @@ export const PROMO_CODE = "NFR10";
 export const PROMO_PERCENT = 10;
 
 export type ShippingMethodId = "standard" | "express" | "same-day";
-export type PaymentMethodId = "card" | "wallet" | "cod";
+export type PaymentMethodId = "cod" | "instapay";
 
 export const SHIPPING_METHODS: {
   id: ShippingMethodId;
@@ -122,4 +122,4 @@ export const GOVERNORATES = [
   "Aswan",
 ] as const;
 
-export const CHECKOUT_STORAGE_KEY = "nfr-checkout-draft-v1";
+export const CHECKOUT_STORAGE_KEY = "nfr-checkout-draft-v2";

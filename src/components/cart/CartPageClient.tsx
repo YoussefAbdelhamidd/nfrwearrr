@@ -25,7 +25,7 @@ export function CartPageClient({ featured }: { featured: Product[] }) {
       totals({
         subtotal,
         shippingMethod: "standard",
-        paymentMethod: "card",
+        paymentMethod: "cod",
         promo,
       }),
     [promo, subtotal],

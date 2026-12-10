@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { getCurrentUser } from "@/lib/session";
+import { getCurrentUser, readToken } from "@/lib/session";
 
 /**
  * Account pages need a session. `src/proxy.ts` redirects visitors with no
  * cookie to /login?next=<path>; this layout also rejects a cookie the server
- * no longer accepts, so no account content renders for signed-out visitors.
+ * no longer accepts and clears it via `/api/auth/clear` so login cannot loop.
  */
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -17,6 +17,12 @@ export default function AccountLayout({ children }: { children: React.ReactNode 
 
 async function AccountGate({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
-  if (!user) redirect("/login?next=%2Faccount");
+  if (!user) {
+    const token = await readToken();
+    if (token) {
+      redirect("/api/auth/clear?next=/account");
+    }
+    redirect("/login?next=%2Faccount");
+  }
   return <>{children}</>;
 }

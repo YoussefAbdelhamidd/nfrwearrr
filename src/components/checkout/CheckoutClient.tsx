@@ -24,20 +24,65 @@ import {
   type PaymentMethodId,
 } from "@/lib/checkout";
 import { cn } from "@/lib/cn";
+import { INSTAPAY_DESTINATION, WHATSAPP_NUMBER } from "@/lib/payments";
 
 type Step = 1 | 2 | 3 | 4;
 
-function loadDraft(): CheckoutDraft {
-  try {
-    const raw = sessionStorage.getItem(CHECKOUT_STORAGE_KEY);
-    if (!raw) return emptyCheckoutDraft();
-    return { ...emptyCheckoutDraft(), ...(JSON.parse(raw) as CheckoutDraft) };
-  } catch {
-    return emptyCheckoutDraft();
-  }
+export type CheckoutUser = {
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+};
+
+function splitName(name: string | null | undefined) {
+  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return { firstName: "", lastName: "" };
+  return {
+    firstName: parts[0] ?? "",
+    lastName: parts.slice(1).join(" "),
+  };
 }
 
-export function CheckoutClient() {
+function loadDraft(user: CheckoutUser | null): CheckoutDraft {
+  const base = emptyCheckoutDraft();
+  try {
+    const raw = sessionStorage.getItem(CHECKOUT_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<CheckoutDraft>;
+      const merged = { ...base, ...parsed };
+      // Migrate old drafts that still had card/wallet.
+      if (merged.paymentMethod !== "cod" && merged.paymentMethod !== "instapay") {
+        merged.paymentMethod = "cod";
+      }
+      if (user) {
+        merged.guest = false;
+        if (!merged.email && user.email) merged.email = user.email;
+        if (!merged.phone && user.phone) merged.phone = user.phone;
+        if (!merged.firstName && user.name) {
+          const names = splitName(user.name);
+          merged.firstName = names.firstName;
+          merged.lastName = names.lastName;
+        }
+      }
+      return merged;
+    }
+  } catch {
+    /* fall through */
+  }
+
+  if (!user) return base;
+  const names = splitName(user.name);
+  return {
+    ...base,
+    guest: false,
+    email: user.email ?? "",
+    phone: user.phone ?? "",
+    firstName: names.firstName,
+    lastName: names.lastName,
+  };
+}
+
+export function CheckoutClient({ user }: { user: CheckoutUser | null }) {
   const router = useRouter();
   const { items, clearCart, itemKey, updateQuantity, removeItem } = useCart();
   const [step, setStep] = useState<Step>(1);
@@ -51,9 +96,9 @@ export function CheckoutClient() {
   const idempotencyKey = useRef<string | null>(null);
 
   useEffect(() => {
-    setDraft(loadDraft());
+    setDraft(loadDraft(user));
     setHydrated(true);
-  }, []);
+  }, [user]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -148,15 +193,6 @@ export function CheckoutClient() {
     setPayError(false);
     if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID();
 
-    // Card path is provider-agnostic UI only until Kashier is wired.
-    if (draft.paymentMethod === "card") {
-      setBusy(false);
-      setPayError(true);
-      setStep(3);
-      router.replace("/checkout/failed");
-      return;
-    }
-
     const result = await placeOrder({
       items: items.map((item) => ({
         variantId: item.variantId,
@@ -174,7 +210,7 @@ export function CheckoutClient() {
         country_code: "EG",
       },
       email: draft.email,
-      paymentMethod: draft.paymentMethod === "cod" ? "cod" : "instapay",
+      paymentMethod: draft.paymentMethod,
       idempotencyKey: idempotencyKey.current,
       promoCode: draft.promo,
       attribution: readAttribution(),
@@ -201,6 +237,8 @@ export function CheckoutClient() {
       city: draft.city,
       method: draft.paymentMethod,
     });
+    if (result.whatsappUrl) params.set("wa", result.whatsappUrl);
+    if (result.instapayDestination) params.set("instapay", result.instapayDestination);
     router.push(`/checkout/success?${params.toString()}`);
   }
 
@@ -208,13 +246,10 @@ export function CheckoutClient() {
     <CheckoutChrome step={step}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12">
         <div className="min-w-0">
-          {payError && step === 3 ? (
+          {payError && message ? (
             <div className="mb-6 border border-fg-1 bg-white px-4 py-4 text-black shadow-[var(--glow-btn)]">
-              <p className="nfr-label">Payment failed</p>
-              <p className="mt-2 text-sm">
-                {message ||
-                  "Your card was declined by the issuer. You haven’t been charged — your bag and details are saved."}
-              </p>
+              <p className="nfr-label">Checkout issue</p>
+              <p className="mt-2 text-sm">{message}</p>
             </div>
           ) : null}
 
@@ -245,9 +280,7 @@ export function CheckoutClient() {
                   value={
                     draft.paymentMethod === "cod"
                       ? `Cash on delivery · +${money(COD_FEE, currency)}`
-                      : draft.paymentMethod === "wallet"
-                        ? "Mobile wallet"
-                        : "Credit / debit card"
+                      : "InstaPay · send proof on WhatsApp"
                   }
                   onChange={() => setStep(3)}
                 />
@@ -259,6 +292,7 @@ export function CheckoutClient() {
             <InformationStep
               draft={draft}
               patch={patch}
+              user={user}
               onContinue={() => {
                 if (!draft.email || !draft.firstName || !draft.lastName || !draft.line1 || !draft.phone) {
                   setMessage("Complete contact and shipping address to continue.");
@@ -285,16 +319,11 @@ export function CheckoutClient() {
             <PaymentStep
               draft={draft}
               patch={patch}
-              payError={payError}
               onBack={() => setStep(2)}
               onContinue={() => {
                 setPayError(false);
                 setMessage(null);
                 setStep(4);
-              }}
-              onCodInstead={() => {
-                patch({ paymentMethod: "cod" });
-                setPayError(false);
               }}
             />
           ) : null}
@@ -347,58 +376,51 @@ function SummaryRow({
 function InformationStep({
   draft,
   patch,
+  user,
   onContinue,
   message,
 }: {
   draft: CheckoutDraft;
   patch: (p: Partial<CheckoutDraft>) => void;
+  user: CheckoutUser | null;
   onContinue: () => void;
   message: string | null;
 }) {
   return (
     <div>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-3">
-        {["Mobile wallet", "Apple Pay*", "Google Pay*"].map((label) => (
+      {user ? (
+        <div className="border border-line px-4 py-4">
+          <p className="nfr-label text-fg-1">Signed in</p>
+          <p className="mt-2 text-sm text-fg-2">
+            {user.name || user.email || user.phone || "Your account"}
+            {user.email ? ` · ${user.email}` : ""}
+          </p>
+          <p className="mt-1 text-[12px] text-fg-3">
+            Your order will be attached to this account. No need to log in again.
+          </p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
           <button
-            key={label}
             type="button"
-            disabled
-            className="min-h-12 border border-line-strong nfr-label text-fg-disabled"
-            title="Coming soon"
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
-        {(
-          [
-            [true, "Check out as guest"],
-            [false, "Log in"],
-          ] as const
-        ).map(([guest, label]) => (
-          <button
-            key={label}
-            type="button"
-            onClick={() => {
-              if (!guest) {
-                window.location.href = "/login?next=/checkout";
-                return;
-              }
-              patch({ guest });
-            }}
+            onClick={() => patch({ guest: true })}
             className={cn(
               "min-h-14 border px-4 text-left nfr-label",
-              draft.guest === guest
+              draft.guest
                 ? "border-fg-1 shadow-[var(--glow-outline)]"
                 : "border-line-strong text-fg-2",
             )}
           >
-            {label}
+            Check out as guest
           </button>
-        ))}
-      </div>
+          <a
+            href="/login?next=/checkout"
+            className="flex min-h-14 items-center border border-line-strong px-4 nfr-label text-fg-2 hover:border-fg-1 hover:text-fg-1"
+          >
+            Log in for faster checkout
+          </a>
+        </div>
+      )}
 
       <div className="mt-8 space-y-4">
         <p className="nfr-label text-fg-1">Contact</p>
@@ -586,34 +608,25 @@ function ShippingStep({
 function PaymentStep({
   draft,
   patch,
-  payError,
   onBack,
   onContinue,
-  onCodInstead,
 }: {
   draft: CheckoutDraft;
   patch: (p: Partial<CheckoutDraft>) => void;
-  payError: boolean;
   onBack: () => void;
   onContinue: () => void;
-  onCodInstead: () => void;
 }) {
   const methods: { id: PaymentMethodId; title: string; detail: string; badge?: string }[] = [
-    {
-      id: "card",
-      title: "Credit / debit card",
-      detail: "Visa · Mastercard · Meeza",
-    },
-    {
-      id: "wallet",
-      title: "Mobile wallet",
-      detail: "Redirects to the provider’s wallet screen",
-    },
     {
       id: "cod",
       title: "Cash on delivery",
       detail: "Pay the courier when it arrives",
       badge: `+ ${money(COD_FEE)}`,
+    },
+    {
+      id: "instapay",
+      title: "InstaPay",
+      detail: "Transfer now, then send proof on WhatsApp",
     },
   ];
 
@@ -642,69 +655,35 @@ function PaymentStep({
               ) : null}
             </button>
 
-            {draft.paymentMethod === "card" && method.id === "card" ? (
-              <div className="mt-3 space-y-3 border border-dashed border-line-strong p-4">
-                <p className="nfr-label text-fg-3">
-                  Hosted card form · provider iframe slot
-                </p>
-                {payError ? (
-                  <p className="border border-fg-1 bg-white px-3 py-2 text-sm text-black">
-                    Error — Your card was declined. Try another card or method.
-                  </p>
-                ) : null}
-                <Input placeholder="Card number" disabled className="opacity-70" />
-                <div className="grid grid-cols-2 gap-3">
-                  <Input placeholder="MM / YY" disabled className="opacity-70" />
-                  <Input placeholder="CVC" disabled className="opacity-70" />
-                </div>
-                <Input
-                  placeholder="Name on card"
-                  value={draft.cardName}
-                  onChange={(e) => patch({ cardName: e.target.value })}
-                />
-                <p className="text-[11px] text-fg-disabled">
-                  Rendered by the payment provider so card data never touches NFR. Designed
-                  with Kashier in mind.
-                </p>
-              </div>
-            ) : null}
-
             {draft.paymentMethod === "cod" && method.id === "cod" ? (
               <div className="mt-3 border border-line p-4 text-sm text-fg-2">
                 <p className="nfr-label text-fg-1">How cash on delivery works</p>
                 <ul className="mt-3 list-disc space-y-1 pl-5">
-                  <li>COD fee {money(COD_FEE)} (placeholder) is added to total.</li>
+                  <li>COD fee {money(COD_FEE)} is added to total.</li>
                   <li>Exact change is appreciated.</li>
-                  <li>Phone confirmation required before dispatch.</li>
-                  <li>Available in Cairo, Giza, and Alexandria; orders up to EGP 8,000.</li>
-                  <li>Repeated refusals can disable COD.</li>
+                  <li>We may confirm by phone before dispatch.</li>
                 </ul>
+              </div>
+            ) : null}
+
+            {draft.paymentMethod === "instapay" && method.id === "instapay" ? (
+              <div className="mt-3 border border-line p-4 text-sm text-fg-2">
+                <p className="nfr-label text-fg-1">How InstaPay works</p>
+                <ol className="mt-3 list-decimal space-y-2 pl-5">
+                  <li>
+                    Place the order, then transfer the total to{" "}
+                    <span className="text-fg-1">{INSTAPAY_DESTINATION}</span>.
+                  </li>
+                  <li>
+                    Send the transfer screenshot on WhatsApp
+                    {WHATSAPP_NUMBER ? ` (${WHATSAPP_NUMBER})` : ""} with your order number.
+                  </li>
+                  <li>We mark the payment paid after we check it — then we confirm and ship.</li>
+                </ol>
               </div>
             ) : null}
           </div>
         ))}
-      </div>
-
-      <div className="mt-8">
-        <p className="nfr-label text-fg-1">Billing address</p>
-        <div className="mt-3 space-y-2">
-          <label className="flex items-center gap-3 text-sm text-fg-2">
-            <input
-              type="radio"
-              checked={draft.billingSame}
-              onChange={() => patch({ billingSame: true })}
-            />
-            Same as shipping address
-          </label>
-          <label className="flex items-center gap-3 text-sm text-fg-2">
-            <input
-              type="radio"
-              checked={!draft.billingSame}
-              onChange={() => patch({ billingSame: false })}
-            />
-            Use a different billing address
-          </label>
-        </div>
       </div>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
@@ -712,13 +691,8 @@ function PaymentStep({
           ← Return to shipping
         </button>
         <div className="flex flex-wrap gap-3">
-          {payError ? (
-            <Button type="button" variant="secondary" onClick={onCodInstead}>
-              Pay on delivery instead
-            </Button>
-          ) : null}
           <Button type="button" onClick={onContinue}>
-            {payError ? "Try again" : "Review order"}
+            Review order
           </Button>
         </div>
       </div>
@@ -838,10 +812,12 @@ function ReviewStep({
       >
         {paymentMethod === "cod"
           ? `Place order — pay on delivery · ${totalLabel}`
-          : `Place order — ${totalLabel}`}
+          : `Place order — InstaPay · ${totalLabel}`}
       </Button>
       <p className="mt-3 text-[12px] text-fg-3">
-        You won’t be charged until you place your order.
+        {paymentMethod === "instapay"
+          ? "After placing, transfer via InstaPay and send the screenshot on WhatsApp."
+          : "You’ll pay the courier when the order arrives."}
       </p>
       <button type="button" className="mt-6 nfr-label text-fg-2 hover:text-fg-1" onClick={onBack}>
         ← Return to payment

@@ -7,6 +7,11 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
+import {
+  INSTAPAY_DESTINATION,
+  paymentMethodLabel,
+  whatsappProofUrl,
+} from "@/lib/payments";
 
 export default function CheckoutSuccessPage() {
   return (
@@ -23,6 +28,9 @@ function SuccessContent() {
   const email = params.get("email") || "your email";
   const city = params.get("city") || "Egypt";
   const method = params.get("method") || "cod";
+  const instapay = params.get("instapay") || INSTAPAY_DESTINATION;
+  const wa = params.get("wa") || whatsappProofUrl(order);
+  const isInstapay = method === "instapay";
   const [password, setPassword] = useState("");
   const masked =
     email.includes("@")
@@ -33,8 +41,8 @@ function SuccessContent() {
     <div className="relative min-h-screen overflow-hidden bg-ink-1000">
       <header className="border-b border-line">
         <div className="mx-auto flex h-16 max-w-[var(--content-max)] items-center justify-between px-[var(--gutter)]">
-          <Link href="/cart" className="nfr-label text-fg-2 hover:text-fg-1">
-            ← Back to bag
+          <Link href="/shop" className="nfr-label text-fg-2 hover:text-fg-1">
+            ← Continue shopping
           </Link>
           <BrandMark size={22} />
           <p className="inline-flex items-center gap-2 nfr-label text-fg-2">
@@ -48,10 +56,10 @@ function SuccessContent() {
         <span className="inline-flex size-14 items-center justify-center rounded-full border border-fg-1 text-fg-1 shadow-[var(--glow-sm)]">
           <Icon name="check" />
         </span>
-        <p className="nfr-label mt-6 text-fg-3">Order confirmed</p>
+        <p className="nfr-label mt-6 text-fg-3">Order placed</p>
         <h1 className="font-display nfr-display-m mt-3 text-glow">You&apos;re in.</h1>
         <p className="mt-4 text-sm text-fg-2">
-          Order #{order} is confirmed. A receipt is on its way to {masked}.
+          Order #{order} is saved. A receipt is on its way to {masked}.
         </p>
 
         <div className="mt-10 grid gap-6 border border-line p-6 text-left sm:grid-cols-3">
@@ -61,21 +69,65 @@ function SuccessContent() {
           </div>
           <div>
             <p className="nfr-label text-fg-3">Shipping to</p>
-            <p className="mt-2 text-sm text-fg-1">
-              {city}, EG
-            </p>
+            <p className="mt-2 text-sm text-fg-1">{city}, EG</p>
           </div>
           <div>
-            <p className="nfr-label text-fg-3">Paid with</p>
-            <p className="mt-2 text-sm text-fg-1">
-              {method === "cod"
-                ? "Cash on delivery"
-                : method === "wallet"
-                  ? "Mobile wallet"
-                  : "Card"}
-            </p>
+            <p className="nfr-label text-fg-3">Payment</p>
+            <p className="mt-2 text-sm text-fg-1">{paymentMethodLabel(method)}</p>
           </div>
         </div>
+
+        {isInstapay ? (
+          <div className="mt-8 border border-fg-1 p-6 text-left">
+            <p className="nfr-label text-fg-1">Next: pay with InstaPay</p>
+            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-fg-2">
+              <li>
+                Transfer the order total to{" "}
+                <span className="text-fg-1">{instapay}</span>.
+              </li>
+              <li>
+                Open WhatsApp and send the transfer screenshot with order{" "}
+                <span className="text-fg-1">#{order}</span>.
+              </li>
+              <li>We mark it paid after checking — then we confirm and ship.</li>
+            </ol>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a
+                href={wa}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex min-h-12 items-center justify-center border border-white bg-white px-6 text-[12px] font-semibold uppercase tracking-[0.16em] text-black"
+              >
+                Send proof on WhatsApp
+              </a>
+              <Button
+                href={
+                  token
+                    ? `/track?token=${encodeURIComponent(token)}`
+                    : `/track?order=${encodeURIComponent(order)}`
+                }
+                variant="secondary"
+              >
+                Track order
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Button
+              href={
+                token
+                  ? `/track?token=${encodeURIComponent(token)}`
+                  : `/track?order=${encodeURIComponent(order)}`
+              }
+            >
+              Track order
+            </Button>
+            <Button href="/shop" variant="secondary">
+              Continue shopping
+            </Button>
+          </div>
+        )}
 
         <div className="mt-8 border border-line p-6 text-left">
           <p className="nfr-label text-fg-1">Guest? Save your details</p>
@@ -94,21 +146,6 @@ function SuccessContent() {
               Create account
             </Button>
           </div>
-        </div>
-
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          <Button
-            href={
-              token
-                ? `/track?token=${encodeURIComponent(token)}`
-                : `/track?order=${encodeURIComponent(order)}`
-            }
-          >
-            Track order
-          </Button>
-          <Button href="/shop" variant="secondary">
-            Continue shopping
-          </Button>
         </div>
       </div>
     </div>
