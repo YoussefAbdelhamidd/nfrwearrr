@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { HeroEye } from "@/components/ui/HeroEye";
 import { cn } from "@/lib/cn";
 
 type Crumb = { label: string; href?: string };
@@ -22,6 +23,7 @@ export function ContentHero({
 }) {
   return (
     <div className={cn("relative overflow-hidden", className)}>
+      <HeroEye placement="page" />
       <div
         className={cn(
           "relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pt-8 md:pt-10",

@@ -16,7 +16,7 @@ export default function NotFound() {
             src="/brand/eye-of-horus.svg"
             alt=""
             width={176}
-            height={160}
+            height={107}
             className="w-[clamp(60px,12.2vw,176px)]"
             style={{ filter: "var(--eye-filter)" }}
             unoptimized

@@ -4,6 +4,7 @@ import { assets } from "@/data/assets";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { Button } from "@/components/ui/Button";
 import { SmokeBand } from "@/components/ui/Atmosphere";
+import { HeroEye } from "@/components/ui/HeroEye";
 
 export const metadata: Metadata = {
   title: "About",
@@ -51,6 +52,7 @@ export default function AboutPage() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-ink-1000/55 to-ink-1000/30" />
         <SmokeBand className="bottom-0 left-0 right-0 !absolute" />
+        <HeroEye placement="page" priority />
         <div className="relative z-10 mx-auto flex min-h-[70vh] max-w-[var(--content-max)] flex-col justify-end px-[var(--gutter)] pb-16 pt-28">
           <p className="nfr-label text-fg-3">About NFR</p>
           <h1 className="font-display nfr-display-l mt-4 max-w-[14ch] text-glow">

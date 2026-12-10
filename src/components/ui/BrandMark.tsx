@@ -14,20 +14,26 @@ export function BrandMark({
   className,
   withWordmark = true,
   href = "/",
-  size = 28,
+  size = 36,
 }: Props) {
   const mark = (
-    <span className={cn("inline-flex items-center gap-2.5 text-fg-1", className)}>
+    <span className={cn("inline-flex items-center gap-3 text-fg-1", className)}>
       {withWordmark ? (
-        <span className="font-display text-[22px] leading-none tracking-[0.06em] md:text-[26px]">
-          NFR
-        </span>
+        <>
+          <span className="font-display text-[22px] leading-none tracking-[0.06em] md:text-[26px]">
+            NFR
+          </span>
+          <span
+            className="h-[1.05em] w-px shrink-0 bg-fg-1/55"
+            aria-hidden
+          />
+        </>
       ) : null}
       <Image
         src="/brand/eye-of-horus.svg"
         alt=""
         width={size}
-        height={Math.round(size * 0.77)}
+        height={Math.round(size * 0.61)}
         className="nfr-eye shrink-0"
         style={{ filter: "var(--eye-filter)" }}
         unoptimized

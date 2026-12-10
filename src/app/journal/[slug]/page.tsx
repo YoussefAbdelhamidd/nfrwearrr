@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { BrandMark } from "@/components/ui/BrandMark";
+import { HeroEye } from "@/components/ui/HeroEye";
 import { Icon } from "@/components/ui/Icon";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { getArticle, getArticles, getProducts } from "@/lib/catalog-data";
@@ -54,6 +55,7 @@ async function Article({ params }: Props) {
           sizes="100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-transparent to-transparent" />
+        <HeroEye placement="page" priority />
       </div>
 
       <div className="mx-auto max-w-[680px] px-[var(--gutter)] pt-10">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { CollectionSummary, Product } from "@/lib/catalog";
 import { Button } from "@/components/ui/Button";
+import { HeroEye } from "@/components/ui/HeroEye";
 import { Icon } from "@/components/ui/Icon";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { cn } from "@/lib/cn";
@@ -352,6 +353,7 @@ export function ShopClient({
           />
           <div className="absolute inset-0 bg-gradient-to-r from-ink-1000/60 via-ink-1000/10 to-transparent" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-1000/90 via-ink-1000/10 to-ink-1000/30" />
+          <HeroEye placement="page" priority />
           <div className="relative z-10 mx-auto flex w-full max-w-[var(--content-max)] flex-col justify-end px-[var(--gutter)] pb-10 pt-24 md:pb-14">
             <Breadcrumbs items={crumb} />
             {eyebrow ? <p className="nfr-label mt-4 text-fg-1">{eyebrow}</p> : null}
@@ -367,8 +369,9 @@ export function ShopClient({
           </div>
         </section>
       ) : (
-        <section>
-          <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-6 pt-10 md:pb-8 md:pt-12">
+        <section className="relative overflow-hidden">
+          <HeroEye placement="page" />
+          <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-6 pt-10 md:pb-8 md:pt-12">
             <Breadcrumbs items={crumb} />
             <h1 className="font-display nfr-display-m mt-6 text-glow">{heading}</h1>
             {description ? (
@@ -880,7 +883,7 @@ function EmptyState({ onClear }: { onClear: () => void }) {
         src="/brand/eye-of-horus.svg"
         alt=""
         width={72}
-        height={56}
+        height={44}
         className="opacity-90"
         style={{ filter: "var(--eye-filter)" }}
         unoptimized

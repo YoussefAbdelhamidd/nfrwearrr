@@ -1,56 +1,63 @@
 /**
- * Round 2 monochrome brand assets: neon-white photography on black (static JPGs
- * from the design pack) plus the Eye of Horus mark and smoke/grain textures.
- * Files live in /public/images and /public/brand. No other photography.
+ * Round 2 monochrome brand assets: WebP product/lifestyle photography
+ * plus the Eye of Horus mark and smoke/grain textures.
+ * Files live in /public/images and /public/brand.
  */
 export const assets = {
   brand: {
-    eye: { src: "/brand/eye-of-horus.svg", alt: "", width: 650, height: 500 },
+    eye: { src: "/brand/eye-of-horus.svg", alt: "", width: 583, height: 356 },
+    /** Textured metallic Eye of Horus for hero layering (WebP + alpha). */
+    heroEye: {
+      src: "/brand/hero-horus-eye.webp",
+      alt: "",
+      width: 1024,
+      height: 512,
+    },
     /** smoke.jpg is 1280x720: swap in a hi-res file here (and in globals.css --smoke-url). */
     smoke: { src: "/brand/smoke.jpg", alt: "", width: 1280, height: 720 },
   },
   photos: {
     heroHoodie: {
-      src: "/images/hero-hoodie.jpg",
-      alt: "Black hoodie floating in thick white smoke on a black background",
-      width: 1280,
-      height: 720,
+      src: "/images/hero-hoodie.webp",
+      alt: "Black NFR hoodie floating against black with rim light",
+      width: 1024,
+      height: 1024,
     },
     model1: {
-      src: "/images/model-1.jpg",
-      alt: "Man in a black hoodie with the hood up, face half in shadow, in thick smoke",
-      width: 1152,
-      height: 864,
+      src: "/images/model-1.webp",
+      alt: "Man looking over his shoulder in a black hoodie with Eye of Horus on the hood",
+      width: 819,
+      height: 1024,
     },
     model2: {
-      src: "/images/model-2.jpg",
-      alt: "Man from behind in a black hood under a single spotlight and smoke",
-      width: 864,
-      height: 1152,
+      src: "/images/model-2.webp",
+      alt: "Silhouette in hoodie and sweatpants backlit by smoke",
+      width: 655,
+      height: 819,
     },
     hoodieBlack: {
-      src: "/images/p-hoodie-black.jpg",
-      alt: "Black oversized hoodie under a hard spotlight with smoke at the base",
-      width: 864,
-      height: 1152,
+      src: "/images/p-hoodie-black.webp",
+      alt: "Black oversized NFR hoodie on black",
+      width: 819,
+      height: 1024,
     },
     hoodieGrey: {
-      src: "/images/p-hoodie-grey.jpg",
-      alt: "Charcoal grey oversized hoodie spotlit in smoke",
-      width: 864,
-      height: 1152,
+      src: "/images/p-hoodie-grey.webp",
+      alt: "Charcoal grey oversized NFR hoodie on black",
+      width: 655,
+      height: 819,
     },
     pantsBlack: {
-      src: "/images/p-pants-black.jpg",
-      alt: "Black jogger sweatpants spotlit with smoke at the ankles",
-      width: 864,
-      height: 1152,
+      src: "/images/p-pants-black.webp",
+      alt: "Black NFR sweatpants on black",
+      width: 819,
+      height: 1024,
     },
     pantsGrey: {
-      src: "/images/p-pants-grey.jpg",
-      alt: "Grey jogger sweatpants floating in fog under a spotlight",
-      width: 864,
-      height: 1152,
+      src: "/images/p-pants-grey.webp",
+      alt: "Grey NFR sweatpants on black",
+      width: 819,
+      height: 1024,
     },
     teeBlack: {
       src: "/images/p-tee-black.jpg",
@@ -59,16 +66,16 @@ export const assets = {
       height: 1152,
     },
     sleeve: {
-      src: "/images/detail-sleeve.jpg",
-      alt: "Close-up of a black hoodie sleeve with wisps of smoke",
-      width: 1024,
-      height: 1024,
+      src: "/images/detail-nfr-patch.webp",
+      alt: "Close-up of embroidered NFR patch on black fabric",
+      width: 819,
+      height: 819,
     },
     fabric1: {
-      src: "/images/fabric-1.jpg",
-      alt: "Macro of heavyweight black fleece with a seam and smoke",
-      width: 1152,
-      height: 864,
+      src: "/images/detail-nfr-patch.webp",
+      alt: "Embroidered NFR patch on heavyweight black fleece",
+      width: 819,
+      height: 819,
     },
     fabric2: {
       src: "/images/fabric-2.jpg",

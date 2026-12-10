@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { assets } from "@/data/assets";
 import { SmokeBand } from "@/components/ui/Atmosphere";
+import { HeroEye } from "@/components/ui/HeroEye";
 import { cn } from "@/lib/cn";
 
 export function AuthShell({
@@ -42,7 +43,8 @@ export function AuthShell({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-ink-1000/25 to-transparent" />
         <SmokeBand className="bottom-0 left-0 right-0 !absolute" />
-        <div className="absolute inset-x-0 bottom-0 p-10 xl:p-14">
+        <HeroEye placement="page" className="!right-[-10%] !opacity-[0.32]" priority />
+        <div className="absolute inset-x-0 bottom-0 z-10 p-10 xl:p-14">
           <p className="nfr-label text-fg-1">NFR Members</p>
           <p className="font-display mt-4 max-w-[7em] text-[clamp(44px,5.3vw,78px)] leading-[0.95] text-glow">
             Join the inner circle

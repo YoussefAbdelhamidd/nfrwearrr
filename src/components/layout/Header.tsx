@@ -58,7 +58,7 @@ export function Header({ user = null }: { user?: AuthUser | null }) {
       >
         {/* Desktop */}
         <div className="relative mx-auto hidden h-[72px] max-w-[var(--content-max)] items-center justify-between px-[var(--gutter)] lg:flex">
-          <BrandMark size={26} />
+          <BrandMark size={40} />
 
           <nav className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-8 xl:gap-10" aria-label="Primary">
             {primaryNav.map((item) => {
@@ -144,17 +144,24 @@ export function Header({ user = null }: { user?: AuthUser | null }) {
           </div>
         </div>
 
-        {/* Mobile */}
-        <div className="mx-auto flex h-16 max-w-[var(--content-max)] items-center justify-between px-4 lg:hidden">
-          <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setMenuOpen(true)}
-              className="flex h-11 w-11 items-center justify-center text-fg-1 focus-ring"
-              aria-label="Open menu"
-            >
-              <Icon name="menu" />
-            </button>
+        {/* Mobile — menu | centered mark | search · account · bag */}
+        <div className="relative mx-auto flex h-16 max-w-[var(--content-max)] items-center justify-between px-4 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setMenuOpen(true)}
+            className="relative z-10 flex h-11 w-11 items-center justify-center text-fg-1 focus-ring"
+            aria-label="Open menu"
+          >
+            <Icon name="menu" />
+          </button>
+
+          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+            <div className="pointer-events-auto">
+              <BrandMark size={34} />
+            </div>
+          </div>
+
+          <div className="relative z-10 flex items-center gap-0.5">
             <button
               type="button"
               onClick={openSearch}
@@ -163,11 +170,6 @@ export function Header({ user = null }: { user?: AuthUser | null }) {
             >
               <Icon name="search" />
             </button>
-          </div>
-
-          <BrandMark size={22} />
-
-          <div className="flex items-center gap-1">
             <Link
               href={accountHref}
               className="flex h-11 w-11 items-center justify-center text-fg-1 focus-ring"

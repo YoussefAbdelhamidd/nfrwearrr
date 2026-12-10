@@ -6,6 +6,7 @@ import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { fallbackCollections, presentCollection } from "@/data/collections";
 import { assets } from "@/data/assets";
+import { HeroEye } from "@/components/ui/HeroEye";
 import { getCollectionProducts, getCollections } from "@/lib/catalog-data";
 import type { CollectionSummary } from "@/lib/catalog";
 
@@ -58,6 +59,7 @@ async function CollectionsIndex({
 
   return (
     <div className="relative overflow-hidden">
+      <HeroEye placement="page" />
       <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-16 pt-10 md:pt-12">
         <nav aria-label="Breadcrumb" className="nfr-label text-fg-3">
           <ol className="flex gap-2">

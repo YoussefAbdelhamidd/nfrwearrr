@@ -6,6 +6,7 @@ import { assets } from "@/data/assets";
 import { getProducts } from "@/lib/catalog-data";
 import { Button } from "@/components/ui/Button";
 import { SmokeBand } from "@/components/ui/Atmosphere";
+import { HeroEye } from "@/components/ui/HeroEye";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { NewsletterBand } from "@/components/home/NewsletterBand";
@@ -40,46 +41,54 @@ const editorialBlocks = [
 export default function HomePage() {
   return (
     <>
-      {/* Hero — full-bleed, brand first */}
-      <section className="relative min-h-[calc(100svh-100px)] overflow-hidden border-b border-line md:min-h-[min(92vh,820px)]">
-        <div className="absolute inset-0">
-          <Image
-            src={assets.photos.heroHoodie.src}
-            alt={assets.photos.heroHoodie.alt}
-            fill
-            priority
-            quality={92}
-            className="object-cover object-[64%_center] md:object-[60%_center]"
-            sizes="100vw"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink-1000/80 via-ink-1000/40 to-transparent md:from-ink-1000 md:via-ink-1000/55" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-transparent to-ink-1000/40" />
-          <SmokeBand className="bottom-0 left-0 right-0 !absolute" />
+      {/* Hero — layered: smoke → Horus eye → hoodie → copy */}
+      <section className="relative overflow-hidden border-b border-line bg-ink-1000 md:min-h-[min(92vh,820px)]">
+        <div className="absolute inset-0" aria-hidden>
+          <SmokeBand className="bottom-0 left-0 right-0 !absolute !h-[55%] !opacity-55 md:!h-[62%] md:!opacity-65" />
+          <HeroEye placement="home" priority />
+
+          {/* Mobile: hoodie mid-right; desktop: centered */}
+          <div className="pointer-events-none absolute right-[-22%] top-[8%] z-[2] w-[min(88vw,380px)] md:left-[58%] md:right-auto md:top-1/2 md:w-[min(58vw,860px)] md:-translate-x-1/2 md:-translate-y-[46%]">
+            <Image
+              src={assets.photos.heroHoodie.src}
+              alt={assets.photos.heroHoodie.alt}
+              width={assets.photos.heroHoodie.width}
+              height={assets.photos.heroHoodie.height}
+              priority
+              quality={92}
+              className="h-auto w-full select-none drop-shadow-[0_0_48px_rgba(255,255,255,0.12)]"
+              sizes="(max-width:768px) 88vw, 58vw"
+            />
+          </div>
+
+          {/* Soft left wash for copy */}
+          <div className="absolute inset-y-0 left-0 z-[3] w-[70%] bg-gradient-to-r from-ink-1000 via-ink-1000/65 to-transparent md:w-[52%] md:from-ink-1000/95 md:via-ink-1000/35" />
+          <div className="absolute inset-x-0 bottom-0 z-[3] h-20 bg-gradient-to-t from-ink-1000 to-transparent md:h-36" />
         </div>
 
-        <div className="relative z-10 mx-auto flex min-h-[calc(100svh-100px)] max-w-[var(--content-max)] flex-col justify-between px-[var(--gutter)] pb-8 pt-10 md:min-h-[min(92vh,820px)] md:justify-center md:pb-24 md:pt-20">
-          <div>
-          <p className="animate-fade-up nfr-label text-fg-2">NFR Streetwear</p>
-          <h1 className="animate-fade-up font-display nfr-display-xl mt-4 max-w-[14ch] text-glow">
-            Made to dominate
-          </h1>
-          <p
-            className="animate-fade-up mt-5 max-w-md text-[13px] font-semibold uppercase tracking-[0.18em] text-fg-2 md:text-[14px]"
-            style={{ animationDelay: "80ms" }}
-          >
-            Shadow-driven streetwear for a higher instinct.
-          </p>
-          </div>
-          <div
-            className="animate-fade-up mt-8 flex w-full flex-col gap-3 sm:flex-row"
-            style={{ animationDelay: "140ms" }}
-          >
-            <Button href="/shop" className="w-full sm:w-auto">
-              Shop the drop →
-            </Button>
-            <Button href="/collections" variant="secondary" className="w-full sm:w-auto">
-              Explore collection →
-            </Button>
+        <div className="relative z-10 mx-auto flex max-w-[var(--content-max)] flex-col justify-start px-[var(--gutter)] pb-10 pt-6 md:min-h-[min(92vh,820px)] md:justify-center md:pb-24 md:pt-20">
+          <div className="max-w-[15.5rem] md:max-w-[24rem]">
+            <p className="animate-fade-up nfr-label text-fg-2">NFR Streetwear</p>
+            <h1 className="animate-fade-up font-display mt-3 text-[clamp(40px,11vw,56px)] leading-[0.92] text-glow md:mt-4 md:text-[length:var(--display-l)] md:leading-[0.92]">
+              Made to dominate
+            </h1>
+            <p
+              className="animate-fade-up mt-4 max-w-[14rem] text-[11px] font-semibold uppercase leading-relaxed tracking-[0.16em] text-fg-2 md:mt-5 md:max-w-none md:text-[13px] md:tracking-[0.18em]"
+              style={{ animationDelay: "80ms" }}
+            >
+              Shadow-driven streetwear for a higher instinct.
+            </p>
+            <div
+              className="animate-fade-up mt-7 flex w-full max-w-[220px] flex-col gap-3 md:mt-8 md:max-w-none md:flex-row"
+              style={{ animationDelay: "140ms" }}
+            >
+              <Button href="/shop" className="w-full md:w-auto">
+                Shop the drop →
+              </Button>
+              <Button href="/collections" variant="secondary" className="w-full md:w-auto">
+                Explore collection →
+              </Button>
+            </div>
           </div>
         </div>
       </section>
@@ -114,6 +123,7 @@ export default function HomePage() {
             sizes="(max-width:1440px) 100vw, 1440px"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-ink-1000/70 via-ink-1000/10 to-ink-1000/60 md:bg-gradient-to-r md:from-ink-1000 md:via-ink-1000/45 md:to-transparent" />
+          <HeroEye placement="page" />
           <div className="relative z-10 flex min-h-[560px] flex-col justify-between p-6 md:min-h-[600px] md:justify-center md:px-12 md:py-16">
             <div>
               <p className="nfr-label text-fg-2">New collection</p>
@@ -151,7 +161,7 @@ export default function HomePage() {
                   src={assets.brand.eye.src}
                   alt=""
                   width={72}
-                  height={55}
+                  height={44}
                   className="absolute right-[16%] top-[24%] w-20 [filter:var(--eye-filter)]"
                 />
               ) : null}

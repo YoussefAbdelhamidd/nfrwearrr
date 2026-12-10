@@ -15,6 +15,7 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { Accordion } from "@/components/ui/Accordion";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
+import { HeroEye } from "@/components/ui/HeroEye";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { addToWishlist } from "@/app/actions/wishlist";
@@ -191,9 +192,10 @@ export function ProductClient({
 
       <div className="mx-auto grid max-w-[var(--content-max)] grid-cols-[minmax(0,1fr)] gap-6 px-[var(--gutter)] pb-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-10">
         {/* Gallery */}
-        <div className="relative -mx-[var(--gutter)] min-w-0 lg:hidden">
+        <div className="relative -mx-[var(--gutter)] min-w-0 overflow-hidden bg-ink-1000 lg:hidden">
+          <HeroEye placement="product" priority />
           {show3d && product.glbSrc ? (
-            <div className="relative aspect-[4/5] bg-ink-900">
+            <div className="relative z-[2] aspect-[4/5]">
               <ProductViewer3D
                 glbSrc={product.glbSrc}
                 posterSrc={image?.src}
@@ -204,7 +206,7 @@ export function ProductClient({
           ) : (
             <div
               ref={slidesRef}
-              className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              className="relative z-[2] flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
               onScroll={(e) => {
                 const el = e.currentTarget;
                 const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
@@ -217,7 +219,7 @@ export function ProductClient({
                 <button
                   key={img.src + i}
                   type="button"
-                  className="relative aspect-[4/5] w-full shrink-0 snap-center bg-ink-900"
+                  className="relative aspect-[4/5] w-full shrink-0 snap-center"
                   onClick={() => {
                     setIndex(i);
                     setZoomOpen(true);
@@ -229,7 +231,7 @@ export function ProductClient({
                     alt={img.alt}
                     fill
                     priority={i === 0}
-                    className="object-cover object-center"
+                    className="object-contain object-center mix-blend-lighten"
                     sizes="100vw"
                   />
                 </button>
@@ -298,7 +300,8 @@ export function ProductClient({
             ))}
           </div>
 
-          <div className="relative order-1 aspect-[4/5] overflow-hidden bg-ink-900 lg:order-2 lg:aspect-auto lg:min-h-[640px]">
+          <div className="relative order-1 aspect-[4/5] overflow-hidden bg-ink-1000 lg:order-2 lg:aspect-auto lg:min-h-[640px]">
+            <HeroEye placement="product" priority />
             {product.badge === "NEW" ? (
               <span className="absolute left-4 top-4 z-10">
                 <Badge>New</Badge>
@@ -334,12 +337,14 @@ export function ProductClient({
             ) : null}
 
             {show3d && product.glbSrc ? (
-              <ProductViewer3D
-                glbSrc={product.glbSrc}
-                posterSrc={image?.src}
-                alt={product.name}
-                className="h-full w-full"
-              />
+              <div className="relative z-[2] h-full w-full">
+                <ProductViewer3D
+                  glbSrc={product.glbSrc}
+                  posterSrc={image?.src}
+                  alt={product.name}
+                  className="h-full w-full"
+                />
+              </div>
             ) : image ? (
               <>
                 <Image
@@ -347,7 +352,7 @@ export function ProductClient({
                   alt={image.alt}
                   fill
                   priority
-                  className="object-cover object-center"
+                  className="z-[2] object-contain object-center mix-blend-lighten"
                   sizes="(max-width:1024px) 100vw, 55vw"
                 />
                 <button

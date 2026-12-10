@@ -57,12 +57,12 @@ export type JournalArticle = {
 };
 
 const FALLBACK_PRODUCT_IMAGE = {
-  src: "/images/p-hoodie-black.jpg",
+  src: "/images/p-hoodie-black.webp",
   alt: "NFR product",
 };
 
 const FALLBACK_JOURNAL_IMAGE = {
-  src: "/images/model-2.jpg",
+  src: "/images/model-2.webp",
   alt: "NFR journal",
 };
 
