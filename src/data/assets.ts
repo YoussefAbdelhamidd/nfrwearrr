@@ -66,10 +66,10 @@ export const assets = {
       height: 1152,
     },
     sleeve: {
-      src: "/images/detail-nfr-patch.webp",
-      alt: "Close-up of embroidered NFR patch on black fabric",
-      width: 819,
-      height: 819,
+      src: "/images/detail-sleeve.jpg",
+      alt: "Close-up of NFR sleeve cuff and heavyweight fleece",
+      width: 864,
+      height: 1152,
     },
     fabric1: {
       src: "/images/detail-nfr-patch.webp",
@@ -80,6 +80,12 @@ export const assets = {
     fabric2: {
       src: "/images/fabric-2.jpg",
       alt: "Macro of grey ribbed knit cuff and jersey in fog",
+      width: 1152,
+      height: 864,
+    },
+    fabricMacro: {
+      src: "/images/fabric-1.jpg",
+      alt: "Macro texture of black heavyweight fleece",
       width: 1152,
       height: 864,
     },

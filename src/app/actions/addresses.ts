@@ -48,6 +48,16 @@ function mapAddress(raw: ApiAddress): AccountAddress {
   };
 }
 
+export type CheckoutShippingDefaults = {
+  fullName: string;
+  phone: string;
+  line1: string;
+  line2: string;
+  city: string;
+  governorate: string;
+  postal: string;
+};
+
 export async function listAddresses(): Promise<AccountAddress[]> {
   if (UI_ONLY) return accountAddresses;
 
@@ -61,6 +71,47 @@ export async function listAddresses(): Promise<AccountAddress[]> {
     return (data.data ?? []).map(mapAddress);
   } catch {
     return [];
+  }
+}
+
+/** Default saved address fields for signed-in checkout prefills. */
+export async function getDefaultShippingAddress(): Promise<CheckoutShippingDefaults | null> {
+  if (UI_ONLY) {
+    const seed = accountAddresses.find((a) => a.isDefault) ?? accountAddresses[0];
+    if (!seed) return null;
+    return {
+      fullName: seed.name,
+      phone: seed.phone,
+      line1: seed.lines[0] ?? "",
+      line2: seed.lines[1] ?? "",
+      city: "Cairo",
+      governorate: "Cairo",
+      postal: "",
+    };
+  }
+
+  const token = await readToken();
+  if (!token) return null;
+
+  try {
+    const { data } = await apiRequest<{ data?: ApiAddress[] }>(catalogBase(), "/addresses", {
+      token,
+    });
+    const rows = data.data ?? [];
+    const preferred = rows.find((row) => row.is_default) ?? rows[0];
+    if (!preferred) return null;
+
+    return {
+      fullName: preferred.full_name?.trim() || "",
+      phone: preferred.phone?.trim() || "",
+      line1: preferred.line1?.trim() || "",
+      line2: preferred.line2?.trim() || "",
+      city: preferred.city?.trim() || "Cairo",
+      governorate: preferred.governorate?.trim() || "Cairo",
+      postal: preferred.postal_code?.trim() || preferred.area?.trim() || "",
+    };
+  } catch {
+    return null;
   }
 }
 

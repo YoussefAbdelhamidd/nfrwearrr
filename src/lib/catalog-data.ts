@@ -132,12 +132,20 @@ async function cachedArticle(slug: string) {
 
 export async function getProducts(query: CatalogQuery = {}): Promise<Product[]> {
   if (UI_ONLY) return filterStaticProducts(query);
-  return cachedProducts(query);
+  try {
+    return await cachedProducts(query);
+  } catch {
+    return filterStaticProducts(query);
+  }
 }
 
 export async function getProduct(slug: string): Promise<Product | null> {
   if (UI_ONLY) return staticProducts.find((p) => p.slug === slug) ?? null;
-  return cachedProduct(slug);
+  try {
+    return await cachedProduct(slug);
+  } catch {
+    return staticProducts.find((p) => p.slug === slug) ?? null;
+  }
 }
 
 export async function getCollections(): Promise<CollectionSummary[]> {
@@ -148,20 +156,40 @@ export async function getCollections(): Promise<CollectionSummary[]> {
       description: c.description,
     }));
   }
-  return cachedCollections();
+  try {
+    return await cachedCollections();
+  } catch {
+    return fallbackCollections.map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      description: c.description,
+    }));
+  }
 }
 
 export async function getCollectionProducts(slug: string): Promise<Product[]> {
   if (UI_ONLY) return filterStaticProducts({ collection: slug });
-  return cachedCollectionProducts(slug);
+  try {
+    return await cachedCollectionProducts(slug);
+  } catch {
+    return filterStaticProducts({ collection: slug });
+  }
 }
 
 export async function getArticles(): Promise<JournalArticle[]> {
   if (UI_ONLY) return staticArticles;
-  return cachedArticles();
+  try {
+    return await cachedArticles();
+  } catch {
+    return staticArticles;
+  }
 }
 
 export async function getArticle(slug: string): Promise<JournalArticle | null> {
   if (UI_ONLY) return staticArticles.find((a) => a.slug === slug) ?? null;
-  return cachedArticle(slug);
+  try {
+    return await cachedArticle(slug);
+  } catch {
+    return staticArticles.find((a) => a.slug === slug) ?? null;
+  }
 }

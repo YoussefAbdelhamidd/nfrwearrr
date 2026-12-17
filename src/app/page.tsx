@@ -34,7 +34,7 @@ const editorialBlocks = [
     href: "/shop",
     cta: "Shop core →",
     image: assets.photos.sleeve,
-    eye: true,
+    eye: false,
   },
 ] as const;
 

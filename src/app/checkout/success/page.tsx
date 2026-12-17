@@ -31,6 +31,7 @@ function SuccessContent() {
   const instapay = params.get("instapay") || INSTAPAY_DESTINATION;
   const wa = params.get("wa") || whatsappProofUrl(order);
   const isInstapay = method === "instapay";
+  const signedIn = params.get("signed_in") === "1";
   const [password, setPassword] = useState("");
   const masked =
     email.includes("@")
@@ -129,24 +130,36 @@ function SuccessContent() {
           </div>
         )}
 
-        <div className="mt-8 border border-line p-6 text-left">
-          <p className="nfr-label text-fg-1">Guest? Save your details</p>
-          <p className="mt-2 text-sm text-fg-3">
-            Set a password to track this order and check out faster next time.
-          </p>
-          <div className="mt-4 flex flex-col gap-3 sm:flex-row">
-            <Input
-              type="password"
-              placeholder="Create password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="flex-1"
-            />
-            <Button href="/signup" variant="secondary">
-              Create account
+        {signedIn ? (
+          <div className="mt-8 border border-line p-6 text-left">
+            <p className="nfr-label text-fg-1">Saved to your account</p>
+            <p className="mt-2 text-sm text-fg-3">
+              Track this order anytime from your account orders.
+            </p>
+            <Button href="/account/orders" variant="secondary" className="mt-4">
+              View orders
             </Button>
           </div>
-        </div>
+        ) : (
+          <div className="mt-8 border border-line p-6 text-left">
+            <p className="nfr-label text-fg-1">Guest? Save your details</p>
+            <p className="mt-2 text-sm text-fg-3">
+              Create an account to track this order and check out faster next time.
+            </p>
+            <div className="mt-4 flex flex-col gap-3 sm:flex-row">
+              <Input
+                type="password"
+                placeholder="Create password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="flex-1"
+              />
+              <Button href="/signup" variant="secondary">
+                Create account
+              </Button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

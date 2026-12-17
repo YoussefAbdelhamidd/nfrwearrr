@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { getDefaultShippingAddress } from "@/app/actions/addresses";
 import { CheckoutClient } from "@/components/checkout/CheckoutClient";
+import { CheckoutChrome } from "@/components/checkout/CheckoutChrome";
 import { getCurrentUser } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -7,8 +10,23 @@ export const metadata: Metadata = {
   description: "Secure NFR checkout.",
 };
 
-export default async function CheckoutPage() {
+export default function CheckoutPage() {
+  return (
+    <Suspense
+      fallback={
+        <CheckoutChrome step={1}>
+          <p className="text-sm text-fg-3">Loading checkout…</p>
+        </CheckoutChrome>
+      }
+    >
+      <CheckoutGate />
+    </Suspense>
+  );
+}
+
+async function CheckoutGate() {
   const user = await getCurrentUser();
+  const savedAddress = user ? await getDefaultShippingAddress() : null;
 
   return (
     <CheckoutClient
@@ -21,6 +39,7 @@ export default async function CheckoutPage() {
             }
           : null
       }
+      savedAddress={savedAddress}
     />
   );
 }

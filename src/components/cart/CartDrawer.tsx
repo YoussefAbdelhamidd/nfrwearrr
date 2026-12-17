@@ -201,13 +201,16 @@ export function CartDrawer() {
               >
                 ← Back to bag
               </button>
+              <p className="text-sm text-fg-3">
+                Guests only need a name and phone — address is for delivery.
+              </p>
               {(
                 [
-                  ["full_name", "Full name", address.full_name],
-                  ["phone", "Phone", address.phone],
-                  ["line1", "Address line", address.line1],
+                  ["full_name", "Full name *", address.full_name],
+                  ["phone", "Phone *", address.phone],
+                  ["line1", "Address line *", address.line1],
                   ["line2", "Apartment / notes", address.line2 ?? ""],
-                  ["city", "City", address.city],
+                  ["city", "City *", address.city],
                   ["area", "Area", address.area ?? ""],
                 ] as const
               ).map(([key, label, value]) => (

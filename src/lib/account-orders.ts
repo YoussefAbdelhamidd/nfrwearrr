@@ -152,7 +152,7 @@ function mapItems(order: ApiOrder): AccountOrderItem[] {
     size: item.size || "—",
     qty: Number(item.quantity ?? 1),
     unitPrice: money(item.unit_price),
-    image: "/nfr/assets/pack/product-card-1.jpg",
+    image: "/images/p-hoodie-black.webp",
     href: "/shop",
   }));
 }

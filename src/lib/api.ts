@@ -12,8 +12,21 @@
 export const TOKEN_COOKIE = "nfr_token";
 export const GUEST_CART_COOKIE = "nfr_guest_token";
 
-/** Live Laravel API (EthioDeploy). No env override. */
-export const API_ORIGIN = "https://nfr-backend.ethiodeploy.app";
+const DEFAULT_API_ORIGIN = "https://nfr-backend.ethiodeploy.app";
+
+/**
+ * Prefer `NEXT_PUBLIC_API_URL` (origin or `…/api/v1`) from env — local dev should
+ * point at `http://127.0.0.1:8000`. Falls back to the EthioDeploy host.
+ */
+function resolveApiOrigin(): string {
+  const raw =
+    process.env.NEXT_PUBLIC_API_URL?.trim() ||
+    process.env.NFR_API_ORIGIN?.trim() ||
+    DEFAULT_API_ORIGIN;
+  return raw.replace(/\/api\/v1\/?$/i, "").replace(/\/$/, "") || DEFAULT_API_ORIGIN;
+}
+
+export const API_ORIGIN = resolveApiOrigin();
 export const CATALOG_API_BASE = `${API_ORIGIN}/api/v1`;
 export const AUTH_API_BASE = `${API_ORIGIN}/api`;
 

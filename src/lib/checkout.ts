@@ -38,8 +38,8 @@ export type CheckoutDraft = {
   email: string;
   marketing: boolean;
   guest: boolean;
-  firstName: string;
-  lastName: string;
+  /** Full customer name — guests only need this + phone to continue. */
+  fullName: string;
   line1: string;
   line2: string;
   city: string;
@@ -59,8 +59,7 @@ export const emptyCheckoutDraft = (): CheckoutDraft => ({
   email: "",
   marketing: true,
   guest: true,
-  firstName: "",
-  lastName: "",
+  fullName: "",
   line1: "",
   line2: "",
   city: "Cairo",
@@ -75,6 +74,44 @@ export const emptyCheckoutDraft = (): CheckoutDraft => ({
   promo: null,
   cardName: "",
 });
+
+/** Migrate older drafts that stored first/last name separately. */
+export function normalizeCheckoutDraft(raw: Partial<CheckoutDraft> & {
+  firstName?: string;
+  lastName?: string;
+}): CheckoutDraft {
+  const base = emptyCheckoutDraft();
+  const merged = { ...base, ...raw };
+  if (!merged.fullName?.trim()) {
+    const legacy = [raw.firstName, raw.lastName].filter(Boolean).join(" ").trim();
+    if (legacy) merged.fullName = legacy;
+  }
+  if (merged.paymentMethod !== "cod" && merged.paymentMethod !== "instapay") {
+    merged.paymentMethod = "cod";
+  }
+  return {
+    ...base,
+    email: merged.email ?? "",
+    marketing: merged.marketing ?? true,
+    guest: merged.guest ?? true,
+    fullName: merged.fullName ?? "",
+    line1: merged.line1 ?? "",
+    line2: merged.line2 ?? "",
+    city: merged.city || "Cairo",
+    governorate: merged.governorate || "Cairo",
+    postal: merged.postal ?? "",
+    phone: merged.phone ?? "",
+    country: merged.country || "Egypt",
+    saveInfo: merged.saveInfo ?? false,
+    shippingMethod: merged.shippingMethod ?? "standard",
+    paymentMethod: merged.paymentMethod,
+    billingSame: merged.billingSame ?? true,
+    promo: merged.promo ?? null,
+    cardName: merged.cardName ?? "",
+  };
+}
+
+export const CHECKOUT_STORAGE_KEY = "nfr-checkout-draft-v3";
 
 export function shippingPrice(
   method: ShippingMethodId,
@@ -121,5 +158,3 @@ export const GOVERNORATES = [
   "Luxor",
   "Aswan",
 ] as const;
-
-export const CHECKOUT_STORAGE_KEY = "nfr-checkout-draft-v2";

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { placeOrder } from "@/app/actions/checkout";
+import type { CheckoutShippingDefaults } from "@/app/actions/addresses";
 import { quoteShipping } from "@/app/actions/shipping";
 import { useCart } from "@/components/cart/CartProvider";
 import { CheckoutChrome } from "@/components/checkout/CheckoutChrome";
@@ -18,6 +19,7 @@ import {
   emptyCheckoutDraft,
   GOVERNORATES,
   money,
+  normalizeCheckoutDraft,
   SHIPPING_METHODS,
   totals,
   type CheckoutDraft,
@@ -34,55 +36,70 @@ export type CheckoutUser = {
   phone: string | null;
 };
 
-function splitName(name: string | null | undefined) {
-  const parts = (name ?? "").trim().split(/\s+/).filter(Boolean);
-  if (!parts.length) return { firstName: "", lastName: "" };
-  return {
-    firstName: parts[0] ?? "",
-    lastName: parts.slice(1).join(" "),
-  };
-}
-
-function loadDraft(user: CheckoutUser | null): CheckoutDraft {
+function loadDraft(
+  user: CheckoutUser | null,
+  savedAddress: CheckoutShippingDefaults | null,
+): CheckoutDraft {
   const base = emptyCheckoutDraft();
+
   try {
     const raw = sessionStorage.getItem(CHECKOUT_STORAGE_KEY);
     if (raw) {
-      const parsed = JSON.parse(raw) as Partial<CheckoutDraft>;
-      const merged = { ...base, ...parsed };
-      // Migrate old drafts that still had card/wallet.
-      if (merged.paymentMethod !== "cod" && merged.paymentMethod !== "instapay") {
-        merged.paymentMethod = "cod";
-      }
+      const parsed = JSON.parse(raw) as Partial<CheckoutDraft> & {
+        firstName?: string;
+        lastName?: string;
+      };
+      const merged = normalizeCheckoutDraft(parsed);
       if (user) {
         merged.guest = false;
         if (!merged.email && user.email) merged.email = user.email;
         if (!merged.phone && user.phone) merged.phone = user.phone;
-        if (!merged.firstName && user.name) {
-          const names = splitName(user.name);
-          merged.firstName = names.firstName;
-          merged.lastName = names.lastName;
-        }
+        if (!merged.fullName && user.name) merged.fullName = user.name;
       }
-      return merged;
+      return applySavedAddress(merged, savedAddress);
     }
   } catch {
     /* fall through */
   }
 
-  if (!user) return base;
-  const names = splitName(user.name);
+  if (!user) return applySavedAddress(base, savedAddress);
+
+  return applySavedAddress(
+    {
+      ...base,
+      guest: false,
+      email: user.email ?? "",
+      phone: user.phone ?? "",
+      fullName: user.name ?? "",
+    },
+    savedAddress,
+  );
+}
+
+function applySavedAddress(
+  draft: CheckoutDraft,
+  savedAddress: CheckoutShippingDefaults | null,
+): CheckoutDraft {
+  if (!savedAddress) return draft;
   return {
-    ...base,
-    guest: false,
-    email: user.email ?? "",
-    phone: user.phone ?? "",
-    firstName: names.firstName,
-    lastName: names.lastName,
+    ...draft,
+    fullName: draft.fullName || savedAddress.fullName,
+    phone: draft.phone || savedAddress.phone,
+    line1: draft.line1 || savedAddress.line1,
+    line2: draft.line2 || savedAddress.line2,
+    city: draft.city || savedAddress.city || "Cairo",
+    governorate: draft.governorate || savedAddress.governorate || "Cairo",
+    postal: draft.postal || savedAddress.postal,
   };
 }
 
-export function CheckoutClient({ user }: { user: CheckoutUser | null }) {
+export function CheckoutClient({
+  user,
+  savedAddress = null,
+}: {
+  user: CheckoutUser | null;
+  savedAddress?: CheckoutShippingDefaults | null;
+}) {
   const router = useRouter();
   const { items, clearCart, itemKey, updateQuantity, removeItem } = useCart();
   const [step, setStep] = useState<Step>(1);
@@ -91,14 +108,13 @@ export function CheckoutClient({ user }: { user: CheckoutUser | null }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
-  const [payError, setPayError] = useState(false);
   const [zoneFee, setZoneFee] = useState<number | null>(null);
   const idempotencyKey = useRef<string | null>(null);
 
   useEffect(() => {
-    setDraft(loadDraft(user));
+    setDraft(loadDraft(user, savedAddress));
     setHydrated(true);
-  }, [user]);
+  }, [user, savedAddress]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -190,7 +206,6 @@ export function CheckoutClient({ user }: { user: CheckoutUser | null }) {
   async function submitOrder() {
     setBusy(true);
     setMessage(null);
-    setPayError(false);
     if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID();
 
     const result = await placeOrder({
@@ -200,7 +215,7 @@ export function CheckoutClient({ user }: { user: CheckoutUser | null }) {
         name: item.name,
       })),
       shipping: {
-        full_name: `${draft.firstName} ${draft.lastName}`.trim(),
+        full_name: draft.fullName.trim(),
         phone: draft.phone,
         line1: draft.line1,
         line2: draft.line2,
@@ -209,7 +224,7 @@ export function CheckoutClient({ user }: { user: CheckoutUser | null }) {
         area: draft.postal,
         country_code: "EG",
       },
-      email: draft.email,
+      email: draft.email.trim() || undefined,
       paymentMethod: draft.paymentMethod,
       idempotencyKey: idempotencyKey.current,
       promoCode: draft.promo,
@@ -218,9 +233,10 @@ export function CheckoutClient({ user }: { user: CheckoutUser | null }) {
 
     setBusy(false);
     if (!result.ok) {
+      // Stay on review with the real error — do not bounce to the card-failed page
+      // (that loop made signed-in checkout feel broken).
       setMessage(result.message);
-      setPayError(true);
-      router.push("/checkout/failed");
+      idempotencyKey.current = null;
       return;
     }
 
@@ -237,6 +253,7 @@ export function CheckoutClient({ user }: { user: CheckoutUser | null }) {
       city: draft.city,
       method: draft.paymentMethod,
     });
+    if (user) params.set("signed_in", "1");
     if (result.whatsappUrl) params.set("wa", result.whatsappUrl);
     if (result.instapayDestination) params.set("instapay", result.instapayDestination);
     router.push(`/checkout/success?${params.toString()}`);
@@ -246,7 +263,7 @@ export function CheckoutClient({ user }: { user: CheckoutUser | null }) {
     <CheckoutChrome step={step}>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12">
         <div className="min-w-0">
-          {payError && message ? (
+          {message && step === 4 ? (
             <div className="mb-6 border border-fg-1 bg-white px-4 py-4 text-black shadow-[var(--glow-btn)]">
               <p className="nfr-label">Checkout issue</p>
               <p className="mt-2 text-sm">{message}</p>
@@ -257,7 +274,7 @@ export function CheckoutClient({ user }: { user: CheckoutUser | null }) {
             <div className="mb-8 divide-y divide-line border border-line">
               <SummaryRow
                 label="Contact"
-                value={draft.email || "—"}
+                value={`${draft.fullName || "—"}${draft.phone ? ` · ${draft.phone}` : ""}${draft.email ? ` · ${draft.email}` : ""}`}
                 onChange={() => setStep(1)}
               />
               {step > 1 ? (
@@ -294,8 +311,12 @@ export function CheckoutClient({ user }: { user: CheckoutUser | null }) {
               patch={patch}
               user={user}
               onContinue={() => {
-                if (!draft.email || !draft.firstName || !draft.lastName || !draft.line1 || !draft.phone) {
-                  setMessage("Complete contact and shipping address to continue.");
+                if (!draft.fullName.trim() || !draft.phone.trim()) {
+                  setMessage("Name and phone number are required.");
+                  return;
+                }
+                if (!draft.line1.trim() || !draft.city.trim() || !draft.governorate.trim()) {
+                  setMessage("Add a shipping address so we can deliver.");
                   return;
                 }
                 setMessage(null);
@@ -321,7 +342,6 @@ export function CheckoutClient({ user }: { user: CheckoutUser | null }) {
               patch={patch}
               onBack={() => setStep(2)}
               onContinue={() => {
-                setPayError(false);
                 setMessage(null);
                 setStep(4);
               }}
@@ -394,55 +414,66 @@ function InformationStep({
           <p className="mt-2 text-sm text-fg-2">
             {user.name || user.email || user.phone || "Your account"}
             {user.email ? ` · ${user.email}` : ""}
+            {user.phone ? ` · ${user.phone}` : ""}
           </p>
           <p className="mt-1 text-[12px] text-fg-3">
-            Your order will be attached to this account. No need to log in again.
+            Your order will be attached to this account. Contact details are filled from your
+            profile.
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">
-          <button
-            type="button"
-            onClick={() => patch({ guest: true })}
-            className={cn(
-              "min-h-14 border px-4 text-left nfr-label",
-              draft.guest
-                ? "border-fg-1 shadow-[var(--glow-outline)]"
-                : "border-line-strong text-fg-2",
-            )}
-          >
-            Check out as guest
-          </button>
-          <a
-            href="/login?next=/checkout"
-            className="flex min-h-14 items-center border border-line-strong px-4 nfr-label text-fg-2 hover:border-fg-1 hover:text-fg-1"
-          >
-            Log in for faster checkout
-          </a>
+        <div className="border border-line px-4 py-4">
+          <p className="nfr-label text-fg-1">Guest checkout</p>
+          <p className="mt-2 text-sm text-fg-2">
+            Only your name and phone are required.{" "}
+            <Link href="/login?next=/checkout" className="underline underline-offset-2">
+              Log in
+            </Link>{" "}
+            if you already have an account.
+          </p>
         </div>
       )}
 
       <div className="mt-8 space-y-4">
         <p className="nfr-label text-fg-1">Contact</p>
         <label className="block">
-          <span className="nfr-label text-fg-3">Email</span>
+          <span className="nfr-label text-fg-3">Full name</span>
           <Input
             className="mt-2"
-            type="email"
-            value={draft.email}
-            onChange={(e) => patch({ email: e.target.value })}
-            placeholder="ahmed@email.com"
+            value={draft.fullName}
+            onChange={(e) => patch({ fullName: e.target.value })}
+            placeholder="Ahmed Hassan"
+            autoComplete="name"
+            required
           />
         </label>
-        <label className="flex items-center gap-2 text-sm text-fg-2">
-          <input
-            type="checkbox"
-            checked={draft.marketing}
-            onChange={(e) => patch({ marketing: e.target.checked })}
-            className="size-4 appearance-none border border-line-strong checked:bg-fg-1"
+        <label className="block">
+          <span className="nfr-label text-fg-3">Mobile</span>
+          <Input
+            className="mt-2"
+            value={draft.phone}
+            onChange={(e) => patch({ phone: e.target.value })}
+            placeholder="+20 1X XXXX XXXX"
+            autoComplete="tel"
+            inputMode="tel"
+            required
           />
-          Email me drops and restocks
         </label>
+        {!user ? (
+          <label className="block">
+            <span className="nfr-label text-fg-3">Email (optional)</span>
+            <Input
+              className="mt-2"
+              type="email"
+              value={draft.email}
+              onChange={(e) => patch({ email: e.target.value })}
+              placeholder="ahmed@email.com"
+              autoComplete="email"
+            />
+          </label>
+        ) : draft.email ? (
+          <p className="text-sm text-fg-3">Receipt email: {draft.email}</p>
+        ) : null}
       </div>
 
       <div className="mt-8 space-y-4">
@@ -457,30 +488,13 @@ function InformationStep({
             <option>Egypt</option>
           </select>
         </label>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block">
-            <span className="nfr-label text-fg-3">First name</span>
-            <Input
-              className="mt-2"
-              value={draft.firstName}
-              onChange={(e) => patch({ firstName: e.target.value })}
-            />
-          </label>
-          <label className="block">
-            <span className="nfr-label text-fg-3">Last name</span>
-            <Input
-              className="mt-2"
-              value={draft.lastName}
-              onChange={(e) => patch({ lastName: e.target.value })}
-            />
-          </label>
-        </div>
         <label className="block">
           <span className="nfr-label text-fg-3">Address</span>
           <Input
             className="mt-2"
             value={draft.line1}
             onChange={(e) => patch({ line1: e.target.value })}
+            autoComplete="street-address"
           />
         </label>
         <label className="block">
@@ -491,7 +505,7 @@ function InformationStep({
             onChange={(e) => patch({ line2: e.target.value })}
           />
         </label>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
             <span className="nfr-label text-fg-3">City</span>
             <Input
@@ -514,32 +528,14 @@ function InformationStep({
               ))}
             </select>
           </label>
-          <label className="block">
-            <span className="nfr-label text-fg-3">Postal code</span>
-            <Input
-              className="mt-2"
-              value={draft.postal}
-              onChange={(e) => patch({ postal: e.target.value })}
-            />
-          </label>
         </div>
         <label className="block">
-          <span className="nfr-label text-fg-3">Mobile</span>
+          <span className="nfr-label text-fg-3">Area / postal (optional)</span>
           <Input
             className="mt-2"
-            value={draft.phone}
-            onChange={(e) => patch({ phone: e.target.value })}
-            placeholder="+20 1X XXXX XXXX"
+            value={draft.postal}
+            onChange={(e) => patch({ postal: e.target.value })}
           />
-        </label>
-        <label className="flex items-center gap-2 text-sm text-fg-2">
-          <input
-            type="checkbox"
-            checked={draft.saveInfo}
-            onChange={(e) => patch({ saveInfo: e.target.checked })}
-            className="size-4 appearance-none border border-line-strong checked:bg-fg-1"
-          />
-          Save this information for next time
         </label>
       </div>
 
