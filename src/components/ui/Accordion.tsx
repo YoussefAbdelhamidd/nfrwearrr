@@ -21,7 +21,7 @@ export function Accordion({ items, className }: { items: Item[]; className?: str
           <div key={item.id}>
             <button
               type="button"
-              className="flex min-h-12 w-full items-center justify-between gap-4 py-3 text-left text-[12px] font-semibold uppercase tracking-[0.14em] text-fg-1 transition-colors duration-[var(--dur-fast)] focus-ring"
+              className="flex min-h-12 w-full items-center justify-between gap-4 py-3 text-start text-[12px] font-semibold uppercase tracking-[0.14em] text-fg-1 transition-colors duration-[var(--dur-fast)] focus-ring"
               aria-expanded={open}
               onClick={() => setOpenId(open ? null : item.id)}
             >

@@ -113,7 +113,7 @@ export default function AboutPage() {
                     alt=""
                     width={64}
                     height={49}
-                    className="absolute right-[18%] top-[34%] w-14 opacity-95 [filter:var(--eye-filter)]"
+                    className="absolute end-[18%] top-[34%] w-14 opacity-95 [filter:var(--eye-filter)]"
                   />
                 ) : null}
               </div>

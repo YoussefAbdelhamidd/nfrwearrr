@@ -60,19 +60,19 @@ export function ProductCard({
         ) : null}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink-1000/80 to-transparent" />
         {status ? (
-          <span className="absolute left-3 top-3">
+          <span className="absolute start-3 top-3">
             <Badge tone={status.tone}>{status.label}</Badge>
           </span>
         ) : null}
         <span
-          className="absolute right-3 top-3 text-fg-1 opacity-70 transition-opacity group-hover:opacity-100"
+          className="absolute end-3 top-3 text-fg-1 opacity-70 transition-opacity group-hover:opacity-100"
           aria-hidden
         >
           <Icon name="heart" size={16} />
         </span>
       </div>
       <div className="mt-3">
-        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1 md:text-[13px]">
+        <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1 md:text-[13px]" data-no-translate>
           {product.name.replace(/^NFR\s+/i, "")}
         </p>
         <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-fg-2">

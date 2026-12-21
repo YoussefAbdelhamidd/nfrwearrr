@@ -34,7 +34,7 @@ export default function NotFound() {
         <form
           action="/search"
           method="get"
-          className="mt-8 flex w-full max-w-[420px] items-center border border-line-strong bg-ink-950/60 pl-4 pr-3 focus-within:shadow-[var(--focus-ring)]"
+          className="mt-8 flex w-full max-w-[420px] items-center border border-line-strong bg-ink-950/60 ps-4 pe-3 focus-within:shadow-[var(--focus-ring)]"
         >
           <label className="sr-only" htmlFor="not-found-search">
             Search products

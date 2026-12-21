@@ -76,12 +76,12 @@ export function WishlistClient({ items: initial }: { items: WishlistEntry[] }) {
                     />
                   ) : null}
                   {item.status === "sold_out" ? (
-                    <span className="absolute left-3 top-3">
+                    <span className="absolute start-3 top-3">
                       <Badge tone="muted">Sold out</Badge>
                     </span>
                   ) : null}
                   {item.status === "low_stock" ? (
-                    <span className="absolute left-3 top-3">
+                    <span className="absolute start-3 top-3">
                       <Badge tone="outline">Low stock</Badge>
                     </span>
                   ) : null}
@@ -90,7 +90,7 @@ export function WishlistClient({ items: initial }: { items: WishlistEntry[] }) {
                   <Link
                     href={`/product/${item.product.slug}`}
                     className="text-sm font-semibold uppercase tracking-[0.06em] text-fg-1"
-                  >
+                   data-no-translate>
                     {item.product.name}
                   </Link>
                   <p className="mt-1 text-sm text-fg-2">

@@ -73,10 +73,10 @@ export function ProfileForm({
             value={mail}
             onChange={(e) => setMail(e.target.value)}
             placeholder="Add your email"
-            className={cn("min-w-0", emailVerified && "pr-24")}
+            className={cn("min-w-0", emailVerified && "pe-24")}
           />
           {mail && emailVerified ? (
-            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2">
+            <span className="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2">
               <Badge tone="solid">Verified</Badge>
             </span>
           ) : null}
@@ -132,7 +132,7 @@ export function ProfileForm({
                 <span
                   className={cn(
                     "absolute top-0.5 size-5 rounded-full transition-all",
-                    prefs[key] ? "left-[22px] bg-ink-1000" : "left-0.5 bg-fg-3",
+                    prefs[key] ? "start-[22px] bg-ink-1000" : "start-0.5 bg-fg-3",
                   )}
                 />
               </button>

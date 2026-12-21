@@ -218,10 +218,10 @@ function EmptySearch({
       </div>
 
       {trending.length > 0 ? (
-        <div className="mt-16 text-left">
+        <div className="mt-16 text-start">
           <div className="mb-6 flex items-center gap-6">
             <h2 className="nfr-label shrink-0 text-fg-1">Trending now</h2>
-            <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-white/50 to-transparent" />
+            <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-white/50 to-transparent rtl:bg-gradient-to-l" />
             <Link href="/shop" className="nfr-label shrink-0 text-fg-1 hover:text-fg-2">
               View all →
             </Link>
@@ -249,7 +249,7 @@ function JournalList({
       {heading ? (
         <div className="mb-6 flex items-center gap-6">
           <p className="nfr-label shrink-0 text-fg-1">From the journal</p>
-          <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-white/50 to-transparent" />
+          <span aria-hidden className="h-px flex-1 bg-gradient-to-r from-white/50 to-transparent rtl:bg-gradient-to-l" />
         </div>
       ) : null}
       <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">

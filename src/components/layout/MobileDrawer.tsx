@@ -9,6 +9,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useCart } from "@/components/cart/CartProvider";
 import type { AuthUser } from "@/lib/auth";
 import { cn } from "@/lib/cn";
+import { LanguageToggle } from "./LanguageToggle";
 
 type Props = {
   open: boolean;
@@ -74,11 +75,16 @@ export function MobileDrawer({ open, onClose, user }: Props) {
           </button>
         </div>
 
+        {/* Language switch (EN / AR) — near the top of the mobile menu for easy tapping. */}
+        <div className="relative z-10 mx-4 mt-4">
+          <LanguageToggle variant="menu" tabIndex={open ? 0 : -1} />
+        </div>
+
         {panel === "root" ? (
           <>
             <button
               type="button"
-              className="relative z-10 mx-4 mt-4 flex min-h-12 items-center justify-between border border-line-strong px-4 text-left text-sm text-fg-3 focus-ring"
+              className="relative z-10 mx-4 mt-3 flex min-h-12 items-center justify-between border border-line-strong px-4 text-start text-sm text-fg-3 focus-ring"
               onClick={() => {
                 onClose();
                 openSearch();

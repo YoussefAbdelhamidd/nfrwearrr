@@ -51,7 +51,7 @@ export function ReturnRequestClient({
             {items.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 text-sm">
                 <div>
-                  <p className="text-fg-1">{item.name}</p>
+                  <p className="text-fg-1" data-no-translate>{item.name}</p>
                   <p className="text-fg-3">
                     Size {item.size} · Qty {item.qty}
                   </p>

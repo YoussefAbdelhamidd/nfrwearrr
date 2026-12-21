@@ -187,6 +187,7 @@ export function Icon({ name, className, size = 20, title }: IconProps) {
       strokeWidth="1.5"
       strokeLinecap="square"
       strokeLinejoin="miter"
+      data-icon={name}
       className={cn("shrink-0", className)}
       aria-hidden={title ? undefined : true}
       role={title ? "img" : undefined}

@@ -29,7 +29,7 @@ export function OrderTracker({
               {!last ? (
                 <span
                   className={cn(
-                    "absolute left-[15px] top-8 h-[calc(100%-1.5rem)] w-px",
+                    "absolute start-[15px] top-8 h-[calc(100%-1.5rem)] w-px",
                     step.state === "done" || step.state === "current"
                       ? "bg-fg-1 shadow-[var(--glow-sm)]"
                       : "bg-line-strong",
@@ -81,7 +81,7 @@ export function OrderTracker({
         <li key={step.id} className="relative flex flex-col gap-2">
           {i < steps.length - 1 ? (
             <span
-              className="pointer-events-none absolute left-[11px] top-[5px] hidden h-px w-[calc(100%+1rem)] bg-line-strong sm:block"
+              className="pointer-events-none absolute start-[11px] top-[5px] hidden h-px w-[calc(100%+1rem)] bg-line-strong sm:block"
               aria-hidden
             />
           ) : null}

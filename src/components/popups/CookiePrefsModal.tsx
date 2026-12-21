@@ -99,7 +99,7 @@ export function CookiePrefsModal({
                 <span
                   className={cn(
                     "absolute top-0.5 size-5 rounded-full transition-all",
-                    prefs[key] ? "left-[22px] bg-ink-1000" : "left-0.5 bg-fg-3",
+                    prefs[key] ? "start-[22px] bg-ink-1000" : "start-0.5 bg-fg-3",
                   )}
                 />
               </button>

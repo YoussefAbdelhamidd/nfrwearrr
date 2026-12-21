@@ -53,7 +53,7 @@ export function AuthField({
           onChange={onChange ? (e) => onChange(e.target.value) : undefined}
           className={cn(
             "min-h-12 w-full border bg-ink-1000 px-4 text-[14px] text-fg-1 outline-none transition-[box-shadow,border-color] placeholder:text-fg-disabled focus-visible:shadow-[var(--focus-ring)]",
-            isPassword && "pr-16",
+            isPassword && "pe-16",
             error ? "border-2 border-fg-1" : "border-line-strong",
           )}
           aria-invalid={Boolean(error)}
@@ -61,7 +61,7 @@ export function AuthField({
         {isPassword ? (
           <button
             type="button"
-            className="absolute right-3 top-1/2 -translate-y-1/2 nfr-label text-fg-2 hover:text-fg-1"
+            className="absolute end-3 top-1/2 -translate-y-1/2 nfr-label text-fg-2 hover:text-fg-1"
             aria-label={show ? "Hide password" : "Show password"}
             onClick={() => setShow((v) => !v)}
           >

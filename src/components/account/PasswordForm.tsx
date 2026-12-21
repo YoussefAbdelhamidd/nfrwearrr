@@ -63,12 +63,12 @@ function PasswordField({
           value={value}
           onChange={(e) => onChange(e.target.value)}
           autoComplete={autoComplete}
-          className="pr-16"
+          className="pe-16"
           required
         />
         <button
           type="button"
-          className="absolute right-3 top-1/2 -translate-y-1/2 nfr-label text-fg-2 hover:text-fg-1"
+          className="absolute end-3 top-1/2 -translate-y-1/2 nfr-label text-fg-2 hover:text-fg-1"
           onClick={() => setShow((s) => !s)}
         >
           {show ? "Hide" : "Show"}

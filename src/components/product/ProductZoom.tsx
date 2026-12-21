@@ -57,7 +57,7 @@ export function ProductZoom({ open, onClose, images, index, onIndexChange }: Pro
 
       <button
         type="button"
-        className="absolute left-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center border border-line-strong text-fg-1 md:flex focus-ring"
+        className="absolute start-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center border border-line-strong text-fg-1 md:flex focus-ring"
         aria-label="Previous image"
         onClick={() => onIndexChange(index === 0 ? images.length - 1 : index - 1)}
       >
@@ -65,7 +65,7 @@ export function ProductZoom({ open, onClose, images, index, onIndexChange }: Pro
       </button>
       <button
         type="button"
-        className="absolute right-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center border border-line-strong text-fg-1 md:flex focus-ring"
+        className="absolute end-3 top-1/2 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center border border-line-strong text-fg-1 md:flex focus-ring"
         aria-label="Next image"
         onClick={() => onIndexChange((index + 1) % images.length)}
       >

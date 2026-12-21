@@ -58,12 +58,12 @@ export function OrderSummary({
           <li key={`${item.productId}-${item.size}-${item.color}`} className="flex gap-3">
             <div className="relative h-16 w-14 shrink-0 bg-ink-900">
               <Image src={item.image} alt="" fill className="object-cover" sizes="56px" />
-              <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-white text-[10px] font-bold text-black">
+              <span className="absolute -end-1 -top-1 flex size-5 items-center justify-center rounded-full bg-white text-[10px] font-bold text-black">
                 {item.quantity}
               </span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-fg-1">
+              <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-fg-1" data-no-translate>
                 {item.name}
               </p>
               <p className="mt-1 text-[11px] uppercase tracking-wider text-fg-3">
@@ -103,7 +103,7 @@ export function OrderSummary({
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="Promo code"
-          className="min-h-11 flex-1 border border-r-0 border-line-strong bg-ink-1000 px-3 text-sm outline-none focus-visible:shadow-[var(--focus-ring)]"
+          className="min-h-11 flex-1 border border-e-0 border-line-strong bg-ink-1000 px-3 text-sm outline-none focus-visible:shadow-[var(--focus-ring)]"
         />
         <Button type="submit" variant="secondary" className="min-h-11 px-4" disabled={busy}>
           {busy ? "…" : "Apply"}

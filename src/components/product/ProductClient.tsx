@@ -182,7 +182,7 @@ export function ProductClient({
               </>
             ) : null}
             <li aria-hidden>/</li>
-            <li className="text-fg-2">
+            <li className="text-fg-2" data-no-translate>
               {displayName}
               {colorLabel ? ` — ${colorLabel}` : ""}
             </li>
@@ -239,12 +239,12 @@ export function ProductClient({
             </div>
           )}
           {product.badge === "NEW" ? (
-            <span className="pointer-events-none absolute left-5 top-4 z-10">
+            <span className="pointer-events-none absolute start-5 top-4 z-10">
               <Badge>New</Badge>
             </span>
           ) : null}
           {product.glbSrc ? (
-            <div className="absolute bottom-4 left-5 z-10 flex border border-line bg-ink-1000/80">
+            <div className="absolute bottom-4 start-5 z-10 flex border border-line bg-ink-1000/80">
               {(["2d", "3d"] as const).map((m) => (
                 <button
                   key={m}
@@ -259,7 +259,7 @@ export function ProductClient({
           ) : null}
           {!show3d && product.images.length > 1 ? (
             <>
-              <p className="pointer-events-none absolute right-5 top-4 z-10 nfr-label text-fg-1" aria-live="polite">
+              <p className="pointer-events-none absolute end-5 top-4 z-10 nfr-label text-fg-1" aria-live="polite">
                 {index + 1} / {product.images.length}
               </p>
               <div className="pointer-events-none absolute inset-x-0 bottom-3 z-10 flex justify-center gap-2" aria-hidden>
@@ -303,13 +303,13 @@ export function ProductClient({
           <div className="relative order-1 aspect-[4/5] overflow-hidden bg-ink-1000 lg:order-2 lg:aspect-auto lg:min-h-[640px]">
             <HeroEye placement="product" priority />
             {product.badge === "NEW" ? (
-              <span className="absolute left-4 top-4 z-10">
+              <span className="absolute start-4 top-4 z-10">
                 <Badge>New</Badge>
               </span>
             ) : null}
 
             {product.glbSrc ? (
-              <div className="absolute left-4 top-4 z-10 flex border border-line bg-ink-1000/80">
+              <div className="absolute start-4 top-4 z-10 flex border border-line bg-ink-1000/80">
                 <button
                   type="button"
                   className={cn(
@@ -357,7 +357,7 @@ export function ProductClient({
                 />
                 <button
                   type="button"
-                  className="absolute bottom-4 right-4 z-10 border border-line-strong bg-ink-1000/80 px-3 py-2 nfr-label text-fg-1 focus-ring"
+                  className="absolute bottom-4 end-4 z-10 border border-line-strong bg-ink-1000/80 px-3 py-2 nfr-label text-fg-1 focus-ring"
                   onClick={() => setZoomOpen(true)}
                 >
                   Click to zoom
@@ -388,7 +388,7 @@ export function ProductClient({
           <p className="nfr-label text-fg-3">
             {eyebrowLabel}
           </p>
-          <h1 className="font-display nfr-display-s mt-3 text-glow">{displayName}</h1>
+          <h1 className="font-display nfr-display-s mt-3 text-glow" data-no-translate>{displayName}</h1>
           {colorLabel ? (
             <p className="mt-2 nfr-label text-fg-2">{colorLabel}</p>
           ) : null}

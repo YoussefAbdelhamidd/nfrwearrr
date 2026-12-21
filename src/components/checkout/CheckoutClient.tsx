@@ -573,7 +573,7 @@ function ShippingStep({
             type="button"
             onClick={() => patch({ shippingMethod: method.id })}
             className={cn(
-              "flex w-full items-center justify-between gap-4 border px-4 py-4 text-left",
+              "flex w-full items-center justify-between gap-4 border px-4 py-4 text-start",
               draft.shippingMethod === method.id
                 ? "border-fg-1 shadow-[var(--glow-outline)]"
                 : "border-line-strong",
@@ -636,7 +636,7 @@ function PaymentStep({
               type="button"
               onClick={() => patch({ paymentMethod: method.id })}
               className={cn(
-                "flex w-full items-center justify-between gap-4 border px-4 py-4 text-left",
+                "flex w-full items-center justify-between gap-4 border px-4 py-4 text-start",
                 draft.paymentMethod === method.id
                   ? "border-fg-1 shadow-[var(--glow-outline)]"
                   : "border-line-strong",
@@ -654,7 +654,7 @@ function PaymentStep({
             {draft.paymentMethod === "cod" && method.id === "cod" ? (
               <div className="mt-3 border border-line p-4 text-sm text-fg-2">
                 <p className="nfr-label text-fg-1">How cash on delivery works</p>
-                <ul className="mt-3 list-disc space-y-1 pl-5">
+                <ul className="mt-3 list-disc space-y-1 ps-5">
                   <li>COD fee {money(COD_FEE)} is added to total.</li>
                   <li>Exact change is appreciated.</li>
                   <li>We may confirm by phone before dispatch.</li>
@@ -665,7 +665,7 @@ function PaymentStep({
             {draft.paymentMethod === "instapay" && method.id === "instapay" ? (
               <div className="mt-3 border border-line p-4 text-sm text-fg-2">
                 <p className="nfr-label text-fg-1">How InstaPay works</p>
-                <ol className="mt-3 list-decimal space-y-2 pl-5">
+                <ol className="mt-3 list-decimal space-y-2 ps-5">
                   <li>
                     Place the order, then transfer the total to{" "}
                     <span className="text-fg-1">{INSTAPAY_DESTINATION}</span>.
@@ -736,7 +736,7 @@ function ReviewStep({
                 <img src={item.image} alt="" className="h-full w-full object-cover" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1" data-no-translate>
                   {item.name}
                 </p>
                 <p className="mt-1 text-xs uppercase tracking-wider text-fg-3">

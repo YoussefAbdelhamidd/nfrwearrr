@@ -26,7 +26,7 @@ export function AccountShell({
         {mobileBack ? (
           <Link
             href={mobileBack.href}
-            className="nfr-label -my-3 -ml-2 inline-flex min-h-11 items-center gap-2 px-2 text-fg-3 hover:text-fg-1 md:hidden"
+            className="nfr-label -my-3 -ms-2 inline-flex min-h-11 items-center gap-2 px-2 text-fg-3 hover:text-fg-1 md:hidden"
           >
             <Icon name="arrow-left" size={14} />
             {mobileBack.label}

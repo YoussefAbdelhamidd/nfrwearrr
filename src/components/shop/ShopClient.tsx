@@ -302,7 +302,7 @@ export function ShopClient({
                   type="button"
                   aria-pressed={on}
                   onClick={() => setColorSel((v) => toggle(v, c.label.toLowerCase()))}
-                  className="flex min-h-10 w-full items-center gap-3 text-left text-sm text-fg-2 hover:text-fg-1"
+                  className="flex min-h-10 w-full items-center gap-3 text-start text-sm text-fg-2 hover:text-fg-1"
                 >
                   <span
                     className={cn(
@@ -351,7 +351,7 @@ export function ShopClient({
             className="object-cover object-[50%_20%] md:object-[60%_15%]"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-ink-1000/60 via-ink-1000/10 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-ink-1000/60 via-ink-1000/10 to-transparent rtl:bg-gradient-to-l" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink-1000/90 via-ink-1000/10 to-ink-1000/30" />
           <HeroEye placement="page" priority />
           <div className="relative z-10 mx-auto flex w-full max-w-[var(--content-max)] flex-col justify-end px-[var(--gutter)] pb-10 pt-24 md:pb-14">
@@ -435,7 +435,7 @@ export function ShopClient({
                   type="button"
                   onClick={() => setSidebarOpen((v) => !v)}
                   aria-expanded={sidebarOpen}
-                  className="flex min-h-10 items-center gap-3 pr-3 nfr-label text-fg-1 hover:text-fg-2"
+                  className="flex min-h-10 items-center gap-3 pe-3 nfr-label text-fg-1 hover:text-fg-2"
                 >
                   <Icon name="filter" size={16} />
                   {sidebarOpen ? "Hide filters" : "Show filters"}
@@ -467,7 +467,7 @@ export function ShopClient({
               {activeChips.length ? (
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   <ActiveChips chips={activeChips} onClear={clear} />
-                  <span className="ml-auto nfr-label text-fg-3">{filtered.length} items</span>
+                  <span className="ms-auto nfr-label text-fg-3">{filtered.length} items</span>
                 </div>
               ) : null}
             </div>
@@ -792,7 +792,7 @@ function SortMenu({ value, onChange }: { value: SortKey; onChange: (v: SortKey) 
           id={listId}
           role="listbox"
           aria-label="Sort products"
-          className="absolute right-0 top-full z-30 mt-1 w-56 border border-line-strong bg-ink-950 font-sans text-[13px] font-normal normal-case tracking-normal shadow-[var(--glow-outline)]"
+          className="absolute end-0 top-full z-30 mt-1 w-56 border border-line-strong bg-ink-950 font-sans text-[13px] font-normal normal-case tracking-normal shadow-[var(--glow-outline)]"
         >
           {SORT_OPTIONS.map((o) => {
             const selected = o.value === value;
@@ -805,7 +805,7 @@ function SortMenu({ value, onChange }: { value: SortKey; onChange: (v: SortKey) 
                     setOpen(false);
                   }}
                   className={cn(
-                    "flex min-h-11 w-full items-center justify-between border-b border-line px-4 text-left text-[13px] last:border-b-0",
+                    "flex min-h-11 w-full items-center justify-between border-b border-line px-4 text-start text-[13px] last:border-b-0",
                     selected ? "text-fg-1" : "text-fg-2 hover:bg-ink-900 hover:text-fg-1",
                   )}
                 >

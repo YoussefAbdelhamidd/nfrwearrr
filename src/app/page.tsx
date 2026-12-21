@@ -48,7 +48,7 @@ export default function HomePage() {
           <HeroEye placement="home" priority />
 
           {/* Mobile: hoodie mid-right; desktop: centered */}
-          <div className="pointer-events-none absolute right-[-22%] top-[8%] z-[2] w-[min(88vw,380px)] md:left-[58%] md:right-auto md:top-1/2 md:w-[min(58vw,860px)] md:-translate-x-1/2 md:-translate-y-[46%]">
+          <div className="pointer-events-none absolute end-[-22%] top-[8%] z-[2] w-[min(88vw,380px)] md:start-[58%] md:end-auto md:top-1/2 md:w-[min(58vw,860px)] md:-translate-x-1/2 rtl:md:translate-x-1/2 md:-translate-y-[46%]">
             <Image
               src={assets.photos.heroHoodie.src}
               alt={assets.photos.heroHoodie.alt}
@@ -62,7 +62,7 @@ export default function HomePage() {
           </div>
 
           {/* Soft left wash for copy */}
-          <div className="absolute inset-y-0 left-0 z-[3] w-[70%] bg-gradient-to-r from-ink-1000 via-ink-1000/65 to-transparent md:w-[52%] md:from-ink-1000/95 md:via-ink-1000/35" />
+          <div className="absolute inset-y-0 start-0 z-[3] w-[70%] bg-gradient-to-r rtl:bg-gradient-to-l from-ink-1000 via-ink-1000/65 to-transparent md:w-[52%] md:from-ink-1000/95 md:via-ink-1000/35" />
           <div className="absolute inset-x-0 bottom-0 z-[3] h-20 bg-gradient-to-t from-ink-1000 to-transparent md:h-36" />
         </div>
 
@@ -122,7 +122,7 @@ export default function HomePage() {
             className="object-cover object-[62%_18%] md:object-[70%_18%]"
             sizes="(max-width:1440px) 100vw, 1440px"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-ink-1000/70 via-ink-1000/10 to-ink-1000/60 md:bg-gradient-to-r md:from-ink-1000 md:via-ink-1000/45 md:to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-b from-ink-1000/70 via-ink-1000/10 to-ink-1000/60 md:bg-gradient-to-r rtl:md:bg-gradient-to-l md:from-ink-1000 md:via-ink-1000/45 md:to-transparent" />
           <HeroEye placement="page" />
           <div className="relative z-10 flex min-h-[560px] flex-col justify-between p-6 md:min-h-[600px] md:justify-center md:px-12 md:py-16">
             <div>
@@ -162,7 +162,7 @@ export default function HomePage() {
                   alt=""
                   width={72}
                   height={44}
-                  className="absolute right-[16%] top-[24%] w-20 [filter:var(--eye-filter)]"
+                  className="absolute end-[16%] top-[24%] w-20 [filter:var(--eye-filter)]"
                 />
               ) : null}
               <div className="absolute inset-0 bg-gradient-to-t from-ink-1000 via-ink-1000/45 to-transparent" />

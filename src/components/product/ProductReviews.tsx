@@ -158,7 +158,7 @@ export function ProductReviews({ productSlug, productName, sizes }: Props) {
                         style={{ width: `${row.pct}%` }}
                       />
                     </span>
-                    <span className="w-10 text-right text-fg-3">{row.pct}%</span>
+                    <span className="w-10 text-end text-fg-3">{row.pct}%</span>
                   </li>
                 ))}
               </ul>

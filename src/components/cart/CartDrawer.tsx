@@ -159,7 +159,7 @@ export function CartDrawer() {
       <div
         ref={panelRef}
         tabIndex={-1}
-        className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-line bg-ink-950 outline-none"
+        className="absolute end-0 top-0 flex h-full w-full max-w-md flex-col border-s border-line bg-ink-950 outline-none"
       >
         <div className="flex h-[72px] items-center justify-between border-b border-line px-5">
           <h2 className="nfr-label text-fg-1">
@@ -317,7 +317,7 @@ export function CartDrawer() {
                           href={`/product/${item.slug}`}
                           onClick={dismiss}
                           className="text-[13px] font-semibold uppercase tracking-[0.08em] text-fg-1 hover:text-fg-2"
-                        >
+                         data-no-translate>
                           {item.name}
                         </Link>
                         <p className="mt-1 text-xs uppercase tracking-wider text-fg-3">
@@ -373,7 +373,7 @@ export function CartDrawer() {
                     />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1">
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1" data-no-translate>
                       {UPSELL.name}
                     </p>
                     <p className="mt-1 text-sm text-fg-2">{UPSELL.priceLabel}</p>

@@ -99,21 +99,21 @@ export default function ShippingPage() {
           <div className="h-px flex-1 bg-line" />
         </div>
         <div className="mt-6 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-left">
+          <table className="w-full min-w-[640px] text-start">
             <thead>
               <tr className="border-b border-line nfr-label text-fg-3">
-                <th className="py-3 pr-4 font-normal">Region</th>
-                <th className="py-3 pr-4 font-normal">Method</th>
-                <th className="py-3 pr-4 font-normal">Delivery time</th>
+                <th className="py-3 pe-4 font-normal">Region</th>
+                <th className="py-3 pe-4 font-normal">Method</th>
+                <th className="py-3 pe-4 font-normal">Delivery time</th>
                 <th className="py-3 font-normal">Cost</th>
               </tr>
             </thead>
             <tbody>
               {rates.map((row) => (
                 <tr key={row.region} className="border-b border-line text-sm">
-                  <td className="py-4 pr-4 text-fg-1">{row.region}</td>
-                  <td className="py-4 pr-4 text-fg-2">{row.method}</td>
-                  <td className="py-4 pr-4 text-fg-2">{row.time}</td>
+                  <td className="py-4 pe-4 text-fg-1">{row.region}</td>
+                  <td className="py-4 pe-4 text-fg-2">{row.method}</td>
+                  <td className="py-4 pe-4 text-fg-2">{row.time}</td>
                   <td className="py-4 text-fg-1">{row.cost}</td>
                 </tr>
               ))}

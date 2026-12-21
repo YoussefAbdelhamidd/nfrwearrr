@@ -157,7 +157,7 @@ export function SearchOverlay() {
                     <li key={item} className="flex items-center justify-between gap-3">
                       <button
                         type="button"
-                        className="text-left text-sm text-fg-1 hover:text-fg-2"
+                        className="text-start text-sm text-fg-1 hover:text-fg-2"
                         onClick={() => runSuggestion(item)}
                       >
                         {item}
@@ -242,11 +242,11 @@ export function SearchOverlay() {
                               className="object-cover transition-transform duration-[var(--dur-base)] group-hover:scale-[1.03]"
                               sizes="200px"
                             />
-                            <span className="absolute right-3 top-3 text-fg-1 opacity-70">
+                            <span className="absolute end-3 top-3 text-fg-1 opacity-70">
                               <Icon name="heart" size={16} />
                             </span>
                           </div>
-                          <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1">
+                          <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1" data-no-translate>
                             {product.name}
                           </p>
                           <p className="mt-1 text-sm text-fg-2">

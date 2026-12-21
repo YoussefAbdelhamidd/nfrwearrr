@@ -9,7 +9,7 @@ export function AnnouncementBar() {
         className="mx-auto flex min-h-9 max-w-[var(--content-max)] items-center justify-center px-4 text-center text-[10px] font-semibold uppercase tracking-[0.18em] text-fg-2 transition-colors hover:text-fg-1 md:text-[11px]"
       >
         {announcement.text}
-        <span aria-hidden className="ml-2">
+        <span aria-hidden className="ms-2">
           →
         </span>
       </Link>

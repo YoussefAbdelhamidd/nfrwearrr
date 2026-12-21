@@ -11,6 +11,7 @@ import type { AuthUser } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { isAuthRoute } from "@/lib/chrome";
 import { AnnouncementBar } from "./AnnouncementBar";
+import { LanguageToggle } from "./LanguageToggle";
 import { MobileDrawer } from "./MobileDrawer";
 import { ShopMegaMenu } from "./ShopMegaMenu";
 
@@ -115,6 +116,7 @@ export function Header({ user = null }: { user?: AuthUser | null }) {
           </nav>
 
           <div className="flex items-center gap-1">
+            <LanguageToggle className="me-2" />
             <button
               type="button"
               onClick={openSearch}
@@ -137,7 +139,7 @@ export function Header({ user = null }: { user?: AuthUser | null }) {
               aria-label={`Shopping bag, ${count} items`}
             >
               <Icon name="bag" />
-              <span className="absolute right-0 top-2 text-[10px] font-semibold text-fg-1">
+              <span className="absolute end-0 top-2 text-[10px] font-semibold text-fg-1">
                 ({count})
               </span>
             </button>
@@ -184,7 +186,7 @@ export function Header({ user = null }: { user?: AuthUser | null }) {
               aria-label={`Shopping bag, ${count} items`}
             >
               <Icon name="bag" />
-              <span className="absolute right-0 top-2 text-[10px] font-semibold text-fg-1">
+              <span className="absolute end-0 top-2 text-[10px] font-semibold text-fg-1">
                 ({count})
               </span>
             </button>

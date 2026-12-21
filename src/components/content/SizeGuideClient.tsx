@@ -83,7 +83,7 @@ export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }
         </div>
 
         <div className="mt-6 overflow-x-auto border border-line">
-          <table className="w-full min-w-[420px] text-left">
+          <table className="w-full min-w-[420px] text-start">
             <thead>
               <tr className="border-b border-line nfr-label text-fg-3">
                 <th className="px-4 py-3 font-normal">Size</th>

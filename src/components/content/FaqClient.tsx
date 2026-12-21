@@ -44,10 +44,10 @@ export function FaqClient({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search questions"
-          className="min-h-12 w-full border border-line-strong bg-ink-1000 py-3 pl-4 pr-12 text-[14px] text-fg-1 placeholder:text-fg-disabled focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]"
+          className="min-h-12 w-full border border-line-strong bg-ink-1000 py-3 ps-4 pe-12 text-[14px] text-fg-1 placeholder:text-fg-disabled focus-visible:outline-none focus-visible:shadow-[var(--focus-ring)]"
           aria-label="Search questions"
         />
-        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-fg-3">
+        <span className="pointer-events-none absolute end-4 top-1/2 -translate-y-1/2 text-fg-3">
           <Icon name="search" size={16} />
         </span>
       </div>
@@ -65,8 +65,8 @@ export function FaqClient({
                   setQuery("");
                 }}
                 className={cn(
-                  "nfr-label shrink-0 px-3 py-2.5 text-left text-fg-3 transition-colors hover:text-fg-1",
-                  active && "border-l-2 border-fg-1 text-fg-1 lg:pl-[10px]",
+                  "nfr-label shrink-0 px-3 py-2.5 text-start text-fg-3 transition-colors hover:text-fg-1",
+                  active && "border-s-2 border-fg-1 text-fg-1 lg:ps-[10px]",
                 )}
               >
                 {c.label}

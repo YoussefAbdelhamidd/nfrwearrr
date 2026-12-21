@@ -193,7 +193,7 @@ function TrackResult({
                     <img src={item.image} alt="" className="h-full w-full object-cover" />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1">
+                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1" data-no-translate>
                       {item.name}
                     </p>
                     <p className="mt-1 text-xs uppercase tracking-wider text-fg-3">
@@ -216,7 +216,7 @@ function TrackResult({
             <Icon name="location" size={16} className="text-fg-1" />
             <p className="nfr-label text-fg-1">Shipping address</p>
           </div>
-          <p className="mt-4 text-sm font-semibold text-fg-1">{order.shippingAddress.name}</p>
+          <p className="mt-4 text-sm font-semibold text-fg-1" data-no-translate>{order.shippingAddress.name}</p>
           {order.shippingAddress.lines.map((line) => (
             <p key={line} className="mt-1 text-sm text-fg-2">
               {line}

@@ -63,7 +63,7 @@ function SuccessContent() {
           Order #{order} is saved. A receipt is on its way to {masked}.
         </p>
 
-        <div className="mt-10 grid gap-6 border border-line p-6 text-left sm:grid-cols-3">
+        <div className="mt-10 grid gap-6 border border-line p-6 text-start sm:grid-cols-3">
           <div>
             <p className="nfr-label text-fg-3">Estimated delivery</p>
             <p className="mt-2 text-sm text-fg-1">3–5 business days</p>
@@ -79,9 +79,9 @@ function SuccessContent() {
         </div>
 
         {isInstapay ? (
-          <div className="mt-8 border border-fg-1 p-6 text-left">
+          <div className="mt-8 border border-fg-1 p-6 text-start">
             <p className="nfr-label text-fg-1">Next: pay with InstaPay</p>
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-fg-2">
+            <ol className="mt-4 list-decimal space-y-2 ps-5 text-sm text-fg-2">
               <li>
                 Transfer the order total to{" "}
                 <span className="text-fg-1">{instapay}</span>.
@@ -131,7 +131,7 @@ function SuccessContent() {
         )}
 
         {signedIn ? (
-          <div className="mt-8 border border-line p-6 text-left">
+          <div className="mt-8 border border-line p-6 text-start">
             <p className="nfr-label text-fg-1">Saved to your account</p>
             <p className="mt-2 text-sm text-fg-3">
               Track this order anytime from your account orders.
@@ -141,7 +141,7 @@ function SuccessContent() {
             </Button>
           </div>
         ) : (
-          <div className="mt-8 border border-line p-6 text-left">
+          <div className="mt-8 border border-line p-6 text-start">
             <p className="nfr-label text-fg-1">Guest? Save your details</p>
             <p className="mt-2 text-sm text-fg-3">
               Create an account to track this order and check out faster next time.

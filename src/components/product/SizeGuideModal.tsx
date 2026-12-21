@@ -111,7 +111,7 @@ export function SizeGuideModal({
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[320px] text-left text-sm">
+            <table className="w-full min-w-[320px] text-start text-sm">
               <thead>
                 <tr className="nfr-label text-fg-3">
                   <th className="pb-3 font-semibold">Size</th>

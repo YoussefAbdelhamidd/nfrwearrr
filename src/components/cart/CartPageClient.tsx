@@ -115,7 +115,7 @@ export function CartPageClient({ featured }: { featured: Product[] }) {
                       <Link
                         href={`/product/${item.slug}`}
                         className="text-[13px] font-semibold uppercase tracking-[0.08em] text-fg-1 hover:text-fg-2"
-                      >
+                       data-no-translate>
                         {item.name}
                       </Link>
                       <p className="mt-1 text-xs uppercase tracking-wider text-fg-3">
@@ -177,7 +177,7 @@ export function CartPageClient({ featured }: { featured: Product[] }) {
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="Promo code"
-              className="min-h-11 flex-1 border border-r-0 border-line-strong bg-ink-1000 px-3 text-sm outline-none focus-visible:shadow-[var(--focus-ring)]"
+              className="min-h-11 flex-1 border border-e-0 border-line-strong bg-ink-1000 px-3 text-sm outline-none focus-visible:shadow-[var(--focus-ring)]"
             />
             <Button type="submit" variant="secondary" className="min-h-11 px-4">
               Apply

@@ -32,7 +32,7 @@ export function AuthShell({
         <div className="absolute inset-0 bg-gradient-to-b from-ink-1000/30 to-ink-1000/60" />
       </div>
 
-      <aside className="relative hidden overflow-hidden border-r border-line lg:block">
+      <aside className="relative hidden overflow-hidden border-e border-line lg:block">
         <Image
           src={assets.photos.model2.src}
           alt={assets.photos.model2.alt}

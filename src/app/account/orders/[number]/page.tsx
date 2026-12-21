@@ -78,7 +78,7 @@ async function OrderDetail({ params }: Props) {
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm font-semibold uppercase tracking-[0.06em] text-fg-1">
+                  <p className="text-sm font-semibold uppercase tracking-[0.06em] text-fg-1" data-no-translate>
                     {item.name}
                   </p>
                   <p className="mt-1 text-sm text-fg-3">Size {item.size}</p>
@@ -109,7 +109,7 @@ async function OrderDetail({ params }: Props) {
       <div className="mt-8 grid gap-4 md:grid-cols-3">
         <div className="border border-line p-5">
           <p className="nfr-label text-fg-3">Shipping address</p>
-          <p className="mt-3 text-sm text-fg-1">{order.shippingAddress.name}</p>
+          <p className="mt-3 text-sm text-fg-1" data-no-translate>{order.shippingAddress.name}</p>
           {order.shippingAddress.lines.map((line) => (
             <p key={line} className="text-sm text-fg-2">
               {line}

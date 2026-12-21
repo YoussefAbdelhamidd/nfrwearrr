@@ -48,7 +48,7 @@ export function NewsletterForm({ className }: { className?: string }) {
           placeholder="Email address"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="min-h-12 flex-1 border-r-0"
+          className="min-h-12 flex-1 border-e-0"
           aria-label="Email address"
           invalid={Boolean(error)}
         />

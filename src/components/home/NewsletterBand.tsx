@@ -42,7 +42,7 @@ export function NewsletterBand({ className }: { className?: string }) {
         width={650}
         height={500}
         aria-hidden
-        className="pointer-events-none absolute -right-10 top-1/2 w-[340px] -translate-y-1/2 opacity-[0.12] [filter:invert(1)] md:right-0 md:w-[420px]"
+        className="pointer-events-none absolute -end-10 top-1/2 w-[340px] -translate-y-1/2 opacity-[0.12] [filter:invert(1)] md:end-0 md:w-[420px]"
       />
       <div className="relative z-10 flex flex-col gap-6 p-6 md:flex-row md:items-center md:justify-between md:gap-10 md:px-10 md:py-10">
         <div className="max-w-xl">

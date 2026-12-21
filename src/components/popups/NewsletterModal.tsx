@@ -100,7 +100,7 @@ export function NewsletterModal() {
             ref={closeRef}
             type="button"
             onClick={dismiss}
-            className="absolute right-3 top-3 flex size-10 items-center justify-center text-fg-1"
+            className="absolute end-3 top-3 flex size-10 items-center justify-center text-fg-1"
             aria-label="Close"
           >
             <Icon name="close" />

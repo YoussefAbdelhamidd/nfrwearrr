@@ -487,3 +487,66 @@
     transparent calc(50% + 0.5px)
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Arabic (RTL) — every rule below is scoped to [dir="rtl"], so the     */
+/* English (LTR) storefront renders exactly as before.                   */
+/* ------------------------------------------------------------------ */
+[dir="rtl"] {
+  --font-display-family: var(--font-cairo), "Segoe UI", Tahoma, "Arial", sans-serif;
+  --font-ui: var(--font-cairo), "Segoe UI", Tahoma, "Arial", sans-serif;
+  --label-tracking: 0;
+}
+
+/* Arabic has no italic/expanded display style and letters must stay joined,
+   so drop the Latin display tricks (italic, stretch, tracking, uppercase). */
+[dir="rtl"] .font-display,
+[dir="rtl"] .nfr-404-digit {
+  font-style: normal;
+  font-stretch: 100%;
+  font-variation-settings: normal;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.25;
+}
+
+[dir="rtl"] .nfr-label {
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: 12px;
+}
+
+[dir="rtl"] [class*="tracking-"] {
+  letter-spacing: 0 !important;
+}
+
+[dir="rtl"] .uppercase {
+  text-transform: none;
+}
+
+[dir="rtl"] body {
+  line-height: 1.7;
+}
+
+/* Keep Latin brand text, product names, emails, phones and numbers in LTR order. */
+[dir="rtl"] [data-no-translate],
+[dir="rtl"] input[type="email"],
+[dir="rtl"] input[type="tel"],
+[dir="rtl"] input[type="number"] {
+  unicode-bidi: plaintext;
+}
+
+[dir="rtl"] input,
+[dir="rtl"] textarea,
+[dir="rtl"] select {
+  text-align: start;
+}
+
+/* Directional icons (chevrons / arrows) mirror in RTL; image zoom controls keep sides. */
+[dir="rtl"] svg[data-icon="chevron-left"],
+[dir="rtl"] svg[data-icon="chevron-right"],
+[dir="rtl"] svg[data-icon="arrow-left"],
+[dir="rtl"] svg[data-icon="arrow-right"] {
+  transform: scaleX(-1);
+}

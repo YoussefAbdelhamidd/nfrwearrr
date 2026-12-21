@@ -219,7 +219,7 @@ export function AddressesClient({ initial }: { initial: AccountAddress[] }) {
               <h2 className="nfr-label text-fg-1">{addr.label}</h2>
               {addr.isDefault ? <Badge tone="solid">Default</Badge> : null}
             </div>
-            <p className="mt-3 text-sm text-fg-1">{addr.name}</p>
+            <p className="mt-3 text-sm text-fg-1" data-no-translate>{addr.name}</p>
             {addr.lines.map((line) => (
               <p key={line} className="text-sm text-fg-2">
                 {line}
