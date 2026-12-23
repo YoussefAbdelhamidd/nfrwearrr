@@ -68,7 +68,11 @@
   --s10: 128px;
 
   /* Shape & motion */
-  --radius: 0;
+  --radius: 8px;
+  /* Corner hierarchy: controls 8px, cards/media 12px, overlays 16px. */
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-overlay: 16px;
   --border-default: 1px solid var(--line);
   --dur-fast: 150ms;
   --dur-base: 250ms;
@@ -102,12 +106,12 @@
   --font-sans: var(--font-ui);
   --font-display: var(--font-display-family);
   --radius-none: 0;
-  --radius-sm: 0;
-  --radius-md: 0;
-  --radius-lg: 0;
-  --radius-xl: 0;
-  --radius-2xl: 0;
-  --radius-3xl: 0;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 24px;
   --radius-full: 9999px;
 }
 
@@ -783,5 +787,148 @@ img[data-nfr-img="pending"] {
 
   .nfr-loading-root {
     animation: none;
+  }
+}
+
+/*
+ * Subtle rounded corners — luxury streetwear, deliberately restrained.
+ *   controls (buttons, inputs, selects, pills, badges, chips) ... 8px
+ *   cards, media frames, panels, skeletons ....................... 12px
+ *   overlays (modals, dropdowns, floating cookie card) ........... 16px
+ * Lives in @layer base so Tailwind utilities (rounded-full, ...) still win.
+ * Full-bleed bars (header, footer, announcement, section dividers,
+ * edge-to-edge heroes) keep square edges; only boxed elements soften.
+ */
+@layer base {
+  /* ---- Small controls ---- */
+  :is(
+    button,
+    select,
+    textarea,
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="hidden"])
+  ) {
+    border-radius: var(--radius-control);
+  }
+
+  /* Button-styled links (<Button href>) share the Button base classes. */
+  :is(a.inline-flex.min-h-12) {
+    border-radius: var(--radius-control);
+  }
+
+  /* Checkboxes: tiny softening, still clearly square. */
+  :is(input[type="checkbox"]) {
+    border-radius: 3px;
+  }
+
+  /* Badges, tags, chips, step numbers, promo chips. */
+  :is(span[class~="border"], span[class~="border-2"]) {
+    border-radius: 6px;
+  }
+
+  /* Joined input + button groups (newsletter, promo code): round only the
+     outer corners so the seam stays flush. Logical corners keep RTL safe. */
+  :is([class~="border-e-0"]) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  :is([class~="border-e-0"] + *) {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
+  /* Segmented toggles (cm/in, 2D/3D): the bordered wrapper owns the radius. */
+  :is(:is(div, span)[class~="border"]:has(> button) > button) {
+    border-radius: 0;
+  }
+  :is(:is(div, span)[class~="border"]:has(> button)) {
+    border-radius: var(--radius-control);
+    overflow: hidden;
+  }
+
+  /* ---- Cards, panels, media frames ---- */
+  :is([class~="border"], [class~="border-2"]) {
+    border-radius: var(--radius-card);
+  }
+
+  /* Media frames (product tiles, gallery, editorial images) and their
+     skeleton twins: clip images, hover zooms and shimmer sweeps inside. */
+  :is(
+    [class*="aspect-"][class*="bg-ink-9"],
+    [class*="aspect-"][class*="bg-ink-1000"],
+    [class*="aspect-"].nfr-shimmer-image,
+    [class*="aspect-"].nfr-shimmer
+  ) {
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+
+  /* Desktop product gallery loses its aspect-* at lg (fixed min height). */
+  @media (min-width: 1024px) {
+    :is([class*="lg:aspect-auto"][class*="bg-ink-"]) {
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+  }
+
+  /* Bordered cards/figures that hold images clip them to the rounded box. */
+  :is(:is(figure, article, a, div, li)[class~="border"]:has(img)) {
+    overflow: hidden;
+  }
+
+  /* Controls keep the crisper 8px even when they carry a full border
+     (class selectors above would otherwise win on specificity). */
+  :is(button, select, textarea, input):is([class~="border"], [class~="border-2"]) {
+    border-radius: var(--radius-control);
+  }
+  :is(a.inline-flex.min-h-12)[class~="border"] {
+    border-radius: var(--radius-control);
+  }
+  :is(:is(div, span)[class~="border"]:has(> button) > button) {
+    border-radius: 0;
+  }
+
+  /* Skeleton blocks & text lines. */
+  :is(.nfr-shimmer, .nfr-shimmer-image) {
+    border-radius: var(--radius-card);
+  }
+  :is(.nfr-shimmer-text) {
+    border-radius: 4px;
+  }
+  :is(.nfr-shimmer[class~="border"], .nfr-shimmer.h-12, .nfr-shimmer.h-11, .nfr-shimmer.h-10) {
+    border-radius: var(--radius-control);
+  }
+
+  /* ---- Overlays ---- */
+  :is([role="dialog"][class~="border"], [role="listbox"][class~="border"]) {
+    border-radius: var(--radius-overlay);
+  }
+
+  /* Cart drawer: docked to the inline-end edge, round the exposed inner edge. */
+  :is([role="dialog"] > [class*="end-0"][class*="h-full"][class*="border-s"]) {
+    border-start-start-radius: var(--radius-overlay);
+    border-end-start-radius: var(--radius-overlay);
+  }
+
+  /* Mobile filter sheet: docked to the bottom, round the top corners. */
+  :is([role="dialog"] > [class*="bottom-0"][class*="border-t"]) {
+    border-start-start-radius: var(--radius-overlay);
+    border-start-end-radius: var(--radius-overlay);
+  }
+
+  /* Cookie banner: floating card on mobile, full-width bar on desktop
+     (rounds only its top corners there). */
+  :is([class*="fixed"][class*="bottom-3"][class*="border"]) {
+    border-radius: var(--radius-overlay);
+  }
+  @media (min-width: 768px) {
+    :is([class*="md:bottom-0"][class*="fixed"][class*="border"]) {
+      border-radius: var(--radius-overlay) var(--radius-overlay) 0 0;
+    }
+  }
+
+  /* Mobile sticky add-to-bag bar: soften the exposed top corners. */
+  :is([class*="fixed"][class*="bottom-0"][class*="border-t"]) {
+    border-start-start-radius: var(--radius-card);
+    border-start-end-radius: var(--radius-card);
   }
 }
