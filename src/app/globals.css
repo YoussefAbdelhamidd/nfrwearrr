@@ -289,7 +289,7 @@
   mix-blend-mode: overlay;
 }
 
-/* Smoke bands — smoke image, screen blend, slow drift (see below) */
+/* Legacy smoke-image bands — no longer rendered; smoke is procedural (see .nfr-smoke-canvas). */
 .nfr-smoke {
   pointer-events: none;
   position: absolute;
@@ -362,64 +362,11 @@
   }
 }
 
-/* Ambient smoke motion — slow, organic drift + breathing. Transform/opacity
-   only (composited), so it stays cheap. Still under prefers-reduced-motion. */
-@keyframes nfr-smoke-drift-top {
-  0%,
-  100% {
-    transform: scaleY(-1) translate3d(-2%, 0, 0) scale(1.06);
-    opacity: 0.18;
-  }
-  50% {
-    transform: scaleY(-1) translate3d(2.5%, 3%, 0) scale(1.12);
-    opacity: 0.27;
-  }
-}
-
-@keyframes nfr-smoke-drift-bottom {
-  0%,
-  100% {
-    transform: translate3d(2%, 1.5%, 0) scale(1.05);
-    opacity: 0.28;
-  }
-  50% {
-    transform: translate3d(-2.5%, -2%, 0) scale(1.11);
-    opacity: 0.4;
-  }
-}
-
-@keyframes nfr-smoke-drift-hero {
-  0%,
-  100% {
-    transform: translate3d(-1.5%, 1%, 0) scale(1.04);
-    opacity: 0.34;
-  }
-  50% {
-    transform: translate3d(2%, -1.5%, 0) scale(1.1);
-    opacity: 0.46;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .nfr-smoke-top {
-    animation: nfr-smoke-drift-top 17s ease-in-out infinite;
-    will-change: transform, opacity;
-  }
-
-  .nfr-smoke-bottom {
-    animation: nfr-smoke-drift-bottom 22s ease-in-out infinite;
-    will-change: transform, opacity;
-  }
-
-  .nfr-smoke-hero {
-    animation: nfr-smoke-drift-hero 15s ease-in-out infinite;
-    will-change: transform, opacity;
-  }
-}
-
-/* Click smoke canvas — fixed overlay above page content; never intercepts
-   input (pointer-events: none). */
-.nfr-click-smoke {
+/* Procedural smoke canvas — live smoke over the page. Screen blend means it
+   only lightens, so white type stays white and dark areas gain soft haze.
+   z-index 45: above content, below drawers (80), modals (90) and toasts (100).
+   Never intercepts input (pointer-events: none). */
+.nfr-smoke-canvas {
   pointer-events: none;
   position: fixed;
   inset: 0;
@@ -429,11 +376,12 @@
   mix-blend-mode: screen;
 }
 
-@media (prefers-reduced-motion: reduce), (prefers-reduced-data: reduce) {
-  .nfr-click-smoke {
+@media (prefers-reduced-data: reduce) {
+  .nfr-smoke-canvas {
     display: none;
   }
 }
+
 
 .nfr-fade-left {
   background: linear-gradient(
