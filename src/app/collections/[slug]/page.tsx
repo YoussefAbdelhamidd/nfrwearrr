@@ -9,6 +9,7 @@ import { assets } from "@/data/assets";
 import { ShopClient } from "@/components/shop/ShopClient";
 import { Button } from "@/components/ui/Button";
 import { getCollectionProducts, getCollections } from "@/lib/catalog-data";
+import { ShopSkeleton } from "@/components/ui/Skeletons";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -30,7 +31,7 @@ export default function CollectionPage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading collection…</p>
+        <ShopSkeleton collection />
       }
     >
       <CollectionData params={params} />

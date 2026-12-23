@@ -144,7 +144,7 @@ export function ProfileForm({
       {state.message ? <p className="nfr-label text-fg-1">{state.message}</p> : null}
 
       <div className="pt-2 md:pt-4">
-        <Button type="submit" className="w-full sm:w-auto" disabled={pending}>
+        <Button type="submit" className="w-full sm:w-auto" loading={pending} disabled={pending}>
           {pending ? "Saving…" : state.ok ? "Saved" : "Save changes"}
         </Button>
         <button

@@ -56,6 +56,9 @@ export function ProductViewer3D({ glbSrc, posterSrc, alt, className }: Props) {
       <div className={className}>
         <div className="relative h-full min-h-[320px] w-full">
           <Image src={posterSrc} alt={alt} fill className="object-contain p-6" sizes="56vw" />
+          {!ready && !failed && !reducedMotion ? (
+            <div className="nfr-shimmer-overlay pointer-events-none absolute inset-0" aria-hidden />
+          ) : null}
           {reducedMotion ? (
             <p className="absolute bottom-3 left-0 right-0 text-center text-[10px] uppercase tracking-[0.16em] text-muted">
               3D paused · reduced motion

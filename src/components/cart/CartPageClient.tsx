@@ -12,9 +12,12 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import type { Product } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
+import { useHydrated } from "@/lib/use-hydrated";
+import { CartSkeleton } from "@/components/ui/Skeletons";
 
 export function CartPageClient({ featured }: { featured: Product[] }) {
   const { items, subtotal, updateQuantity, removeItem, itemKey, count } = useCart();
+  const hydrated = useHydrated();
   const [promo, setPromo] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const currency = items[0]?.currency ?? "EGP";
@@ -30,6 +33,9 @@ export function CartPageClient({ featured }: { featured: Product[] }) {
       }),
     [promo, subtotal],
   );
+
+  // The bag lives in localStorage: show a shimmer skeleton until it is known on the client.
+  if (!hydrated) return <CartSkeleton />;
 
   if (items.length === 0) {
     return (

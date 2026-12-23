@@ -9,6 +9,7 @@ import { HeroEye } from "@/components/ui/HeroEye";
 import { Icon } from "@/components/ui/Icon";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { getArticle, getArticles, getProducts } from "@/lib/catalog-data";
+import { ArticleSkeleton } from "@/components/ui/Skeletons";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,7 +21,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function JournalArticlePage({ params }: Props) {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<ArticleSkeleton />}>
       <Article params={params} />
     </Suspense>
   );

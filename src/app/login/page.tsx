@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { LoginForm } from "@/components/auth/LoginForm";
 import { getCurrentUser } from "@/lib/session";
+import { AuthFormSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Log in",
@@ -18,7 +19,7 @@ export default function LoginPage(props: Props) {
     <Suspense
       fallback={
         <AuthShell eyebrow="Welcome back" title="Log in">
-          <p className="text-sm text-fg-3">Loading…</p>
+          <AuthFormSkeleton />
         </AuthShell>
       }
     >

@@ -9,6 +9,7 @@ import { assets } from "@/data/assets";
 import { HeroEye } from "@/components/ui/HeroEye";
 import { getCollectionProducts, getCollections } from "@/lib/catalog-data";
 import type { CollectionSummary } from "@/lib/catalog";
+import { CollectionsSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Collections",
@@ -23,7 +24,7 @@ export default function CollectionsPage({
   return (
     <Suspense
       fallback={
-        <p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading collections…</p>
+        <CollectionsSkeleton />
       }
     >
       <CollectionsIndex searchParams={searchParams} />

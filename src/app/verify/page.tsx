@@ -104,6 +104,7 @@ export default function VerifyPage() {
       <Button
         type="button"
         className="mt-8 w-full"
+        loading={busy}
         disabled={!ready || done || busy}
         onClick={() => void onVerify()}
       >

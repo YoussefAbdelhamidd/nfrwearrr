@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { listAddresses } from "@/app/actions/addresses";
 import { AccountShell } from "@/components/account/AccountShell";
 import { AddressesClient } from "@/components/account/AddressesClient";
+import { AccountSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Addresses",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function AccountAddressesPage() {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<AccountSkeleton variant="list" />}>
       <AddressesPage />
     </Suspense>
   );

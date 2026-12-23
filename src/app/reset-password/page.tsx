@@ -7,6 +7,7 @@ import { resetPasswordWithCode } from "@/app/actions/password";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { AuthField, PasswordRules } from "@/components/auth/AuthFields";
 import { Button } from "@/components/ui/Button";
+import { AuthSkeleton } from "@/components/ui/Skeletons";
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -127,7 +128,7 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<AuthSkeleton />}>
       <ResetPasswordForm />
     </Suspense>
   );

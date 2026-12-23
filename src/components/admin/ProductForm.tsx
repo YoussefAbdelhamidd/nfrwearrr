@@ -54,7 +54,7 @@ export function ProductForm({ product }: { product?: Product }) {
         New
       </label>
       {state.message ? <p className="text-sm text-fg-1">{state.message}</p> : null}
-      <Button type="submit" variant="filled" disabled={pending}>
+      <Button type="submit" variant="filled" loading={pending} disabled={pending}>
         {pending ? "Saving…" : product ? "Save product" : "Create product"}
       </Button>
     </form>

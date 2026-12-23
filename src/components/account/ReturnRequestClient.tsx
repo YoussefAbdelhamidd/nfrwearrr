@@ -84,7 +84,7 @@ export function ReturnRequestClient({
           <div className="mt-5 flex flex-wrap gap-3">
             <Button
               type="button"
-              disabled={busy || lines.length === 0}
+              loading={busy} disabled={busy || lines.length === 0}
               onClick={() => {
                 setBusy(true);
                 setMessage(null);

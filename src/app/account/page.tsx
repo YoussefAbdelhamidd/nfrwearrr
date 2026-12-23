@@ -14,6 +14,7 @@ import { listAccountOrders } from "@/app/actions/orders";
 import { listWishlist } from "@/app/actions/wishlist";
 import { welcomeTitle } from "@/data/account";
 import { getCurrentUser } from "@/lib/session";
+import { AccountSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Account",
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function AccountDashboardPage() {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<AccountSkeleton variant="cards" />}>
       <Dashboard />
     </Suspense>
   );

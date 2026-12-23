@@ -105,8 +105,8 @@ export function OrderSummary({
           placeholder="Promo code"
           className="min-h-11 flex-1 border border-e-0 border-line-strong bg-ink-1000 px-3 text-sm outline-none focus-visible:shadow-[var(--focus-ring)]"
         />
-        <Button type="submit" variant="secondary" className="min-h-11 px-4" disabled={busy}>
-          {busy ? "…" : "Apply"}
+        <Button type="submit" variant="secondary" className="min-h-11 px-4" loading={busy} disabled={busy}>
+          {busy ? "Applying…" : "Apply"}
         </Button>
       </form>
       {error ? <p className="mt-2 nfr-label text-fg-1">{error}</p> : null}

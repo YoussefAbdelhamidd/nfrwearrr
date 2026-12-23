@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { JournalClient } from "@/components/journal/JournalClient";
 import { getArticles } from "@/lib/catalog-data";
+import { JournalSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "The journal",
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
 
 export default function JournalPage() {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading the journal…</p>}>
+    <Suspense fallback={<JournalSkeleton />}>
       <JournalData />
     </Suspense>
   );

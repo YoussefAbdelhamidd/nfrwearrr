@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { listWishlist } from "@/app/actions/wishlist";
 import { AccountShell } from "@/components/account/AccountShell";
 import { WishlistClient } from "@/components/account/WishlistClient";
+import { AccountSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Wishlist",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function AccountWishlistPage() {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<AccountSkeleton variant="grid" />}>
       <WishlistPage />
     </Suspense>
   );

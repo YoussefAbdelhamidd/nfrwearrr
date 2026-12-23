@@ -13,6 +13,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { formatPrice } from "@/lib/catalog";
+import { OrderDetailSkeleton } from "@/components/ui/Skeletons";
 
 type Props = { params: Promise<{ number: string }> };
 
@@ -25,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default function AccountOrderDetailPage(props: Props) {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<OrderDetailSkeleton />}>
       <OrderDetail {...props} />
     </Suspense>
   );

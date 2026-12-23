@@ -6,6 +6,7 @@ import { listAccountOrders } from "@/app/actions/orders";
 import { AccountShell } from "@/components/account/AccountShell";
 import { OrderStatusBadge } from "@/components/account/OrderStatusBadge";
 import { formatPrice } from "@/lib/catalog";
+import { AccountSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Order history",
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function AccountOrdersPage() {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<AccountSkeleton variant="list" />}>
       <OrdersPage />
     </Suspense>
   );

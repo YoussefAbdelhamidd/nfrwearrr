@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { ContentHero } from "@/components/content/ContentHero";
 import { FaqClient } from "@/components/content/FaqClient";
 import { getFaqContent } from "@/lib/content-data";
+import { ContentSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function FaqPage() {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<ContentSkeleton variant="accordion" />}>
       <Faq />
     </Suspense>
   );

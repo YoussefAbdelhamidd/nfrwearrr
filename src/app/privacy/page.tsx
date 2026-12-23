@@ -5,6 +5,7 @@ import { ContentHero } from "@/components/content/ContentHero";
 import { LegalClient } from "@/components/content/LegalClient";
 import type { LegalDoc } from "@/data/legal";
 import { getLegalContent } from "@/lib/content-data";
+import { ContentSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Privacy & Terms",
@@ -15,7 +16,7 @@ type Props = { searchParams: Promise<{ tab?: string }> };
 
 export default function PrivacyPage(props: Props) {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<ContentSkeleton />}>
       <LegalPage {...props} fallback="privacy" />
     </Suspense>
   );

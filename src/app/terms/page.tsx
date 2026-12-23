@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { ContentHero } from "@/components/content/ContentHero";
 import { LegalClient } from "@/components/content/LegalClient";
 import { getLegalContent } from "@/lib/content-data";
+import { ContentSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Terms of service",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function TermsPage() {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<ContentSkeleton />}>
       <Terms />
     </Suspense>
   );

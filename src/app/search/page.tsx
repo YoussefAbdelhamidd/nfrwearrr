@@ -10,6 +10,7 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { SearchQueryBar } from "@/components/search/SearchQueryBar";
+import { SearchSkeleton } from "@/components/ui/Skeletons";
 
 type Props = {
   searchParams: Promise<{ q?: string; tab?: string }>;
@@ -27,7 +28,7 @@ export default function SearchPage({ searchParams }: Props) {
   return (
     <Suspense
       fallback={
-        <p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Searching…</p>
+        <SearchSkeleton />
       }
     >
       <SearchResults searchParams={searchParams} />

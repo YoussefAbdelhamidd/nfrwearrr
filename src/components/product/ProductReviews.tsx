@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/Button";
 import { Field, Input, TextArea } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { ReviewsSkeleton } from "@/components/ui/Skeletons";
 
 const PAGE = 3;
 
@@ -114,7 +115,11 @@ export function ProductReviews({ productSlug, productName, sizes }: Props) {
           </button>
         </div>
 
-        {loaded && !hasReviews ? (
+        {!loaded ? (
+          <div className="mt-8">
+            <ReviewsSkeleton />
+          </div>
+        ) : !hasReviews ? (
           <div className="mt-8 border border-line p-8 text-center md:p-12">
             <p className="font-display text-[28px] leading-none text-glow">No reviews yet</p>
             <p className="mx-auto mt-3 max-w-sm text-sm text-fg-3">
@@ -139,9 +144,7 @@ export function ProductReviews({ productSlug, productName, sizes }: Props) {
                 <div>
                   <Stars value={Math.round(payload.average || 0)} />
                   <p className="mt-1 text-sm text-fg-3">
-                    {loaded
-                      ? `Based on ${payload.count} review${payload.count === 1 ? "" : "s"}`
-                      : "Loading…"}
+                    {`Based on ${payload.count} review${payload.count === 1 ? "" : "s"}`}
                   </p>
                 </div>
               </div>
@@ -483,7 +486,7 @@ function WriteReviewModal({
 
         {error ? <p className="mt-4 text-sm text-fg-1">{error}</p> : null}
 
-        <Button type="submit" className="mt-6 w-full" disabled={busy}>
+        <Button type="submit" className="mt-6 w-full" loading={busy} disabled={busy}>
           {busy ? "Submitting…" : "Submit review"}
         </Button>
       </form>

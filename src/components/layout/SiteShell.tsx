@@ -6,19 +6,19 @@ import { Header } from "./Header";
 import { Footer } from "./Footer";
 import { Providers } from "./Providers";
 import { AnalyticsBeacon } from "./AnalyticsBeacon";
+import { ImageShimmer } from "@/components/ui/ImageShimmer";
+import { HeaderSkeleton } from "@/components/ui/Skeletons";
 
 export function SiteShell({ children }: { children: React.ReactNode }) {
   return (
     <Providers>
+      <ImageShimmer />
       <div className="relative flex min-h-full flex-1 flex-col">
         <Atmosphere />
         <div className="relative z-[2] flex min-h-full flex-1 flex-col">
           <Suspense
             fallback={
-              <div className="border-b border-line bg-ink-1000">
-                <div className="h-9" />
-                <div className="h-16 lg:h-[72px]" />
-              </div>
+              <HeaderSkeleton />
             }
           >
             <ChromeGate>

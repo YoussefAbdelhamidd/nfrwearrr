@@ -202,7 +202,7 @@ export function AddressesClient({ initial }: { initial: AccountAddress[] }) {
             Set as default
           </label>
           <div className="mt-5 flex flex-wrap gap-3">
-            <Button type="button" disabled={busy} onClick={() => void saveDraft()}>
+            <Button type="button" loading={busy} disabled={busy} onClick={() => void saveDraft()}>
               {busy ? "Saving…" : "Save address"}
             </Button>
             <Button type="button" variant="secondary" disabled={busy} onClick={() => setDraft(null)}>

@@ -8,6 +8,7 @@ import { OrderStatusBadge } from "@/components/account/OrderStatusBadge";
 import { OrderTracker } from "@/components/account/OrderTracker";
 import { welcomeTitle } from "@/data/account";
 import { getCurrentUser } from "@/lib/session";
+import { AccountSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Log out",
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 
 export default function AccountLogoutPage() {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<AccountSkeleton variant="cards" />}>
       <LogoutPage />
     </Suspense>
   );

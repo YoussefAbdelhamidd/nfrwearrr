@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ShopClient } from "@/components/shop/ShopClient";
 import { getCollectionProducts, getCollections, getProducts } from "@/lib/catalog-data";
+import { ShopSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Shop",
@@ -17,7 +18,7 @@ export default function ShopPage({
   return (
     <Suspense
       fallback={
-        <p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading the shop…</p>
+        <ShopSkeleton />
       }
     >
       <ShopData searchParams={searchParams} />

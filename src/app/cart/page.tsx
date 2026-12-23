@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { CartPageClient } from "@/components/cart/CartPageClient";
 import { getProducts } from "@/lib/catalog-data";
+import { CartSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Your bag",
@@ -13,7 +14,7 @@ export default function CartPage() {
   return (
     <Suspense
       fallback={
-        <p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading bag…</p>
+        <CartSkeleton />
       }
     >
       <CartData />

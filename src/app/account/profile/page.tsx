@@ -5,6 +5,7 @@ import { AccountShell } from "@/components/account/AccountShell";
 import { ProfileForm } from "@/components/account/ProfileForm";
 import { splitName } from "@/data/account";
 import { getCurrentUser } from "@/lib/session";
+import { AccountSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Profile",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function AccountProfilePage() {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<AccountSkeleton variant="form" />}>
       <ProfilePage />
     </Suspense>
   );

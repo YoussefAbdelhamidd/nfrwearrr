@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { ContentHero } from "@/components/content/ContentHero";
 import { SizeGuideClient } from "@/components/content/SizeGuideClient";
 import { getSizeCharts } from "@/lib/content-data";
+import { ContentSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Size guide",
@@ -12,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function SizeGuidePage() {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<ContentSkeleton variant="table" />}>
       <SizeGuide />
     </Suspense>
   );

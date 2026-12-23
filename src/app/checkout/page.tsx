@@ -4,6 +4,7 @@ import { getDefaultShippingAddress } from "@/app/actions/addresses";
 import { CheckoutClient } from "@/components/checkout/CheckoutClient";
 import { CheckoutChrome } from "@/components/checkout/CheckoutChrome";
 import { getCurrentUser } from "@/lib/session";
+import { CheckoutSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
   title: "Checkout",
@@ -15,7 +16,7 @@ export default function CheckoutPage() {
     <Suspense
       fallback={
         <CheckoutChrome step={1}>
-          <p className="text-sm text-fg-3">Loading checkout…</p>
+          <CheckoutSkeleton />
         </CheckoutChrome>
       }
     >

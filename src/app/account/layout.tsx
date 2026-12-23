@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getCurrentUser, readToken } from "@/lib/session";
+import { AccountSkeleton } from "@/components/ui/Skeletons";
 
 /**
  * Account pages need a session. `src/proxy.ts` redirects visitors with no
@@ -9,7 +10,7 @@ import { getCurrentUser, readToken } from "@/lib/session";
  */
 export default function AccountLayout({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense fallback={<p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<AccountSkeleton />}>
       <AccountGate>{children}</AccountGate>
     </Suspense>
   );

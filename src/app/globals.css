@@ -571,3 +571,200 @@
 [dir="rtl"] svg[data-icon="arrow-right"] {
   transform: scaleX(-1);
 }
+
+/* ------------------------------------------------------------------ */
+/* NFR shimmer — luxury monochrome loading states.                     */
+/* Dark surfaces (#0a0a0a / #141414) with a soft silver sweep.          */
+/* ------------------------------------------------------------------ */
+@keyframes nfr-shimmer-sweep {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@keyframes nfr-shimmer-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+:root {
+  --shimmer-base: #101010;
+  --shimmer-mid: #171717;
+  --shimmer-hi: rgba(255, 255, 255, 0.11);
+  --shimmer-peak: rgba(255, 255, 255, 0.2);
+  --shimmer-dur: 1.6s;
+}
+
+/* Skeleton block / text line / image placeholder */
+.nfr-shimmer,
+.nfr-shimmer-text,
+.nfr-shimmer-image {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--shimmer-base);
+  background-image: linear-gradient(
+    100deg,
+    var(--shimmer-base) 0%,
+    var(--shimmer-mid) 30%,
+    var(--shimmer-hi) 44%,
+    var(--shimmer-peak) 50%,
+    var(--shimmer-hi) 56%,
+    var(--shimmer-mid) 70%,
+    var(--shimmer-base) 100%
+  );
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: nfr-shimmer-sweep var(--shimmer-dur) ease-in-out infinite;
+}
+
+.nfr-shimmer-text {
+  display: block;
+  height: 0.8em;
+  min-height: 8px;
+}
+
+/* Sweep travels with the reading direction in Arabic (RTL). */
+[dir="rtl"] .nfr-shimmer,
+[dir="rtl"] .nfr-shimmer-text,
+[dir="rtl"] .nfr-shimmer-image,
+[dir="rtl"] img[data-nfr-img="pending"] {
+  animation-direction: reverse;
+}
+
+/* Image loading: every <img> shows the monochrome shimmer until it has
+   decoded, then fades in. Attributes are set by <ImageShimmer />. */
+img[data-nfr-img] {
+  transition: opacity 450ms var(--ease);
+}
+
+img[data-nfr-img="pending"] {
+  opacity: 0 !important;
+  background-color: var(--shimmer-base);
+  background-image: linear-gradient(
+    100deg,
+    var(--shimmer-base) 0%,
+    var(--shimmer-mid) 30%,
+    var(--shimmer-hi) 44%,
+    var(--shimmer-peak) 50%,
+    var(--shimmer-hi) 56%,
+    var(--shimmer-mid) 70%,
+    var(--shimmer-base) 100%
+  );
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: nfr-shimmer-sweep var(--shimmer-dur) ease-in-out infinite;
+}
+
+/* Overlay variant: shimmer painted over an existing surface. */
+.nfr-shimmer-overlay {
+  position: relative;
+  overflow: hidden;
+}
+
+.nfr-shimmer-overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(
+    100deg,
+    transparent 0%,
+    transparent 35%,
+    rgba(255, 255, 255, 0.08) 46%,
+    rgba(255, 255, 255, 0.16) 50%,
+    rgba(255, 255, 255, 0.08) 54%,
+    transparent 65%,
+    transparent 100%
+  );
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  animation: nfr-shimmer-sweep var(--shimmer-dur) ease-in-out infinite;
+}
+
+[dir="rtl"] .nfr-shimmer-overlay::after,
+[dir="rtl"] .nfr-shimmer-btn::after {
+  animation-direction: reverse;
+}
+
+/* Pending buttons / controls: sweeping highlight across the control while
+   it keeps its label ("Saving…", "Signing in…"). Works on white and
+   outline buttons alike via mix-blend-mode. */
+.nfr-shimmer-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.nfr-shimmer-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image: linear-gradient(
+    100deg,
+    transparent 0%,
+    transparent 32%,
+    rgba(128, 128, 128, 0.35) 44%,
+    rgba(160, 160, 160, 0.6) 50%,
+    rgba(128, 128, 128, 0.35) 56%,
+    transparent 68%,
+    transparent 100%
+  );
+  background-size: 250% 100%;
+  background-repeat: no-repeat;
+  mix-blend-mode: overlay;
+  animation: nfr-shimmer-sweep 1.25s ease-in-out infinite;
+}
+
+.nfr-shimmer-btn:disabled {
+  cursor: progress;
+}
+
+/* Route-level loading wrapper fades in gently to avoid flicker on fast loads. */
+.nfr-loading-root {
+  animation: nfr-loading-in 200ms var(--ease) both;
+}
+
+@keyframes nfr-loading-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nfr-shimmer,
+  .nfr-shimmer-text,
+  .nfr-shimmer-image,
+  img[data-nfr-img="pending"] {
+    animation: nfr-shimmer-pulse 2.4s ease-in-out infinite !important;
+    background-image: none;
+    background-color: #161616;
+  }
+
+  .nfr-shimmer-overlay::after,
+  .nfr-shimmer-btn::after {
+    animation: nfr-shimmer-pulse 2.4s ease-in-out infinite !important;
+    background-image: none;
+    background-color: rgba(255, 255, 255, 0.05);
+  }
+
+  img[data-nfr-img] {
+    transition: none;
+  }
+
+  .nfr-loading-root {
+    animation: none;
+  }
+}

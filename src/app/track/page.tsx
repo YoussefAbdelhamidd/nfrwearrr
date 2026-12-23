@@ -14,6 +14,7 @@ import { mapApiOrder } from "@/lib/account-orders";
 import { formatPrice } from "@/lib/catalog";
 import { INSTAPAY_DESTINATION, whatsappProofUrl, WHATSAPP_NUMBER } from "@/lib/payments";
 import type { AccountOrder } from "@/data/account";
+import { TrackSkeleton } from "@/components/ui/Skeletons";
 
 function TrackForm() {
   const params = useSearchParams();
@@ -269,7 +270,7 @@ function TrackResult({
 
 export default function TrackPage() {
   return (
-    <Suspense fallback={<div className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading…</div>}>
+    <Suspense fallback={<TrackSkeleton />}>
       <TrackForm />
     </Suspense>
   );

@@ -131,7 +131,7 @@ export function PasswordForm() {
 
       {state.message ? <p className="nfr-label text-fg-1">{state.message}</p> : null}
 
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" loading={pending} disabled={pending}>
         {pending ? "Updating…" : "Update password"}
       </Button>
     </form>

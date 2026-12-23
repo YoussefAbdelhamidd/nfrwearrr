@@ -8,6 +8,7 @@ import { formatPrice, type Product } from "@/lib/catalog";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { Icon } from "@/components/ui/Icon";
 import { useCart } from "@/components/cart/CartProvider";
+import { SearchResultsSkeleton } from "@/components/ui/Skeletons";
 
 const TRENDING = ["SHADOW COMBAT", "HOODIES", "OVERSIZED", "GREY"] as const;
 const RECENT_KEY = "nfr-recent-searches";
@@ -201,7 +202,7 @@ export function SearchOverlay() {
             {!trimmed ? (
               <p className="text-sm text-fg-3">Start typing to search the drop.</p>
             ) : status === "loading" ? (
-              <p className="text-sm text-fg-3">Searching…</p>
+              <SearchResultsSkeleton />
             ) : status === "error" ? (
               <p className="text-sm text-fg-1">Search is unavailable right now.</p>
             ) : results.length === 0 ? (

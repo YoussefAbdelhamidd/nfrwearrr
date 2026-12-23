@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { ProductClient } from "@/components/product/ProductClient";
 import { getProduct, getProducts } from "@/lib/catalog-data";
+import { ProductSkeleton } from "@/components/ui/Skeletons";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -20,7 +21,7 @@ export default function ProductPage({ params }: Props) {
   return (
     <Suspense
       fallback={
-        <p className="px-[var(--gutter)] py-16 text-sm text-fg-3">Loading product…</p>
+        <ProductSkeleton />
       }
     >
       <ProductDetail params={params} />

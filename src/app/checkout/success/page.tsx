@@ -12,10 +12,11 @@ import {
   paymentMethodLabel,
   whatsappProofUrl,
 } from "@/lib/payments";
+import { OrderConfirmationSkeleton } from "@/components/ui/Skeletons";
 
 export default function CheckoutSuccessPage() {
   return (
-    <Suspense fallback={<p className="p-10 text-sm text-fg-3">Loading…</p>}>
+    <Suspense fallback={<OrderConfirmationSkeleton />}>
       <SuccessContent />
     </Suspense>
   );

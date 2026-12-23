@@ -27,6 +27,7 @@ import {
 } from "@/lib/checkout";
 import { cn } from "@/lib/cn";
 import { INSTAPAY_DESTINATION, WHATSAPP_NUMBER } from "@/lib/payments";
+import { CheckoutSkeleton } from "@/components/ui/Skeletons";
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -160,7 +161,7 @@ export function CheckoutClient({
   if (!hydrated) {
     return (
       <CheckoutChrome step={1}>
-        <p className="text-sm text-fg-3">Loading checkout…</p>
+        <CheckoutSkeleton />
       </CheckoutChrome>
     );
   }
