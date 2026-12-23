@@ -83,7 +83,7 @@ const GL = {
   failIfMajorPerformanceCaveat: false,
 };
 const CANVAS_STYLE = { pointerEvents: "none", width: "100%", height: "100%" } as const;
-const CAMERA = { fov: 60, position: [0, 0, 500] as [number, number, number], far: 6000 };
+const CAMERA = { fov: 60, position: [0, 0, 1100] as [number, number, number], far: 6000 };
 
 class SmokeErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -148,11 +148,11 @@ export default function VolumetricSmoke() {
   const smokeProps = useMemo(
     () => ({
       color,
-      density: mobile ? 42 : 56,
-      opacity: 0.55,
-      size: [600, 600, 600] as ThreeAxisValue,
+      density: mobile ? 27 : 36,
+      opacity: 0.5,
+      size: [540, 540, 540] as ThreeAxisValue,
       minBounds: [-800, -800, -800] as ThreeAxisValue,
-      maxBounds: [800, 800, 800] as ThreeAxisValue,
+      maxBounds: [800, 800, 150] as ThreeAxisValue,
       enableRotation: true,
       rotation: [0, 0, reducedMotion ? 0 : 0.06] as ThreeAxisValue,
       enableWind: !reducedMotion,
