@@ -2,7 +2,6 @@
 
 import {
   Component,
-  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -22,15 +21,69 @@ import type { ThreeAxisValue } from "react-smoke";
  * silver. The planes overlap in depth, so the result reads as soft,
  * billowing volumetric smoke rather than drawn lines.
  *
- * Click: a tap/click anywhere sends a gentle gust of wind away from the
- * pointer through the smoke, which eases back to the calm ambient drift.
+ * Stability: every array/object prop handed to <SmokeScene> is a stable,
+ * memoised reference, and bounds are passed explicitly. react-smoke's
+ * <Smoke> re-randomises particle positions / velocities / rotations in
+ * effects keyed on those array identities (and on its inline default
+ * bounds), so a fresh array on re-render would make the smoke jump.
+ * With stable props, React never re-renders the scene after mount.
+ *
+ * Interaction: driven entirely outside React by mutating the wind arrays
+ * in place; react-smoke reads windDirection/windStrength every frame, so
+ * the flow can be eased continuously without any re-render:
+ *   - pointer / touch movement gently nudges the smoke's drift in the
+ *     direction of motion (low gain, heavy smoothing, soft inertia);
+ *   - a real click / tap (not the start of a scroll) adds a soft gust
+ *     that eases in over ~0.35s and settles back over ~2s.
+ *
+ * Scroll stability: the layer is sized to the large viewport (100lvh) and
+ * its pixel height is locked in JS, so mobile browser-chrome show/hide
+ * while scrolling never resizes (and clears) the WebGL canvas. The R3F
+ * resize observer ignores scroll events.
  */
 
 const SILVER = "#cfd3da";
 
-type Wind = { dir: ThreeAxisValue; strength: ThreeAxisValue };
 
-const AMBIENT_WIND: Wind = { dir: [1, 0.25, 0], strength: [1.1, 1.1, 0] };
+const AMBIENT_DIR_X = 1;
+const AMBIENT_DIR_Y = 0.25;
+const AMBIENT_STRENGTH = 1.1;
+const AMBIENT_LEN = Math.hypot(AMBIENT_DIR_X, AMBIENT_DIR_Y);
+const AMBIENT_VX = (AMBIENT_DIR_X / AMBIENT_LEN) * AMBIENT_STRENGTH;
+const AMBIENT_VY = (AMBIENT_DIR_Y / AMBIENT_LEN) * AMBIENT_STRENGTH;
+
+// Module-level wind vectors shared with react-smoke. They keep one identity
+// for the lifetime of the page and are mutated in place by the interaction
+// loop (react-smoke reads them every frame), so interaction never triggers a
+// React render.
+const SHARED_WIND: { dir: ThreeAxisValue; strength: ThreeAxisValue } = {
+  dir: [AMBIENT_DIR_X / AMBIENT_LEN, AMBIENT_DIR_Y / AMBIENT_LEN, 0],
+  strength: [AMBIENT_STRENGTH, AMBIENT_STRENGTH, 0],
+};
+
+// Interaction tuning (world units; ambient wind strength is 1.1).
+const NUDGE_GAIN_MOUSE = 0.0045; // wind added per px of pointer travel
+const NUDGE_GAIN_TOUCH = 0.0028; // lower gain for touch drags / scroll swipes
+const NUDGE_MAX = 1.1; // cap on the drift nudge
+const NUDGE_FOLLOW = 2.2; // 1/s, how quickly the flow follows the nudge
+const NUDGE_DECAY = 1.3; // 1/s, how quickly the nudge settles back
+const FLOW_FOLLOW = 2.6; // 1/s, overall easing of the applied wind
+const GUST_STRENGTH = 2.0;
+const GUST_ATTACK = 0.35; // s, smooth ease-in
+const GUST_RELEASE = 1.9; // s, exponential ease-out
+const TAP_MAX_MOVE = 12; // px
+const TAP_MAX_TIME = 450; // ms
+
+const RESIZE = { scroll: false, debounce: { scroll: 0, resize: 150 } } as const;
+const DPR: [number, number] = [1, 1.5];
+const GL = {
+  antialias: false,
+  alpha: false,
+  powerPreference: "low-power" as const,
+  failIfMajorPerformanceCaveat: false,
+};
+const CANVAS_STYLE = { pointerEvents: "none", width: "100%", height: "100%" } as const;
+const CAMERA = { fov: 60, position: [0, 0, 500] as [number, number, number], far: 6000 };
 
 class SmokeErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -57,6 +110,23 @@ function hasWebGL(): boolean {
   }
 }
 
+/** Height of the large viewport (lvh), falling back to innerHeight. */
+function largeViewportHeight(): number {
+  let h = window.innerHeight;
+  try {
+    const probe = document.createElement("div");
+    probe.style.cssText =
+      "position:fixed;top:0;left:0;width:0;height:100lvh;visibility:hidden;pointer-events:none";
+    document.documentElement.appendChild(probe);
+    const measured = probe.getBoundingClientRect().height;
+    probe.remove();
+    if (measured > 0) h = Math.max(h, measured);
+  } catch {
+    /* ignore */
+  }
+  return Math.round(h);
+}
+
 export default function VolumetricSmoke() {
   // Client-only component (loaded with ssr: false), so capabilities can be
   // read lazily on first render instead of via setState inside an effect.
@@ -68,9 +138,32 @@ export default function VolumetricSmoke() {
     () => window.matchMedia("(prefers-reduced-data: reduce)").matches,
   );
   const [hidden, setHidden] = useState(() => document.hidden);
-  const [wind, setWind] = useState<Wind>(AMBIENT_WIND);
-  const decayTimer = useRef<number | null>(null);
-  const resetTimer = useRef<number | null>(null);
+  const [mobile] = useState(() => window.innerWidth < 768);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  // Stable prop references (see "Stability" above). Never recreated.
+  const color = useMemo(() => new THREE.Color(SILVER), []);
+  // Wind arrays are mutated in place by the interaction loop; react-smoke
+  // reads them every frame. Refs keep the same array identity forever.
+  const smokeProps = useMemo(
+    () => ({
+      color,
+      density: mobile ? 42 : 56,
+      opacity: 0.55,
+      size: [600, 600, 600] as ThreeAxisValue,
+      minBounds: [-800, -800, -800] as ThreeAxisValue,
+      maxBounds: [800, 800, 800] as ThreeAxisValue,
+      enableRotation: true,
+      rotation: [0, 0, reducedMotion ? 0 : 0.06] as ThreeAxisValue,
+      enableWind: !reducedMotion,
+      windDirection: SHARED_WIND.dir,
+      windStrength: SHARED_WIND.strength,
+      enableTurbulence: !reducedMotion,
+      turbulenceStrength: [0.012, 0.012, 0] as ThreeAxisValue,
+      maxVelocity: [26, 26, 0] as ThreeAxisValue,
+    }),
+    [color, mobile, reducedMotion],
+  );
 
   useEffect(() => {
     const rm = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -90,13 +183,126 @@ export default function VolumetricSmoke() {
     };
   }, []);
 
-  const onPointerDown = useCallback(
-    (e: PointerEvent) => {
-      if (reducedMotion || reducedData) return;
+  // Lock the layer height so mobile browser chrome showing/hiding during
+  // scroll (small vertical viewport changes) never resizes the canvas.
+  const active = supported === true && !reducedData;
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!active || !el) return;
+    let lockedW = window.innerWidth;
+    let lockedH = largeViewportHeight();
+    el.style.height = `${lockedH}px`;
+
+    const relock = () => {
+      lockedW = window.innerWidth;
+      lockedH = largeViewportHeight();
+      el.style.height = `${lockedH}px`;
+    };
+    const onResize = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      if (w !== lockedW) {
+        relock(); // width change (desktop resize, rotation, split view)
+      } else if (h - lockedH > 160 || lockedH - h > 160 + 120) {
+        // Large height jump with same width: treat as a real layout change,
+        // not browser-chrome movement.
+        relock();
+      }
+    };
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", relock);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", relock);
+    };
+  }, [active]);
+
+  // Smooth interaction, fully outside React (no state updates).
+  const interactive = active && !reducedMotion;
+  useEffect(() => {
+    if (!interactive) {
+      SHARED_WIND.dir[0] = AMBIENT_DIR_X / AMBIENT_LEN;
+      SHARED_WIND.dir[1] = AMBIENT_DIR_Y / AMBIENT_LEN;
+      SHARED_WIND.strength[0] = AMBIENT_STRENGTH;
+      SHARED_WIND.strength[1] = AMBIENT_STRENGTH;
+      return;
+    }
+
+    let nudgeX = 0;
+    let nudgeY = 0;
+    let smoothNudgeX = 0;
+    let smoothNudgeY = 0;
+    let flowX = AMBIENT_VX;
+    let flowY = AMBIENT_VY;
+
+    let lastX = 0;
+    let lastY = 0;
+    let hasLast = false;
+    let lastMoveT = 0;
+
+    type Press = { id: number; x: number; y: number; t: number; moved: number; type: string };
+    let press: Press | null = null;
+    let gustStart = -1;
+    let gustX = 0;
+    let gustY = 1;
+
+    const onDown = (e: PointerEvent) => {
       if (e.pointerType === "mouse" && e.button !== 0) return;
+      press = {
+        id: e.pointerId,
+        x: e.clientX,
+        y: e.clientY,
+        t: performance.now(),
+        moved: 0,
+        type: e.pointerType,
+      };
+      lastX = e.clientX;
+      lastY = e.clientY;
+      hasLast = true;
+    };
+
+    const onMove = (e: PointerEvent) => {
+      const now = performance.now();
+      if (press && e.pointerId === press.id) {
+        press.moved = Math.max(
+          press.moved,
+          Math.hypot(e.clientX - press.x, e.clientY - press.y),
+        );
+      }
+      // Touch/pen only nudges while in contact; mouse nudges on hover.
+      if (e.pointerType !== "mouse" && !(press && e.pointerId === press.id)) return;
+      if (!hasLast || now - lastMoveT > 120) {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        hasLast = true;
+        lastMoveT = now;
+        return;
+      }
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      lastX = e.clientX;
+      lastY = e.clientY;
+      lastMoveT = now;
+      const gain = e.pointerType === "mouse" ? NUDGE_GAIN_MOUSE : NUDGE_GAIN_TOUCH;
+      // Screen y grows downward; world y grows upward.
+      nudgeX += dx * gain;
+      nudgeY -= dy * gain;
+      const len = Math.hypot(nudgeX, nudgeY);
+      if (len > NUDGE_MAX) {
+        nudgeX *= NUDGE_MAX / len;
+        nudgeY *= NUDGE_MAX / len;
+      }
+    };
+
+    const onUp = (e: PointerEvent) => {
+      if (!press || e.pointerId !== press.id) return;
+      const p = press;
+      press = null;
+      const moved = Math.max(p.moved, Math.hypot(e.clientX - p.x, e.clientY - p.y));
+      if (moved > TAP_MAX_MOVE || performance.now() - p.t > TAP_MAX_TIME) return;
+      // Real click / tap: aim a soft gust from the pointer toward the far side.
       const w = window.innerWidth || 1;
       const h = window.innerHeight || 1;
-      // Gust blows from the pointer toward the far side of the screen.
       let dx = 0.5 - e.clientX / w;
       let dy = e.clientY / h - 0.5;
       const len = Math.hypot(dx, dy);
@@ -109,57 +315,99 @@ export default function VolumetricSmoke() {
       }
       const el = e.target instanceof Element ? e.target : null;
       const boost = el?.closest("a,button,[role=button],input,select,textarea,summary,label")
-        ? 7
-        : 5;
-      setWind({ dir: [dx, dy, 0], strength: [boost, boost, 0] });
-      if (decayTimer.current) window.clearTimeout(decayTimer.current);
-      if (resetTimer.current) window.clearTimeout(resetTimer.current);
-      decayTimer.current = window.setTimeout(() => {
-        setWind({ dir: [dx, dy, 0], strength: [boost * 0.4, boost * 0.4, 0] });
-      }, 650);
-      resetTimer.current = window.setTimeout(() => setWind(AMBIENT_WIND), 1500);
-    },
-    [reducedMotion, reducedData],
-  );
-
-  useEffect(() => {
-    window.addEventListener("pointerdown", onPointerDown, { passive: true });
-    return () => {
-      window.removeEventListener("pointerdown", onPointerDown);
-      if (decayTimer.current) window.clearTimeout(decayTimer.current);
-      if (resetTimer.current) window.clearTimeout(resetTimer.current);
+        ? 1.2
+        : 1;
+      gustX = dx * GUST_STRENGTH * boost;
+      gustY = dy * GUST_STRENGTH * boost;
+      gustStart = performance.now();
     };
-  }, [onPointerDown]);
 
-  const color = useMemo(() => new THREE.Color(SILVER), []);
+    const onCancel = (e: PointerEvent) => {
+      // Scroll gestures on touch end with pointercancel: never a tap.
+      if (press && e.pointerId === press.id) press = null;
+    };
 
-  if (supported !== true || reducedData) return null;
+    const onLeave = () => {
+      hasLast = false;
+    };
 
-  const mobile = typeof window !== "undefined" && window.innerWidth < 768;
+    window.addEventListener("pointerdown", onDown, { passive: true });
+    window.addEventListener("pointermove", onMove, { passive: true });
+    window.addEventListener("pointerup", onUp, { passive: true });
+    window.addEventListener("pointercancel", onCancel, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave, { passive: true });
+
+    let raf = 0;
+    let prev = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0, (now - prev) / 1000));
+      prev = now;
+
+      // Nudge follows pointer motion smoothly, then settles back to zero.
+      const decay = Math.exp(-NUDGE_DECAY * dt);
+      nudgeX *= decay;
+      nudgeY *= decay;
+      const follow = 1 - Math.exp(-NUDGE_FOLLOW * dt);
+      smoothNudgeX += (nudgeX - smoothNudgeX) * follow;
+      smoothNudgeY += (nudgeY - smoothNudgeY) * follow;
+
+      // Gust envelope: smoothstep ease-in, exponential ease-out.
+      let env = 0;
+      if (gustStart >= 0) {
+        const t = (now - gustStart) / 1000;
+        if (t < GUST_ATTACK) {
+          const u = t / GUST_ATTACK;
+          env = u * u * (3 - 2 * u);
+        } else {
+          env = Math.exp(-(t - GUST_ATTACK) / (GUST_RELEASE / 3));
+          if (env < 0.005) {
+            env = 0;
+            gustStart = -1;
+          }
+        }
+      }
+
+      const targetX = AMBIENT_VX + smoothNudgeX + gustX * env;
+      const targetY = AMBIENT_VY + smoothNudgeY + gustY * env;
+      const ease = 1 - Math.exp(-FLOW_FOLLOW * dt);
+      flowX += (targetX - flowX) * ease;
+      flowY += (targetY - flowY) * ease;
+
+      const mag = Math.hypot(flowX, flowY);
+      if (mag > 1e-4) {
+        SHARED_WIND.dir[0] = flowX / mag;
+        SHARED_WIND.dir[1] = flowY / mag;
+        SHARED_WIND.strength[0] = mag;
+        SHARED_WIND.strength[1] = mag;
+      }
+
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onCancel);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
+    };
+  }, [interactive]);
+
+  if (!active) return null;
 
   return (
-    <div className="nfr-smoke-canvas" aria-hidden>
+    <div ref={containerRef} className="nfr-smoke-canvas" aria-hidden>
       <SmokeErrorBoundary>
         <SmokeScene
           frameloop={reducedMotion || hidden ? "demand" : "always"}
-          dpr={mobile ? [1, 1.25] : [1, 1.5]}
-          gl={{ antialias: false, alpha: false, powerPreference: "low-power", failIfMajorPerformanceCaveat: false }}
-          style={{ pointerEvents: "none", width: "100%", height: "100%" }}
-          camera={{ fov: 60, position: [0, 0, 500], far: 6000 }}
-          smoke={{
-            color,
-            density: mobile ? 42 : 56,
-            opacity: 0.55,
-            size: [600, 600, 600],
-            enableRotation: true,
-            rotation: [0, 0, reducedMotion ? 0 : 0.06],
-            enableWind: !reducedMotion,
-            windDirection: wind.dir,
-            windStrength: wind.strength,
-            enableTurbulence: !reducedMotion,
-            turbulenceStrength: [0.012, 0.012, 0],
-            maxVelocity: [26, 26, 0],
-          }}
+          dpr={DPR}
+          resize={RESIZE}
+          gl={GL}
+          style={CANVAS_STYLE}
+          camera={CAMERA}
+          smoke={smokeProps}
         />
       </SmokeErrorBoundary>
     </div>

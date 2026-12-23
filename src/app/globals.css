@@ -371,10 +371,21 @@
 .nfr-smoke-canvas {
   pointer-events: none;
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: auto;
+  bottom: auto;
   width: 100%;
-  height: 100%;
+  /* Large viewport height: stays constant while the mobile browser chrome
+     shows/hides during scroll, so the WebGL canvas is not resized/cleared. */
+  height: 100vh;
+  height: 100lvh;
+  min-height: 100vh;
   z-index: 0;
+  transform: translate3d(0, 0, 0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  will-change: transform;
 }
 
 .nfr-site-content {
