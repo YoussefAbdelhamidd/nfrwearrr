@@ -7,7 +7,7 @@ import { Icon } from "@/components/ui/Icon";
 
 export default function CheckoutFailedPage() {
   return (
-    <div className="min-h-screen bg-ink-1000">
+    <div className="min-h-screen">
       <header className="border-b border-line">
         <div className="mx-auto flex h-16 max-w-[var(--content-max)] items-center justify-between px-[var(--gutter)]">
           <Link href="/cart" className="nfr-label text-fg-2 hover:text-fg-1">

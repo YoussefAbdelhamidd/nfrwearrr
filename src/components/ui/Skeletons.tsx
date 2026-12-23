@@ -295,7 +295,7 @@ export function CheckoutSkeleton({ chrome = false }: { chrome?: boolean }) {
   return (
     <LoadingRegion label="Loading checkout">
       {chrome ? (
-        <div className="min-h-screen bg-ink-1000">
+        <div className="min-h-screen">
           <div className="border-b border-line">
             <div className={`${container} flex h-16 items-center justify-between`}>
               <Shimmer className="h-3 w-24" />
@@ -736,7 +736,7 @@ export function TrackSkeleton() {
 /* -------------------------- Header / Footer ------------------------- */
 export function HeaderSkeleton() {
   return (
-    <div aria-hidden className="border-b border-line bg-ink-1000">
+    <div aria-hidden className="border-b border-line">
       <div className="nfr-shimmer-overlay h-9 border-b border-line" />
       <div className={`${container} flex h-16 items-center justify-between lg:h-[72px]`}>
         <div className="hidden gap-6 lg:flex">

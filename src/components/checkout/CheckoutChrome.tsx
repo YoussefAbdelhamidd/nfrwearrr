@@ -18,7 +18,7 @@ export function CheckoutChrome({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen bg-ink-1000 text-fg-1">
+    <div className="min-h-screen text-fg-1">
       <header className="border-b border-line">
         <div className="mx-auto flex h-16 max-w-[var(--content-max)] items-center justify-between px-[var(--gutter)]">
           <Link href="/cart" className="inline-flex items-center gap-2 nfr-label text-fg-2 hover:text-fg-1">

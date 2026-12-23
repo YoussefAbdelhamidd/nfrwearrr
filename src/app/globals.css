@@ -362,9 +362,11 @@
   }
 }
 
-/* Procedural smoke canvas — live smoke over the page. Screen blend means it
-   only lightens, so white type stays white and dark areas gain soft haze.
-   z-index 45: above content, below drawers (80), modals (90) and toasts (100).
+/* Procedural smoke canvas — live smoke BEHIND every site component.
+   Stack: html/body #000 background -> smoke canvas (z-index 0) -> page
+   content wrapper (.nfr-site-content, z-index 1) -> header/drawers/modals.
+   Full-bleed opaque black section/page backgrounds are made transparent
+   below so the smoke shows through behind the content, never over it.
    Never intercepts input (pointer-events: none). */
 .nfr-smoke-canvas {
   pointer-events: none;
@@ -372,8 +374,12 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 45;
-  mix-blend-mode: screen;
+  z-index: 0;
+}
+
+.nfr-site-content {
+  position: relative;
+  z-index: 1;
 }
 
 @media (prefers-reduced-data: reduce) {

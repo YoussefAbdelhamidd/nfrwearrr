@@ -15,7 +15,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
       <ImageShimmer />
       <div className="relative flex min-h-full flex-1 flex-col">
         <Atmosphere />
-        <div className="relative z-[2] flex min-h-full flex-1 flex-col">
+        <div className="nfr-site-content flex min-h-full flex-1 flex-col">
           <Suspense
             fallback={
               <HeaderSkeleton />

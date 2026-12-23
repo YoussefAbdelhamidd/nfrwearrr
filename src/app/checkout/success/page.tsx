@@ -40,7 +40,7 @@ function SuccessContent() {
       : email;
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-ink-1000">
+    <div className="relative min-h-screen overflow-hidden">
       <header className="border-b border-line">
         <div className="mx-auto flex h-16 max-w-[var(--content-max)] items-center justify-between px-[var(--gutter)]">
           <Link href="/shop" className="nfr-label text-fg-2 hover:text-fg-1">

@@ -3,76 +3,84 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Procedural smoke — the site's smoke, drawn live on one fixed 2D canvas.
+ * Procedural smoke — the site's smoke, drawn live on one fixed 2D canvas that
+ * sits BEHIND every site component (see .nfr-smoke-canvas in globals.css).
  *
- * Ambient: layered soft smoke clouds (top, bottom and hero zones) built from a
- * few pre-rendered irregular smoke sprites. Every cloud is made of several
- * lobes that drift on curl-like sine flows, rotate, stretch and squash on
- * their own cycles, and slowly spawn and dissipate, so the smoke billows and
- * reshapes continuously instead of sliding around like a picture.
+ * Ambient: distinct curling smoke wisps — tapered, silky ribbons (bright thin
+ * core + soft feathered halo) that flow along a smooth curl field, twist,
+ * roll into eddies and continuously billow and reshape. A faint low haze
+ * underneath gives a little depth without turning into grey fog.
  *
- * Click: a tap/click releases swirling wisps at the pointer that curl, rise
- * and dissolve into the ambient smoke.
+ * Click: a tap/click releases a handful of curling tendrils that spiral out
+ * of the pointer, curl upward and dissolve into the ambient smoke.
  *
- * Decorative only: fixed, aria-hidden, pointer-events: none. Capped DPR and
- * particle counts, paused while the tab is hidden. prefers-reduced-motion
+ * Decorative only: fixed, aria-hidden, pointer-events: none. Rendered at a
+ * capped resolution, paused while the tab is hidden. prefers-reduced-motion
  * gets one still frame of smoke; prefers-reduced-data hides it (CSS).
  */
 
-type Lobe = {
-  ox: number;
-  oy: number;
-  scale: number;
-  sprite: number;
-  rot: number;
-  spin: number;
-  phase: number;
-  sx: number;
-  sy: number;
-};
-
-type Cloud = {
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  r: number;
-  alpha: number;
-  age: number;
-  life: number;
-  zone: Zone;
-  phase: number;
-  drift: number;
-  lobes: Lobe[];
-};
+type Pt = { x: number; y: number };
 
 type Wisp = {
   x: number;
   y: number;
-  vx: number;
-  vy: number;
-  r: number;
-  grow: number;
+  angle: number;
+  turn: number;
+  len: number;
+  width: number;
+  alpha: number;
+  speed: number;
+  phase: number;
+  freq: number;
+  curl: number;
+  wander: number;
   age: number;
   life: number;
-  alpha: number;
-  rot: number;
-  spin: number;
-  sway: number;
-  phase: number;
-  sprite: number;
-  sx: number;
-  sy: number;
+  zone: Zone;
 };
 
-type Zone = "top" | "bottom" | "hero";
+type Tendril = {
+  x: number;
+  y: number;
+  angle: number;
+  spin: number;
+  speed: number;
+  len: number;
+  grow: number;
+  width: number;
+  alpha: number;
+  phase: number;
+  curl: number;
+  age: number;
+  life: number;
+};
 
-const SPRITE = 192;
-const SPRITES = 4;
-const MAX_WISPS = 48;
+type Haze = {
+  x: number;
+  y: number;
+  r: number;
+  alpha: number;
+  phase: number;
+  sprite: number;
+};
+
+type Zone = "top" | "mid" | "bottom";
+
+const MAX_TENDRILS = 40;
 const INTERACTIVE = 'button, a, [role="button"], summary, label, input[type="submit"]';
 
 const rand = (a: number, b: number) => a + Math.random() * (b - a);
+const clamp01 = (v: number) => Math.min(Math.max(v, 0), 1);
+
+/** Smooth curl-like flow angle from layered sines (cheap curl noise). */
+function flow(x: number, y: number, t: number, k: number) {
+  return (
+    Math.sin(x * k * 1.0 + t * 0.45) * 1.25 +
+    Math.cos(y * k * 1.35 - t * 0.36) * 1.05 +
+    Math.sin((x + y) * k * 0.55 + t * 0.22) * 0.9 +
+    Math.sin((x - y) * k * 2.1 - t * 0.6) * 0.35
+  );
+}
 
 export function SmokeCanvas() {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -86,181 +94,291 @@ export function SmokeCanvas() {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const reduceData = window.matchMedia("(prefers-reduced-data: reduce)");
 
-    // --- Irregular smoke sprites: clusters of soft blobs, softly masked to a circle.
-    const sprites: HTMLCanvasElement[] = [];
-    for (let s = 0; s < SPRITES; s++) {
+    // Faint, irregular low haze sprites (depth only — the wisps carry the look).
+    const HAZE = 160;
+    const hazeSprites: HTMLCanvasElement[] = [];
+    for (let s = 0; s < 2; s++) {
       const c = document.createElement("canvas");
-      c.width = c.height = SPRITE;
+      c.width = c.height = HAZE;
       const g = c.getContext("2d");
       if (!g) return;
-      const blobs = 7 + Math.floor(Math.random() * 4);
-      for (let i = 0; i < blobs; i++) {
+      for (let i = 0; i < 6; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const dist = Math.random() * SPRITE * 0.2;
-        const cx = SPRITE / 2 + Math.cos(ang) * dist;
-        const cy = SPRITE / 2 + Math.sin(ang) * dist * 0.7;
-        const r = SPRITE * rand(0.16, 0.3);
-        const a = rand(0.16, 0.3);
-        g.save();
-        g.translate(cx, cy);
-        g.rotate(Math.random() * Math.PI);
-        g.scale(rand(1, 1.6), rand(0.55, 0.9));
-        const grad = g.createRadialGradient(0, 0, 0, 0, 0, r);
-        grad.addColorStop(0, `rgba(255,255,255,${a})`);
-        grad.addColorStop(0.4, `rgba(238,238,238,${a * 0.5})`);
-        grad.addColorStop(0.75, `rgba(215,215,215,${a * 0.14})`);
+        const dist = Math.random() * HAZE * 0.18;
+        const cx = HAZE / 2 + Math.cos(ang) * dist;
+        const cy = HAZE / 2 + Math.sin(ang) * dist * 0.6;
+        const r = HAZE * rand(0.18, 0.3);
+        const grad = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+        grad.addColorStop(0, "rgba(225,225,225,0.22)");
+        grad.addColorStop(0.55, "rgba(210,210,210,0.08)");
         grad.addColorStop(1, "rgba(200,200,200,0)");
         g.fillStyle = grad;
-        g.beginPath();
-        g.arc(0, 0, r, 0, Math.PI * 2);
-        g.fill();
-        g.restore();
+        g.fillRect(0, 0, HAZE, HAZE);
       }
-      // Fade sprite edges so nothing ends in a hard line.
       g.globalCompositeOperation = "destination-in";
-      const mask = g.createRadialGradient(
-        SPRITE / 2, SPRITE / 2, SPRITE * 0.18,
-        SPRITE / 2, SPRITE / 2, SPRITE / 2,
-      );
+      const mask = g.createRadialGradient(HAZE / 2, HAZE / 2, HAZE * 0.15, HAZE / 2, HAZE / 2, HAZE / 2);
       mask.addColorStop(0, "rgba(0,0,0,1)");
       mask.addColorStop(1, "rgba(0,0,0,0)");
       g.fillStyle = mask;
-      g.fillRect(0, 0, SPRITE, SPRITE);
-      sprites.push(c);
+      g.fillRect(0, 0, HAZE, HAZE);
+      hazeSprites.push(c);
     }
 
     let w = 0;
     let h = 0;
-    let dpr = 1;
-    // Smoke is soft, so it is rendered into a half-resolution buffer and
-    // upscaled — ~4x fewer pixels to fill, no visible quality loss.
-    const buf = document.createElement("canvas");
-    const bctx = buf.getContext("2d");
-    if (!bctx) return;
-    const S = 0.5;
-    const clouds: Cloud[] = [];
+    let small = false;
+    // Wisps are drawn as vectors, so render a little under native DPR on
+    // dense screens to stay ~60fps while keeping edges crisp.
     const wisps: Wisp[] = [];
+    const tendrils: Tendril[] = [];
+    const hazes: Haze[] = [];
+    let pts: Pt[] = [];
 
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 768 ? 1.5 : 1.25);
       w = window.innerWidth;
       h = window.innerHeight;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
+      small = w < 768;
+      canvas.width = Math.max(1, Math.round(w * dpr));
+      canvas.height = Math.max(1, Math.round(h * dpr));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      buf.width = Math.max(1, Math.round(w * S));
-      buf.height = Math.max(1, Math.round(h * S));
-      bctx.setTransform(S, 0, 0, S, 0, 0);
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
     };
 
     const zoneY = (zone: Zone) => {
-      if (zone === "top") return rand(-0.08, 0.2) * h;
-      if (zone === "hero") return rand(0.45, 0.95) * h;
-      return rand(0.68, 1.08) * h;
+      if (zone === "top") return rand(-0.05, 0.22) * h;
+      if (zone === "mid") return rand(0.3, 0.68) * h;
+      return rand(0.7, 1.05) * h;
     };
 
-    const zoneAlpha = (zone: Zone) => {
-      if (zone === "top") return rand(0.09, 0.15);
-      if (zone === "hero") return rand(0.11, 0.18);
-      return rand(0.14, 0.22);
+    const resetWisp = (p: Wisp, initial: boolean) => {
+      p.x = rand(-0.1, 1.1) * w;
+      p.y = zoneY(p.zone);
+      const base = Math.min(Math.max(w, 420), 1440);
+      p.len = base * (small ? rand(0.42, 0.7) : rand(0.28, 0.5));
+      p.width = (small ? rand(16, 26) : rand(22, 38)) * (p.zone === "top" ? 0.8 : 1);
+      p.alpha = p.zone === "top" ? rand(0.6, 0.78) : rand(0.7, 0.9);
+      // Mostly horizontal flow, slightly rising, either direction.
+      const dir = Math.random() < 0.5 ? 0 : Math.PI;
+      p.angle = dir + rand(-0.45, 0.45) - 0.12;
+      p.turn = rand(-0.5, 0.5);
+      p.speed = rand(16, 30);
+      p.phase = Math.random() * Math.PI * 2;
+      p.freq = rand(0.7, 1.3);
+      p.curl = rand(0.8, 1.35);
+      p.wander = rand(-0.25, 0.25);
+      p.life = rand(13, 21);
+      p.age = initial ? Math.random() * p.life : 0;
     };
 
-    const resetCloud = (c: Cloud, initial: boolean) => {
-      c.x = rand(-0.1, 1.1) * w;
-      c.y = zoneY(c.zone);
-      const dir = Math.random() < 0.5 ? -1 : 1;
-      c.vx = dir * rand(7, 16);
-      c.vy = c.zone === "top" ? rand(1, 4) : -rand(3, 8);
-      const base = Math.min(Math.max(w, 700), 1500);
-      c.r = c.zone === "top" ? base * rand(0.16, 0.24) : base * rand(0.2, 0.32);
-      c.alpha = zoneAlpha(c.zone);
-      c.life = rand(11, 18);
-      c.age = initial ? Math.random() * c.life : 0;
-      c.phase = Math.random() * Math.PI * 2;
-      c.drift = rand(0.25, 0.45);
-      const n = 3 + Math.floor(Math.random() * 2);
-      c.lobes = [];
-      for (let i = 0; i < n; i++) {
-        const ang = (i / n) * Math.PI * 2 + Math.random();
-        c.lobes.push({
-          ox: Math.cos(ang) * rand(0.15, 0.55),
-          oy: Math.sin(ang) * rand(0.1, 0.35),
-          scale: rand(0.55, 0.95),
-          sprite: Math.floor(Math.random() * SPRITES),
-          rot: Math.random() * Math.PI * 2,
-          spin: rand(-0.12, 0.12) || 0.05,
-          phase: Math.random() * Math.PI * 2,
-          sx: rand(1.1, 1.6),
-          sy: rand(0.55, 0.85),
-        });
-      }
-    };
-
-    const buildClouds = () => {
-      clouds.length = 0;
-      const small = w < 768;
+    const build = () => {
+      wisps.length = 0;
+      hazes.length = 0;
       const counts: Record<Zone, number> = small
-        ? { top: 3, hero: 3, bottom: 4 }
-        : { top: 4, hero: 4, bottom: 6 };
+        ? { top: 3, mid: 4, bottom: 4 }
+        : { top: 4, mid: 6, bottom: 6 };
       (Object.keys(counts) as Zone[]).forEach((zone) => {
         for (let i = 0; i < counts[zone]; i++) {
-          const c = { zone } as Cloud;
-          resetCloud(c, true);
-          clouds.push(c);
+          const p = { zone } as Wisp;
+          resetWisp(p, true);
+          wisps.push(p);
         }
       });
+      const hn = small ? 3 : 5;
+      for (let i = 0; i < hn; i++) {
+        hazes.push({
+          x: rand(0, 1) * w,
+          y: rand(0.1, 1.05) * h,
+          r: Math.min(Math.max(w, 600), 1400) * rand(0.22, 0.34),
+          alpha: rand(0.35, 0.6),
+          phase: Math.random() * Math.PI * 2,
+          sprite: i % 2,
+        });
+      }
+      pts = Array.from({ length: 64 }, () => ({ x: 0, y: 0 }));
     };
 
     let time = 0;
+    const k = () => (small ? 0.0065 : 0.0042);
 
-    const drawClouds = (animate: boolean, ctx: CanvasRenderingContext2D) => {
-      for (const c of clouds) {
-        const t = c.age / c.life;
-        // Smooth spawn and dissipate.
-        const env = Math.sin(Math.PI * Math.min(Math.max(t, 0), 1));
-        const a = c.alpha * Math.pow(env, 0.8);
-        if (a <= 0.004) continue;
-        for (const l of c.lobes) {
-          // Curl-like flow: each lobe wanders on its own pair of sine waves.
-          const fx = animate
-            ? Math.sin(time * c.drift + l.phase) * 0.22 +
-              Math.sin(time * c.drift * 0.53 + l.phase * 1.7 + c.phase) * 0.12
-            : 0;
-          const fy = animate
-            ? Math.cos(time * c.drift * 0.8 + l.phase * 1.3) * 0.16 +
-              Math.sin(time * c.drift * 0.37 + c.phase) * 0.08
-            : 0;
-          const breathe = animate ? Math.sin(time * 0.55 + l.phase) : 0;
-          const stretch = animate ? Math.sin(time * 0.42 + l.phase * 2.1) : 0;
-          const size = c.r * l.scale * (1 + breathe * 0.14) * (0.85 + 0.15 * env);
-          const x = c.x + (l.ox + fx) * c.r;
-          const y = c.y + (l.oy + fy) * c.r;
-          ctx.save();
-          ctx.globalAlpha = a * (0.75 + 0.25 * (l.scale - 0.55) / 0.4);
-          ctx.translate(x, y);
-          ctx.rotate(l.rot);
-          ctx.scale(l.sx * (1 + stretch * 0.18), l.sy * (1 - stretch * 0.12));
-          ctx.drawImage(sprites[l.sprite], -size, -size, size * 2, size * 2);
-          ctx.restore();
-        }
+    /** Integrate a streamline of the curl field from (x0, y0). */
+    const trace = (
+      x0: number,
+      y0: number,
+      angle0: number,
+      n: number,
+      step: number,
+      t: number,
+      phase: number,
+      curl: number,
+      bend: number,
+    ) => {
+      let x = x0;
+      let y = y0;
+      let a = angle0;
+      const kk = k();
+      for (let i = 0; i < n; i++) {
+        pts[i].x = x;
+        pts[i].y = y;
+        const u = i / (n - 1);
+        const target = flow(x, y, t, kk) * curl + bend * (u - 0.5) * 2 + Math.sin(u * 5 + phase) * 0.25;
+        // Steer toward the flow direction, smoothly.
+        let d = target - a;
+        d = Math.atan2(Math.sin(d), Math.cos(d));
+        a += d * 0.22;
+        x += Math.cos(a) * step;
+        y += Math.sin(a) * step;
       }
     };
 
-    const drawWisps = (ctx: CanvasRenderingContext2D) => {
-      for (const p of wisps) {
-        const t = p.age / p.life;
-        const fadeIn = Math.min(t / 0.12, 1);
-        const fadeOut = Math.pow(1 - t, 1.3);
-        const a = p.alpha * fadeIn * fadeOut;
-        if (a <= 0.002) continue;
-        ctx.save();
+    /**
+     * Draw a tapered ribbon through pts[0..n-1] as filled polygons: a wide,
+     * feathered smoky halo, a soft body and a brighter silky inner core.
+     * Width tapers to nothing at both ends and billows along the strand.
+     * One fill per pass means no bright seams at segment joints.
+     */
+    const ribbon = (
+      n: number,
+      width: number,
+      alpha: number,
+      phase: number,
+      t: number,
+      coreBoost: number,
+    ) => {
+      if (alpha <= 0.004 || n < 3) return;
+      const hw = new Array<number>(n);
+      for (let i = 0; i < n; i++) {
+        const u = i / (n - 1);
+        const taper = Math.pow(Math.sin(Math.PI * u), 0.7);
+        const billow =
+          0.7 +
+          0.3 * (0.5 + 0.5 * Math.sin(u * 8 + phase + t * 0.9)) *
+            (0.6 + 0.4 * Math.sin(u * 3.1 - t * 0.5 + phase));
+        hw[i] = (width * taper * billow) / 2;
+      }
+      const nx = new Array<number>(n);
+      const ny = new Array<number>(n);
+      for (let i = 0; i < n; i++) {
+        const a0 = Math.max(i - 1, 0);
+        const b0 = Math.min(i + 1, n - 1);
+        const tx = pts[b0].x - pts[a0].x;
+        const ty = pts[b0].y - pts[a0].y;
+        const l = Math.hypot(tx, ty) || 1;
+        nx[i] = -ty / l;
+        ny[i] = tx / l;
+      }
+      const passes: Array<[number, number, string]> = [
+        [3.4, 0.045, "205,205,205"],
+        [2.3, 0.07, "215,215,215"],
+        [1.5, 0.11, "228,228,228"],
+        [0.9, 0.16, "238,238,238"],
+        [0.42, 0.3 * coreBoost, "250,250,250"],
+        [0.16, 0.42 * coreBoost, "255,255,255"],
+      ];
+      for (const [wf, af, col] of passes) {
+        const a = alpha * af;
+        if (a <= 0.003) continue;
         ctx.globalAlpha = a;
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.rot);
-        // Stretch along motion as it curls, relax as it dissipates.
-        ctx.scale(p.sx * (1 + 0.25 * (1 - t)), p.sy * (1 + 0.3 * t));
-        ctx.drawImage(sprites[p.sprite], -p.r, -p.r, p.r * 2, p.r * 2);
-        ctx.restore();
+        ctx.fillStyle = "rgb(" + col + ")";
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = pts[i].x + nx[i] * hw[i] * wf;
+          const y = pts[i].y + ny[i] * hw[i] * wf;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        for (let i = n - 1; i >= 0; i--) {
+          ctx.lineTo(pts[i].x - nx[i] * hw[i] * wf, pts[i].y - ny[i] * hw[i] * wf);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const drawHaze = (animate: boolean) => {
+      for (const z of hazes) {
+        const dx = animate ? Math.sin(time * 0.18 + z.phase) * 40 : 0;
+        const dy = animate ? Math.cos(time * 0.14 + z.phase * 1.3) * 24 : 0;
+        const breathe = animate ? 1 + Math.sin(time * 0.3 + z.phase) * 0.08 : 1;
+        ctx.globalAlpha = z.alpha * 0.5;
+        const r = z.r * breathe;
+        ctx.drawImage(hazeSprites[z.sprite], z.x + dx - r, z.y + dy - r * 0.6, r * 2, r * 1.2);
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const drawWisps = (animate: boolean) => {
+      const t = animate ? time : 0;
+      for (const p of wisps) {
+        const lt = p.age / p.life;
+        const env = Math.pow(Math.sin(Math.PI * clamp01(lt)), 0.7);
+        const a = p.alpha * env;
+        if (a <= 0.004) continue;
+        const n = small ? 34 : 44;
+        const step = p.len / (n - 1);
+        // Main ribbon.
+        trace(p.x, p.y, p.angle, n, step, t * p.freq, p.phase, p.curl, p.turn);
+        ribbon(n, p.width, a, p.phase, t, 1);
+        // Companion strand: offset, thinner, slightly out of phase — a twist.
+        const off = p.width * (1.3 + 0.5 * Math.sin(t * 0.7 + p.phase));
+        const nx = -Math.sin(p.angle);
+        const ny = Math.cos(p.angle);
+        const n2 = n - 6;
+        trace(
+          p.x + nx * off + Math.cos(p.angle) * step * 3,
+          p.y + ny * off + Math.sin(p.angle) * step * 3,
+          p.angle + 0.08,
+          n2,
+          step * 0.92,
+          t * p.freq + 0.35,
+          p.phase + 1.9,
+          p.curl * 1.08,
+          p.turn - 0.15,
+        );
+        ribbon(n2, p.width * 0.55, a * 0.7, p.phase + 2, t, 0.9);
+        // Thin trailing filament that peels away — fine detail.
+        const n3 = Math.floor(n * 0.6);
+        trace(
+          p.x - nx * off * 0.8,
+          p.y - ny * off * 0.8,
+          p.angle - 0.12,
+          n3,
+          step * 0.8,
+          t * p.freq - 0.5,
+          p.phase + 3.7,
+          p.curl * 1.2,
+          p.turn + 0.3,
+        );
+        ribbon(n3, p.width * 0.3, a * 0.6, p.phase + 4, t, 1.1);
+      }
+    };
+
+    const drawTendrils = () => {
+      for (const q of tendrils) {
+        const lt = q.age / q.life;
+        const fadeIn = Math.min(lt / 0.1, 1);
+        const a = q.alpha * fadeIn * Math.pow(1 - lt, 1.2);
+        if (a <= 0.004) continue;
+        const n = 26;
+        const len = q.len + q.grow * q.age;
+        const step = len / (n - 1);
+        // Spiral: heading rotates along the strand, loosening over time.
+        let x = q.x;
+        let y = q.y;
+        let ang = q.angle + q.spin * q.age * 0.8;
+        for (let i = 0; i < n; i++) {
+          pts[i].x = x;
+          pts[i].y = y;
+          const u = i / (n - 1);
+          ang += (q.spin * (1.1 - 0.6 * u) + Math.sin(u * 6 + q.phase + q.age * 3) * 0.35 * q.curl) * 0.22;
+          // Curl upward as it travels.
+          ang += (-Math.PI / 2 - ang) * 0.035 * u;
+          x += Math.cos(ang) * step;
+          y += Math.sin(ang) * step;
+        }
+        ribbon(n, q.width * (1 + lt * 0.9), a, q.phase, q.age * 1.5, 1.15);
       }
     };
 
@@ -269,40 +387,42 @@ export function SmokeCanvas() {
 
     const step = (dt: number) => {
       time += dt;
-      for (const c of clouds) {
-        c.age += dt;
-        if (c.age >= c.life) resetCloud(c, false);
-        c.x += (c.vx + Math.sin(time * 0.5 + c.phase) * 6) * dt;
-        c.y += (c.vy + Math.cos(time * 0.4 + c.phase * 1.3) * 4) * dt;
-        // Wrap horizontally so the field never empties at the edges.
-        const m = c.r * 1.2;
-        if (c.x < -m) c.x = w + m;
-        if (c.x > w + m) c.x = -m;
-        for (const l of c.lobes) l.rot += l.spin * dt;
-      }
-      for (let i = wisps.length - 1; i >= 0; i--) {
-        const p = wisps[i];
+      for (const p of wisps) {
         p.age += dt;
         if (p.age >= p.life) {
-          wisps.splice(i, 1);
+          resetWisp(p, false);
           continue;
         }
-        const drag = Math.exp(-1.6 * dt);
-        p.vx *= drag;
-        p.vy = p.vy * drag - 12 * dt;
-        p.x += (p.vx + Math.sin(p.age * 3 + p.phase) * p.sway) * dt;
-        p.y += p.vy * dt;
-        p.r += p.grow * dt;
-        p.rot += p.spin * dt;
+        // Drift along its heading, slowly rising and swaying.
+        p.x += (Math.cos(p.angle) * p.speed + Math.sin(time * 0.4 + p.phase) * 5) * dt;
+        p.y += (Math.sin(p.angle) * p.speed - 5 + Math.cos(time * 0.33 + p.phase) * 4) * dt;
+        p.angle += p.wander * 0.08 * dt;
+        const m = p.len * 0.6;
+        if (p.x < -m * 1.5) p.x = w + m;
+        if (p.x > w + m * 1.5) p.x = -m;
+        if (p.y < -m) p.y = h + m * 0.5;
+        if (p.y > h + m) p.y = -m * 0.5;
+      }
+      for (let i = tendrils.length - 1; i >= 0; i--) {
+        const q = tendrils[i];
+        q.age += dt;
+        if (q.age >= q.life) {
+          tendrils.splice(i, 1);
+          continue;
+        }
+        const drag = Math.exp(-1.4 * dt);
+        q.speed *= drag;
+        q.x += Math.cos(q.angle) * q.speed * dt;
+        q.y += (Math.sin(q.angle) * q.speed - 34) * dt;
+        q.angle += q.spin * 0.25 * dt;
       }
     };
 
     const render = () => {
-      bctx.clearRect(0, 0, w, h);
-      drawClouds(true, bctx);
-      drawWisps(bctx);
       ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(buf, 0, 0, w, h);
+      drawHaze(true);
+      drawWisps(true);
+      drawTendrils();
     };
 
     const frame = (now: number) => {
@@ -314,10 +434,9 @@ export function SmokeCanvas() {
     };
 
     const still = () => {
-      bctx.clearRect(0, 0, w, h);
-      drawClouds(false, bctx);
       ctx.clearRect(0, 0, w, h);
-      ctx.drawImage(buf, 0, 0, w, h);
+      drawHaze(false);
+      drawWisps(false);
     };
 
     const start = () => {
@@ -332,7 +451,7 @@ export function SmokeCanvas() {
 
     const applyMode = () => {
       stop();
-      wisps.length = 0;
+      tendrils.length = 0;
       if (reduceData.matches) {
         ctx.clearRect(0, 0, w, h);
         return;
@@ -345,39 +464,35 @@ export function SmokeCanvas() {
     };
 
     resize();
-    buildClouds();
+    build();
     applyMode();
 
     const onResize = () => {
       resize();
-      buildClouds();
+      build();
       if (!raf) applyMode();
     };
 
     const burst = (x: number, y: number, rich: boolean) => {
-      const n = rich ? 8 : 6;
+      const n = rich ? 7 : 5;
       const base = Math.random() * Math.PI * 2;
       for (let i = 0; i < n; i++) {
-        if (wisps.length >= MAX_WISPS) wisps.shift();
-        const ang = base + (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
-        const speed = 22 + Math.random() * (rich ? 51 : 39);
-        wisps.push({
-          x: x + Math.cos(ang) * 4,
-          y: y + Math.sin(ang) * 4,
-          vx: Math.cos(ang) * speed,
-          vy: Math.sin(ang) * speed * 0.6 - 17,
-          r: (rich ? 24 : 19) + Math.random() * 14,
-          grow: 38 + Math.random() * 25,
-          age: 0,
-          life: 0.95 + Math.random() * 0.25,
-          alpha: (rich ? 0.5 : 0.4) + Math.random() * 0.08,
-          rot: Math.random() * Math.PI,
-          spin: (Math.random() - 0.5) * 1.8,
-          sway: 10 + Math.random() * 14,
+        if (tendrils.length >= MAX_TENDRILS) tendrils.shift();
+        const ang = base + (i / n) * Math.PI * 2 + rand(-0.3, 0.3);
+        tendrils.push({
+          x: x + Math.cos(ang) * 3,
+          y: y + Math.sin(ang) * 3,
+          angle: ang,
+          spin: (i % 2 === 0 ? 1 : -1) * rand(1.6, 2.8),
+          speed: rand(40, rich ? 95 : 75),
+          len: rand(26, 44) * (rich ? 1.2 : 1),
+          grow: rand(40, 70),
+          width: rand(14, 20) * (rich ? 1.2 : 1),
+          alpha: rand(0.85, 1),
           phase: Math.random() * Math.PI * 2,
-          sprite: Math.floor(Math.random() * SPRITES),
-          sx: rand(1.1, 1.45),
-          sy: rand(0.7, 0.95),
+          curl: rand(0.8, 1.3),
+          age: 0,
+          life: rand(1.0, 1.35),
         });
       }
       if (!raf) start();
