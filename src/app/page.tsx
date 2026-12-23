@@ -47,17 +47,16 @@ export default function HomePage() {
           <SmokeBand className="bottom-0 left-0 right-0 !absolute !h-[55%] !opacity-55 md:!h-[62%] md:!opacity-65" />
           <HeroEye placement="home" priority />
 
-          {/* Mobile: hoodie mid-right; desktop: centered */}
-          <div className="pointer-events-none absolute end-[-22%] top-[8%] z-[2] w-[min(88vw,380px)] md:start-[58%] md:end-auto md:top-1/2 md:w-[min(58vw,860px)] md:-translate-x-1/2 rtl:md:translate-x-1/2 md:-translate-y-[46%]">
+          {/* Hero editorial banner: pitch-black left room for copy, models right */}
+          <div className="pointer-events-none absolute inset-0 z-[2]">
             <Image
-              src={assets.photos.heroHoodie.src}
-              alt={assets.photos.heroHoodie.alt}
-              width={assets.photos.heroHoodie.width}
-              height={assets.photos.heroHoodie.height}
+              src={assets.photos.heroMain.src}
+              alt={assets.photos.heroMain.alt}
+              fill
               priority
               quality={92}
-              className="h-auto w-full select-none drop-shadow-[0_0_48px_rgba(255,255,255,0.12)]"
-              sizes="(max-width:768px) 88vw, 58vw"
+              className="select-none object-cover object-[74%_18%] md:object-[center_18%]"
+              sizes="100vw"
             />
           </div>
 
@@ -114,8 +113,8 @@ export default function HomePage() {
       <section className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)]">
         <div className="relative min-h-[560px] overflow-hidden border border-line md:min-h-[600px]">
           <Image
-            src={assets.photos.model1.src}
-            alt={assets.photos.model1.alt}
+            src={assets.photos.bannerSets.src}
+            alt={assets.photos.bannerSets.alt}
             fill
             quality={90}
             className="object-cover object-[62%_18%] md:object-[70%_18%]"

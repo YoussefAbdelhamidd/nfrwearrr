@@ -17,6 +17,30 @@ export const assets = {
     smoke: { src: "/brand/smoke.jpg", alt: "", width: 1280, height: 720 },
   },
   photos: {
+    heroMain: {
+      src: "/images/catalog/hero-main.webp",
+      alt: "Two NFR models in burgundy and black double zip-up hoodies with light gray sweatpants",
+      width: 1280,
+      height: 720,
+    },
+    bannerTops: {
+      src: "/images/catalog/banner-tops.webp",
+      alt: "NFR heavyweight tops, crewnecks, and double zip-up hoodies",
+      width: 1280,
+      height: 720,
+    },
+    bannerBottoms: {
+      src: "/images/catalog/banner-bottoms.webp",
+      alt: "NFR heavyweight oversized sweatpants in pitch black, light gray, and midnight blue",
+      width: 1280,
+      height: 720,
+    },
+    bannerSets: {
+      src: "/images/catalog/banner-sets.webp",
+      alt: "NFR full sets and studio editorial lookbook",
+      width: 1280,
+      height: 720,
+    },
     heroHoodie: {
       src: "/images/hero-hoodie.webp",
       alt: "Black NFR hoodie floating against black with rim light",
