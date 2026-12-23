@@ -63,7 +63,6 @@ export default function HomePage() {
 
           {/* Soft left wash for copy */}
           <div className="absolute inset-y-0 start-0 z-[3] w-[70%] bg-gradient-to-r rtl:bg-gradient-to-l from-ink-1000/80 via-ink-1000/45 to-transparent md:w-[52%] md:from-ink-1000/75 md:via-ink-1000/25" />
-          <div className="absolute inset-x-0 bottom-0 z-[3] h-20 bg-gradient-to-t from-ink-1000/70 to-transparent md:h-36" />
         </div>
 
         <div className="relative z-10 mx-auto flex max-w-[var(--content-max)] flex-col justify-start px-[var(--gutter)] pb-10 pt-6 md:min-h-[min(92vh,820px)] md:justify-center md:pb-24 md:pt-20">
