@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 /**
  * Click smoke — a few soft monochrome wisps puff out at the pointer on every
- * tap/click, rise, expand, curl slightly and fade (~1.1s). Purely decorative:
+ * tap/click, rise, expand, curl slightly and fade (~1s). Purely decorative:
  * the canvas is fixed, aria-hidden and pointer-events: none, so it never
  * intercepts clicks or scroll. The loop only runs while puffs are alive.
  */
@@ -90,8 +90,8 @@ export function ClickSmoke() {
         // Rise, slow down, drift sideways in a gentle curl.
         const drag = Math.exp(-1.6 * dt);
         p.vx *= drag;
-        p.vy = p.vy * drag - 10 * dt;
-        p.x += (p.vx + Math.sin(p.age * 2.4 + p.phase) * p.sway) * dt;
+        p.vy = p.vy * drag - 12 * dt;
+        p.x += (p.vx + Math.sin(p.age * 3 + p.phase) * p.sway) * dt;
         p.y += p.vy * dt;
         p.r += p.grow * dt;
         p.rot += p.spin * dt;
@@ -125,16 +125,16 @@ export function ClickSmoke() {
       for (let i = 0; i < n; i++) {
         if (puffs.length >= MAX_PUFFS) puffs.shift();
         const ang = base + (i / n) * Math.PI * 2 + (Math.random() - 0.5) * 0.6;
-        const speed = 18 + Math.random() * (rich ? 42 : 32);
+        const speed = 22 + Math.random() * (rich ? 51 : 39);
         puffs.push({
           x: x + Math.cos(ang) * 4,
           y: y + Math.sin(ang) * 4,
           vx: Math.cos(ang) * speed,
-          vy: Math.sin(ang) * speed * 0.6 - 14,
+          vy: Math.sin(ang) * speed * 0.6 - 17,
           r: (rich ? 20 : 16) + Math.random() * 12,
-          grow: 30 + Math.random() * 20,
+          grow: 38 + Math.random() * 25,
           age: 0,
-          life: 1.25 + Math.random() * 0.3,
+          life: 0.95 + Math.random() * 0.25,
           alpha: (rich ? 0.5 : 0.4) + Math.random() * 0.08,
           rot: Math.random() * Math.PI,
           spin: (Math.random() - 0.5) * 1.2,

@@ -402,17 +402,17 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .nfr-smoke-top {
-    animation: nfr-smoke-drift-top 26s ease-in-out infinite;
+    animation: nfr-smoke-drift-top 17s ease-in-out infinite;
     will-change: transform, opacity;
   }
 
   .nfr-smoke-bottom {
-    animation: nfr-smoke-drift-bottom 34s ease-in-out infinite;
+    animation: nfr-smoke-drift-bottom 22s ease-in-out infinite;
     will-change: transform, opacity;
   }
 
   .nfr-smoke-hero {
-    animation: nfr-smoke-drift-hero 22s ease-in-out infinite;
+    animation: nfr-smoke-drift-hero 15s ease-in-out infinite;
     will-change: transform, opacity;
   }
 }
