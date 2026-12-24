@@ -41,6 +41,12 @@ export const assets = {
       width: 1280,
       height: 720,
     },
+    heroCrewneck: {
+      src: "/images/hero-crewneck.webp",
+      alt: "Black NFR crewneck sweatshirt with white NFRWEAR chest logo floating against black with rim light",
+      width: 1600,
+      height: 1600,
+    },
     heroHoodie: {
       src: "/images/hero-hoodie.webp",
       alt: "Black NFR hoodie floating against black with rim light",

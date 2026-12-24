@@ -47,16 +47,17 @@ export default function HomePage() {
           <SmokeBand className="bottom-0 left-0 right-0 !absolute !h-[55%] !opacity-55 md:!h-[62%] md:!opacity-65" />
           <HeroEye placement="home" priority />
 
-          {/* Hero editorial banner: pitch-black left room for copy, models right */}
-          <div className="pointer-events-none absolute inset-0 z-[2]">
+          {/* Mobile: crewneck mid-right; desktop: centered */}
+          <div className="pointer-events-none absolute end-[-22%] top-[8%] z-[2] w-[min(88vw,380px)] md:start-[58%] md:end-auto md:top-1/2 md:w-[min(58vw,860px)] md:-translate-x-1/2 rtl:md:translate-x-1/2 md:-translate-y-[46%]">
             <Image
-              src={assets.photos.heroMain.src}
-              alt={assets.photos.heroMain.alt}
-              fill
+              src={assets.photos.heroCrewneck.src}
+              alt={assets.photos.heroCrewneck.alt}
+              width={assets.photos.heroCrewneck.width}
+              height={assets.photos.heroCrewneck.height}
               priority
-              quality={92}
-              className="select-none object-cover object-[74%_18%] md:object-[center_18%]"
-              sizes="100vw"
+              quality={95}
+              className="h-auto w-full select-none drop-shadow-[0_0_48px_rgba(255,255,255,0.12)]"
+              sizes="(max-width:768px) 88vw, 58vw"
             />
           </div>
 
