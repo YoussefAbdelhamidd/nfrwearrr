@@ -48,7 +48,7 @@ export default function HomePage() {
           <HeroEye placement="home" priority />
 
           {/* Mobile: crewneck mid-right; desktop: centered */}
-          <div className="pointer-events-none absolute end-[-22%] top-[8%] z-[2] w-[min(88vw,380px)] md:start-[58%] md:end-auto md:top-1/2 md:w-[min(58vw,860px)] md:-translate-x-1/2 rtl:md:translate-x-1/2 md:-translate-y-[46%]">
+          <div className="pointer-events-none absolute end-[-22%] top-[8%] z-[2] w-[min(72vw,310px)] md:start-[58%] md:end-auto md:top-1/2 md:w-[min(48vw,705px)] md:-translate-x-1/2 rtl:md:translate-x-1/2 md:-translate-y-[46%]">
             <Image
               src={assets.photos.heroCrewneck.src}
               alt={assets.photos.heroCrewneck.alt}
