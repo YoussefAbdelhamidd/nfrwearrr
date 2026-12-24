@@ -4,50 +4,45 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { signUp } from "@/app/actions/auth";
 import { emptyAuthState } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { AuthField, PasswordRules } from "@/components/auth/AuthFields";
 import { Button } from "@/components/ui/Button";
 
 export function SignupForm() {
   const [state, action, pending] = useActionState(signUp, emptyAuthState);
   const [password, setPassword] = useState("");
+  const { lang } = useI18n();
+  const isAr = lang === "ar";
 
   return (
     <form action={action} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
         <AuthField
-          label="First name"
+          label={isAr ? "الاسم الأول" : "First name"}
           name="first_name"
           autoComplete="given-name"
+          required
           error={state.fieldErrors.first_name}
         />
         <AuthField
-          label="Last name"
+          label={isAr ? "اسم العائلة" : "Last name"}
           name="last_name"
           autoComplete="family-name"
           error={state.fieldErrors.last_name}
         />
       </div>
       <AuthField
-        label="Email"
-        name="email"
-        type="email"
-        autoComplete="email"
-        required
-        error={state.fieldErrors.email}
-        placeholder="ahmed@email.com"
-      />
-      <AuthField
-        label="Mobile (for delivery)"
+        label={isAr ? "رقم الموبايل" : "Phone number"}
         name="phone"
         type="tel"
         autoComplete="tel"
         required
         error={state.fieldErrors.phone}
-        placeholder="+20…"
+        placeholder="010 1234 5678"
       />
       <div>
         <AuthField
-          label="Password"
+          label={isAr ? "كلمة المرور" : "Password"}
           name="password"
           type="password"
           autoComplete="new-password"
@@ -59,7 +54,7 @@ export function SignupForm() {
         <PasswordRules password={password} />
       </div>
       <AuthField
-        label="Confirm password"
+        label={isAr ? "تأكيد كلمة المرور" : "Confirm password"}
         name="password_confirmation"
         type="password"
         autoComplete="new-password"
@@ -70,29 +65,36 @@ export function SignupForm() {
       <label className="flex min-h-11 items-start gap-3 text-sm text-fg-2">
         <input
           type="checkbox"
-          name="newsletter"
-          className="mt-1 size-4 appearance-none border border-line-strong checked:border-fg-1 checked:bg-fg-1"
-        />
-        <span>Email me early access to drops and restocks</span>
-      </label>
-
-      <label className="flex min-h-11 items-start gap-3 text-sm text-fg-2">
-        <input
-          type="checkbox"
           name="terms"
           required
           className="mt-1 size-4 appearance-none border border-line-strong checked:border-fg-1 checked:bg-fg-1"
         />
         <span>
-          I agree to the{" "}
-          <Link href="/terms" className="text-fg-1 underline-offset-2 hover:underline">
-            Terms
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy" className="text-fg-1 underline-offset-2 hover:underline">
-            Privacy Policy
-          </Link>
-          .
+          {isAr ? (
+            <>
+              أوافق على{" "}
+              <Link href="/terms" className="text-fg-1 underline-offset-2 hover:underline">
+                الشروط والأحكام
+              </Link>{" "}
+              و{" "}
+              <Link href="/privacy" className="text-fg-1 underline-offset-2 hover:underline">
+                سياسة الخصوصية
+              </Link>
+              .
+            </>
+          ) : (
+            <>
+              I agree to the{" "}
+              <Link href="/terms" className="text-fg-1 underline-offset-2 hover:underline">
+                Terms
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className="text-fg-1 underline-offset-2 hover:underline">
+                Privacy Policy
+              </Link>
+              .
+            </>
+          )}
         </span>
       </label>
       {state.fieldErrors.terms ? (
@@ -104,13 +106,26 @@ export function SignupForm() {
         </p>
       ) : null}
 
-      <Button type="submit" variant="primary" className="w-full" loading={pending} disabled={pending}>
-        {pending ? "Creating…" : "Create account"}
+      <Button
+        type="submit"
+        variant="primary"
+        className="w-full"
+        loading={pending}
+        disabled={pending}
+      >
+        {pending
+          ? isAr
+            ? "جاري إنشاء الحساب…"
+            : "Creating…"
+          : isAr
+            ? "إنشاء حساب"
+            : "Create account"}
       </Button>
 
       <p className="text-[12px] text-fg-3">
-        By creating an account you agree to the Terms and Privacy Policy. We’ll email
-        a 6-digit code to verify your address.
+        {isAr
+          ? "سجّل برقم موبايلك وكلمة المرور فقط — لا حاجة لبريد إلكتروني."
+          : "Sign up with your phone number and password — no email required."}
       </p>
     </form>
   );

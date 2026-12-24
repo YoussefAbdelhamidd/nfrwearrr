@@ -52,24 +52,19 @@ export async function signIn(
 ): Promise<AuthFormState> {
   const mode = String(formData.get("mode") ?? "user");
   const password = String(formData.get("password") ?? "");
-  const phone = String(formData.get("phone") ?? "");
-  const email = String(formData.get("email") ?? "");
+  const phone = String(formData.get("phone") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim();
   const next = String(formData.get("next") ?? "");
 
   const fieldErrors: Record<string, string> = {};
   if (!password) fieldErrors.password = "Password is required";
   if (mode === "admin") {
-    if (!email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       fieldErrors.email = "Enter a valid email";
     }
   } else {
-    const hasEmail = Boolean(email.trim());
-    const hasPhone = Boolean(phone.trim());
-    if (!hasEmail && !hasPhone) {
-      fieldErrors.email = "Enter email or phone";
-      fieldErrors.phone = "Enter email or phone";
-    } else if (hasEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
-      fieldErrors.email = "Enter a valid email";
+    if (!phone && !email) {
+      fieldErrors.phone = "Enter your phone number";
     }
   }
   if (Object.keys(fieldErrors).length) {
@@ -85,9 +80,7 @@ export async function signIn(
         body:
           mode === "admin"
             ? loginPayload({ email, password })
-            : loginPayload(
-                email.trim() ? { email, password } : { phone, password },
-              ),
+            : loginPayload({ phone: phone || undefined, email: email || undefined, password }),
       });
       const result = await establishSession(data, mode === "admin");
       if (!result.ok) return result;
@@ -121,16 +114,20 @@ export async function signUp(
   const legacyName = String(formData.get("name") ?? "").trim();
   const name = [first, last].filter(Boolean).join(" ") || legacyName;
   const email = String(formData.get("email") ?? "").trim();
-  const phone = String(formData.get("phone") ?? "");
+  const phone = String(formData.get("phone") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   const passwordConfirmation = String(formData.get("password_confirmation") ?? "");
   const terms = formData.get("terms") === "on";
 
   const fieldErrors: Record<string, string> = {};
-  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!name) fieldErrors.first_name = "Name is required";
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     fieldErrors.email = "Enter a valid email";
   }
-  if (!phone.trim()) fieldErrors.phone = "Phone number is required";
+  const phoneDigits = phone.replace(/\D+/g, "");
+  if (!phone || phoneDigits.length < 8) {
+    fieldErrors.phone = "Enter a valid phone number (e.g. 010 1234 5678)";
+  }
   if (password.length < 8) fieldErrors.password = "Use at least 8 characters";
   if (password !== passwordConfirmation) {
     fieldErrors.password_confirmation = "Passwords do not match";
@@ -148,7 +145,13 @@ export async function signUp(
   try {
     const { data } = await apiRequest<unknown>(authBase(), "/register", {
       method: "POST",
-      body: registerPayload({ email, phone, password, passwordConfirmation, name }),
+      body: registerPayload({
+        email: email || undefined,
+        phone,
+        password,
+        passwordConfirmation,
+        name,
+      }),
     });
     const result = await establishSession(data, false);
     if (!result.ok) return result;
@@ -156,7 +159,7 @@ export async function signUp(
     return failure(error);
   }
 
-  redirect("/verify");
+  redirect("/account");
 }
 
 export async function verifyEmailCode(

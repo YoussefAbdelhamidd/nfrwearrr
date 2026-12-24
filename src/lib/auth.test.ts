@@ -19,46 +19,49 @@ describe("auth payloads", () => {
     });
   });
 
-  it("registers with email, phone, password confirmation, and an optional name", () => {
+  it("registers with phone and password without requiring email", () => {
     expect(
       registerPayload({
-        email: "nour@nfr.test",
-        phone: "0100",
+        phone: "01012345678",
         password: "secret123",
         passwordConfirmation: "secret123",
         name: "Nour",
       }),
     ).toEqual({
-      email: "nour@nfr.test",
-      phone: "0100",
+      phone: "01012345678",
       password: "secret123",
       password_confirmation: "secret123",
       name: "Nour",
     });
     expect(
       registerPayload({
-        email: "nour@nfr.test",
-        phone: "0100",
+        phone: "01012345678",
         password: "secret123",
         passwordConfirmation: "secret123",
       }),
-    ).not.toHaveProperty("name");
+    ).not.toHaveProperty("email");
   });
 });
-
 
 describe("auth session parsing", () => {
   it("reads the bearer token and role", () => {
     const payload = {
       token: "plain-text-token",
-      user: { id: 3, name: "Nour", phone: "0100", role: "user" },
+      user: { id: 3, name: "Nour", phone: "+201012345678", email: null, role: "user" },
     };
     expect(tokenFromAuthPayload(payload)).toBe("plain-text-token");
-    expect(normalizeUser(payload)).toMatchObject({ id: "3", phone: "0100", role: "user" });
+    expect(normalizeUser(payload)).toMatchObject({
+      id: "3",
+      phone: "+201012345678",
+      email: null,
+      role: "user",
+    });
   });
 
   it("treats is_admin as the admin role", () => {
-    expect(normalizeUser({ user: { id: 1, email: "a@nfr.test", is_admin: true } })?.role).toBe("admin");
+    expect(normalizeUser({ user: { id: 1, email: "a@nfr.test", is_admin: true } })?.role).toBe(
+      "admin",
+    );
   });
 });
 
@@ -71,7 +74,7 @@ describe("adminGate", () => {
         id: "1",
         name: null,
         email: null,
-        phone: "0100",
+        phone: "+201012345678",
         birthday: null,
         preferences: prefs,
         role: "user",

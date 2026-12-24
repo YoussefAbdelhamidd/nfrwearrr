@@ -1,52 +1,34 @@
 "use server";
 
 import { ApiError, apiRequest, catalogBase } from "@/lib/api";
+import {
+  DEFAULT_EGYPT_ZONES,
+  findZoneForGovernorate,
+  type EgyptShippingZone,
+  type ShippingMethodId,
+} from "@/lib/checkout";
 import { UI_ONLY } from "@/lib/ui-mode";
 
-export type ShippingZone = {
-  code: string;
-  name: string;
-  fee: number;
-  currency: string;
-  estimated_days_min: number | null;
-  estimated_days_max: number | null;
-};
+export type ShippingZone = EgyptShippingZone;
 
 export type ShippingQuote = {
   zone_code: string;
   zone_name: string;
+  zone_name_ar: string | null;
+  shipping_tier: ShippingMethodId;
   fee: number;
+  normal_fee: number;
+  normal_eta: string;
+  free_shipping_threshold: number | null;
+  same_day_enabled: boolean;
+  same_day_fee: number | null;
+  same_day_eta: string;
   currency: string;
 };
 
 export async function listShippingZones(): Promise<ShippingZone[]> {
   if (UI_ONLY) {
-    return [
-      {
-        code: "CAI",
-        name: "Cairo & Giza",
-        fee: 60,
-        currency: "EGP",
-        estimated_days_min: 1,
-        estimated_days_max: 3,
-      },
-      {
-        code: "ALX",
-        name: "Alexandria",
-        fee: 75,
-        currency: "EGP",
-        estimated_days_min: 2,
-        estimated_days_max: 4,
-      },
-      {
-        code: "EG-OTHER",
-        name: "Other governorates",
-        fee: 100,
-        currency: "EGP",
-        estimated_days_min: 3,
-        estimated_days_max: 7,
-      },
-    ];
+    return DEFAULT_EGYPT_ZONES;
   }
 
   try {
@@ -54,44 +36,95 @@ export async function listShippingZones(): Promise<ShippingZone[]> {
       data?: Array<{
         code?: string;
         name?: string;
+        name_ar?: string | null;
         fee?: string | number;
+        normal_fee?: string | number;
+        normal_eta?: string | null;
+        free_shipping_threshold?: string | number | null;
+        same_day_enabled?: boolean;
+        same_day_fee?: string | number | null;
+        same_day_eta?: string | null;
         currency?: string;
         estimated_days_min?: number | null;
         estimated_days_max?: number | null;
       }>;
     }>(catalogBase(), "/shipping/zones");
 
-    return (data.data ?? [])
+    const parsed = (data.data ?? [])
       .filter((zone) => zone.code && zone.name)
-      .map((zone) => ({
-        code: String(zone.code),
-        name: String(zone.name),
-        fee: Number(zone.fee ?? 0),
-        currency: zone.currency || "EGP",
-        estimated_days_min: zone.estimated_days_min ?? null,
-        estimated_days_max: zone.estimated_days_max ?? null,
-      }));
+      .map((zone) => {
+        const fallback = DEFAULT_EGYPT_ZONES.find(
+          (z) =>
+            z.code.toLowerCase() === String(zone.code).toLowerCase() ||
+            z.name.toLowerCase() === String(zone.name).toLowerCase(),
+        );
+        return {
+          code: String(zone.code),
+          name: String(zone.name),
+          name_ar: zone.name_ar || fallback?.name_ar || String(zone.name),
+          normal_fee: Number(zone.normal_fee ?? zone.fee ?? fallback?.normal_fee ?? 80),
+          normal_eta:
+            zone.normal_eta ||
+            (zone.estimated_days_min && zone.estimated_days_max
+              ? `${zone.estimated_days_min}–${zone.estimated_days_max} business days`
+              : fallback?.normal_eta || "2–4 business days"),
+          free_shipping_threshold:
+            zone.free_shipping_threshold !== undefined && zone.free_shipping_threshold !== null
+              ? Number(zone.free_shipping_threshold)
+              : null,
+          same_day_enabled: Boolean(zone.same_day_enabled),
+          same_day_fee:
+            zone.same_day_fee !== undefined && zone.same_day_fee !== null
+              ? Number(zone.same_day_fee)
+              : fallback?.same_day_fee ?? null,
+          same_day_eta: zone.same_day_eta || fallback?.same_day_eta || "Same-day delivery",
+          currency: zone.currency || "EGP",
+          estimated_days_min: zone.estimated_days_min ?? fallback?.estimated_days_min ?? null,
+          estimated_days_max: zone.estimated_days_max ?? fallback?.estimated_days_max ?? null,
+        };
+      });
+
+    return parsed.length > 0 ? parsed : DEFAULT_EGYPT_ZONES;
   } catch {
-    return [];
+    return DEFAULT_EGYPT_ZONES;
   }
 }
 
 export async function quoteShipping(input: {
   governorate: string;
+  city?: string;
   area?: string;
+  line1?: string;
+  shipping_tier?: ShippingMethodId;
+  subtotal?: number;
 }): Promise<{ ok: true; quote: ShippingQuote } | { ok: false; message: string }> {
+  const tier: ShippingMethodId = input.shipping_tier === "same_day" ? "same_day" : "normal";
+
   if (UI_ONLY) {
-    const zones = await listShippingZones();
-    const match =
-      zones.find((zone) =>
-        zone.name.toLowerCase().includes(input.governorate.toLowerCase().slice(0, 4)),
-      ) ?? zones[0];
+    const match = findZoneForGovernorate(DEFAULT_EGYPT_ZONES, input.governorate);
+    if (tier === "same_day" && !match.same_day_enabled) {
+      return { ok: false, message: "Same-day shipping is not available for this governorate." };
+    }
+    const afterSub = input.subtotal ?? 0;
+    const normalFee =
+      match.free_shipping_threshold !== null && afterSub >= match.free_shipping_threshold
+        ? 0
+        : match.normal_fee;
+    const fee = tier === "same_day" ? (match.same_day_fee ?? match.normal_fee) : normalFee;
     return {
       ok: true,
       quote: {
         zone_code: match.code,
         zone_name: match.name,
-        fee: match.fee,
+        zone_name_ar: match.name_ar,
+        shipping_tier: tier,
+        fee,
+        normal_fee: normalFee,
+        normal_eta: match.normal_eta,
+        free_shipping_threshold: match.free_shipping_threshold,
+        same_day_enabled: match.same_day_enabled,
+        same_day_fee: match.same_day_fee,
+        same_day_eta: match.same_day_eta,
         currency: match.currency,
       },
     };
@@ -102,12 +135,27 @@ export async function quoteShipping(input: {
       data?: {
         zone_code?: string;
         zone_name?: string;
+        zone_name_ar?: string | null;
+        shipping_tier?: string;
         fee?: string | number;
+        normal_fee?: string | number;
+        normal_eta?: string | null;
+        free_shipping_threshold?: string | number | null;
+        same_day_enabled?: boolean;
+        same_day_fee?: string | number | null;
+        same_day_eta?: string | null;
         currency?: string;
       };
     }>(catalogBase(), "/shipping/quote", {
       method: "POST",
-      body: input,
+      body: {
+        governorate: input.governorate,
+        city: input.city,
+        area: input.area,
+        line1: input.line1,
+        shipping_tier: tier,
+        subtotal: input.subtotal,
+      },
     });
 
     if (!data.data?.zone_code) {
@@ -119,7 +167,19 @@ export async function quoteShipping(input: {
       quote: {
         zone_code: String(data.data.zone_code),
         zone_name: String(data.data.zone_name ?? data.data.zone_code),
+        zone_name_ar: data.data.zone_name_ar ?? null,
+        shipping_tier: data.data.shipping_tier === "same_day" ? "same_day" : "normal",
         fee: Number(data.data.fee ?? 0),
+        normal_fee: Number(data.data.normal_fee ?? data.data.fee ?? 0),
+        normal_eta: data.data.normal_eta || "2–4 business days",
+        free_shipping_threshold:
+          data.data.free_shipping_threshold != null
+            ? Number(data.data.free_shipping_threshold)
+            : null,
+        same_day_enabled: Boolean(data.data.same_day_enabled),
+        same_day_fee:
+          data.data.same_day_fee != null ? Number(data.data.same_day_fee) : null,
+        same_day_eta: data.data.same_day_eta || "Same-day delivery",
         currency: data.data.currency || "EGP",
       },
     };

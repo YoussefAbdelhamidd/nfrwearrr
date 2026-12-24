@@ -5,29 +5,33 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { placeOrder } from "@/app/actions/checkout";
 import type { CheckoutShippingDefaults } from "@/app/actions/addresses";
-import { quoteShipping } from "@/app/actions/shipping";
+import { listShippingZones, quoteShipping } from "@/app/actions/shipping";
 import { useCart } from "@/components/cart/CartProvider";
 import { CheckoutChrome } from "@/components/checkout/CheckoutChrome";
 import { OrderSummary } from "@/components/checkout/OrderSummary";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
+import { CheckoutSkeleton } from "@/components/ui/Skeletons";
 import { readAttribution, track } from "@/lib/analytics";
 import {
   CHECKOUT_STORAGE_KEY,
   COD_FEE,
+  DEFAULT_EGYPT_ZONES,
   emptyCheckoutDraft,
-  GOVERNORATES,
+  findZoneForGovernorate,
   money,
   normalizeCheckoutDraft,
-  SHIPPING_METHODS,
   totals,
+  zoneNormalPrice,
   type CheckoutDraft,
+  type EgyptShippingZone,
   type PaymentMethodId,
+  type ShippingMethodId,
 } from "@/lib/checkout";
 import { cn } from "@/lib/cn";
+import { useI18n } from "@/lib/i18n";
 import { INSTAPAY_DESTINATION, WHATSAPP_NUMBER } from "@/lib/payments";
-import { CheckoutSkeleton } from "@/components/ui/Skeletons";
 
 type Step = 1 | 2 | 3 | 4;
 
@@ -49,6 +53,7 @@ function loadDraft(
       const parsed = JSON.parse(raw) as Partial<CheckoutDraft> & {
         firstName?: string;
         lastName?: string;
+        shippingMethod?: string;
       };
       const merged = normalizeCheckoutDraft(parsed);
       if (user) {
@@ -102,6 +107,8 @@ export function CheckoutClient({
   savedAddress?: CheckoutShippingDefaults | null;
 }) {
   const router = useRouter();
+  const { lang } = useI18n();
+  const isAr = lang === "ar";
   const { items, clearCart, itemKey, updateQuantity, removeItem } = useCart();
   const [step, setStep] = useState<Step>(1);
   const [draft, setDraft] = useState<CheckoutDraft>(emptyCheckoutDraft);
@@ -109,7 +116,8 @@ export function CheckoutClient({
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
-  const [zoneFee, setZoneFee] = useState<number | null>(null);
+  const [zones, setZones] = useState<EgyptShippingZone[]>(DEFAULT_EGYPT_ZONES);
+  const [quotedFee, setQuotedFee] = useState<number | null>(null);
   const idempotencyKey = useRef<string | null>(null);
 
   useEffect(() => {
@@ -117,45 +125,121 @@ export function CheckoutClient({
     setHydrated(true);
   }, [user, savedAddress]);
 
+  // Fetch live shipping zones dynamically from backend API
+  useEffect(() => {
+    let cancelled = false;
+    void listShippingZones().then((liveZones) => {
+      if (cancelled || liveZones.length === 0) return;
+      setZones(liveZones);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   useEffect(() => {
     if (!hydrated) return;
     sessionStorage.setItem(CHECKOUT_STORAGE_KEY, JSON.stringify(draft));
   }, [draft, hydrated]);
 
+  const activeZone = useMemo(
+    () => findZoneForGovernorate(zones, draft.governorate),
+    [zones, draft.governorate],
+  );
+
+  // Auto-reset to Normal Shipping whenever switching to a governorate where Same-Day is disabled
+  useEffect(() => {
+    if (!hydrated) return;
+    if (draft.shippingMethod === "same_day" && !activeZone.same_day_enabled) {
+      setDraft((d) => ({ ...d, shippingMethod: "normal" }));
+    }
+  }, [activeZone.same_day_enabled, draft.shippingMethod, hydrated]);
+
+  const currency = items[0]?.currency ?? "EGP";
+  const subtotal = items.reduce((n, i) => n + i.price * i.quantity, 0);
+
+  // Live server quote sync for selected governorate + tier
   useEffect(() => {
     if (!hydrated || !draft.governorate.trim()) return;
+    const effectiveTier: ShippingMethodId =
+      draft.shippingMethod === "same_day" && activeZone.same_day_enabled
+        ? "same_day"
+        : "normal";
+
     let cancelled = false;
     void quoteShipping({
       governorate: draft.governorate,
+      city: draft.city || undefined,
       area: draft.postal || undefined,
+      line1: draft.line1 || undefined,
+      shipping_tier: effectiveTier,
+      subtotal,
     }).then((result) => {
-      if (cancelled || !result.ok) return;
-      setZoneFee(result.quote.fee);
+      if (cancelled) return;
+      if (result.ok) {
+        setQuotedFee(result.quote.fee);
+      } else {
+        setQuotedFee(null);
+      }
     });
     return () => {
       cancelled = true;
     };
-  }, [draft.governorate, draft.postal, hydrated]);
+  }, [
+    activeZone.same_day_enabled,
+    draft.city,
+    draft.governorate,
+    draft.line1,
+    draft.postal,
+    draft.shippingMethod,
+    hydrated,
+    subtotal,
+  ]);
 
-  const currency = items[0]?.currency ?? "EGP";
-  const subtotal = items.reduce((n, i) => n + i.price * i.quantity, 0);
-  const { total } = useMemo(() => {
+  const effectiveShippingMethod: ShippingMethodId =
+    draft.shippingMethod === "same_day" && activeZone.same_day_enabled
+      ? "same_day"
+      : "normal";
+
+  const { discount, shipping: computedShipping, codFee, total } = useMemo(() => {
     const base = totals({
       subtotal,
-      shippingMethod: draft.shippingMethod,
+      shippingMethod: effectiveShippingMethod,
       paymentMethod: draft.paymentMethod,
       promo: draft.promo,
+      zone: activeZone,
     });
-    const shipping = zoneFee ?? base.shipping;
+    const shipping = quotedFee ?? base.shipping;
     return {
       ...base,
       shipping,
       total: Math.max(0, subtotal - base.discount + shipping + base.codFee),
     };
-  }, [draft.paymentMethod, draft.promo, draft.shippingMethod, subtotal, zoneFee]);
+  }, [
+    activeZone,
+    draft.paymentMethod,
+    draft.promo,
+    effectiveShippingMethod,
+    quotedFee,
+    subtotal,
+  ]);
 
   function patch(partial: Partial<CheckoutDraft>) {
     setDraft((d) => ({ ...d, ...partial }));
+  }
+
+  function handleGovernorateChange(govName: string) {
+    const nextZone = findZoneForGovernorate(zones, govName);
+    setQuotedFee(null);
+    setDraft((d) => ({
+      ...d,
+      governorate: govName,
+      city: d.city === d.governorate ? govName : d.city,
+      shippingMethod:
+        d.shippingMethod === "same_day" && !nextZone.same_day_enabled
+          ? "normal"
+          : d.shippingMethod,
+    }));
   }
 
   if (!hydrated) {
@@ -170,9 +254,11 @@ export function CheckoutClient({
     return (
       <CheckoutChrome step={1}>
         <div className="py-16 text-center">
-          <h1 className="font-display text-[40px] text-glow">Your bag is empty</h1>
+          <h1 className="font-display text-[40px] text-glow">
+            {isAr ? "حقيبتك فارغة" : "Your bag is empty"}
+          </h1>
           <Button href="/shop" className="mt-8">
-            Shop the drop
+            {isAr ? "تسوق الإصدار" : "Shop the drop"}
           </Button>
         </div>
       </CheckoutChrome>
@@ -182,27 +268,30 @@ export function CheckoutClient({
   const summary = (
     <OrderSummary
       items={items}
-      shippingMethod={draft.shippingMethod}
+      shippingMethod={effectiveShippingMethod}
       paymentMethod={draft.paymentMethod}
       promo={draft.promo}
       onPromoChange={(promo) => patch({ promo })}
-      shippingOverride={zoneFee}
+      shippingOverride={computedShipping}
+      zone={activeZone}
       className="lg:sticky lg:top-8"
     />
   );
 
   const shipLabel =
-    SHIPPING_METHODS.find((m) => m.id === draft.shippingMethod)?.label ?? "Standard";
+    effectiveShippingMethod === "same_day"
+      ? isAr
+        ? "توصيل سريع في نفس اليوم"
+        : "Premium Same-Day Shipping"
+      : isAr
+        ? "شحن عادي"
+        : "Normal Shipping";
   const shipDetail =
-    SHIPPING_METHODS.find((m) => m.id === draft.shippingMethod)?.detail ?? "";
-  const shipPrice =
-    zoneFee ??
-    totals({
-      subtotal,
-      shippingMethod: draft.shippingMethod,
-      paymentMethod: draft.paymentMethod,
-      promo: draft.promo,
-    }).shipping;
+    effectiveShippingMethod === "same_day"
+      ? activeZone.same_day_eta
+      : activeZone.normal_eta;
+  const shipPrice = computedShipping;
+  const afterDiscount = Math.max(0, subtotal - discount);
 
   async function submitOrder() {
     setBusy(true);
@@ -217,14 +306,15 @@ export function CheckoutClient({
       })),
       shipping: {
         full_name: draft.fullName.trim(),
-        phone: draft.phone,
-        line1: draft.line1,
-        line2: draft.line2,
-        city: draft.city,
+        phone: draft.phone.trim(),
+        line1: draft.line1.trim(),
+        line2: draft.line2.trim() || undefined,
+        city: draft.city.trim() || draft.governorate,
         governorate: draft.governorate,
-        area: draft.postal,
+        area: draft.postal.trim() || undefined,
         country_code: "EG",
       },
+      shippingTier: effectiveShippingMethod,
       email: draft.email.trim() || undefined,
       paymentMethod: draft.paymentMethod,
       idempotencyKey: idempotencyKey.current,
@@ -234,8 +324,6 @@ export function CheckoutClient({
 
     setBusy(false);
     if (!result.ok) {
-      // Stay on review with the real error — do not bounce to the card-failed page
-      // (that loop made signed-in checkout feel broken).
       setMessage(result.message);
       idempotencyKey.current = null;
       return;
@@ -246,92 +334,156 @@ export function CheckoutClient({
     void track("purchase", {
       order_number: result.orderNumber,
       payment_method: draft.paymentMethod,
+      shipping_tier: effectiveShippingMethod,
     });
     const params = new URLSearchParams({
       order: result.orderNumber,
       token: result.trackingToken,
-      email: draft.email,
-      city: draft.city,
       method: draft.paymentMethod,
     });
-    if (user) params.set("signed_in", "1");
-    if (result.whatsappUrl) params.set("wa", result.whatsappUrl);
-    if (result.instapayDestination) params.set("instapay", result.instapayDestination);
+    if (result.whatsappUrl) params.set("whatsapp", result.whatsappUrl);
     router.push(`/checkout/success?${params.toString()}`);
   }
 
   return (
     <CheckoutChrome step={step}>
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12">
-        <div className="min-w-0">
-          {message && step === 4 ? (
-            <div className="mb-6 border border-fg-1 bg-white px-4 py-4 text-black shadow-[var(--glow-btn)]">
-              <p className="nfr-label">Checkout issue</p>
-              <p className="mt-2 text-sm">{message}</p>
-            </div>
-          ) : null}
-
+      <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
+        <div className="space-y-8">
           {step > 1 ? (
-            <div className="mb-8 divide-y divide-line border border-line">
-              <SummaryRow
-                label="Contact"
-                value={`${draft.fullName || "—"}${draft.phone ? ` · ${draft.phone}` : ""}${draft.email ? ` · ${draft.email}` : ""}`}
-                onChange={() => setStep(1)}
-              />
-              {step > 1 ? (
-                <SummaryRow
-                  label="Ship to"
-                  value={`${draft.line1}${draft.line2 ? `, ${draft.line2}` : ""}, ${draft.city}, ${draft.governorate}${draft.postal ? ` ${draft.postal}` : ""}, EG`}
-                  onChange={() => setStep(1)}
-                />
-              ) : null}
+            <div className="divide-y divide-line rounded-lg border border-line bg-ink-950 text-sm">
+              <div className="flex items-start justify-between gap-4 px-4 py-3">
+                <div>
+                  <span className="nfr-label block text-fg-3">
+                    {isAr ? "التواصل" : "Contact"}
+                  </span>
+                  <span className="text-fg-1">
+                    {draft.fullName} · {draft.phone}
+                    {draft.email ? ` · ${draft.email}` : ""}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="nfr-label text-fg-2 hover:text-fg-1"
+                  onClick={() => setStep(1)}
+                >
+                  {isAr ? "تعديل" : "Change"}
+                </button>
+              </div>
+              <div className="flex items-start justify-between gap-4 px-4 py-3">
+                <div>
+                  <span className="nfr-label block text-fg-3">
+                    {isAr ? "الشحن إلى" : "Ship to"}
+                  </span>
+                  <span className="text-fg-1">
+                    {[
+                      draft.line1,
+                      draft.line2,
+                      draft.city,
+                      isAr ? activeZone.name_ar : activeZone.name,
+                      isAr ? "مصر" : "Egypt",
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  className="nfr-label text-fg-2 hover:text-fg-1"
+                  onClick={() => setStep(1)}
+                >
+                  {isAr ? "تعديل" : "Change"}
+                </button>
+              </div>
               {step > 2 ? (
-                <SummaryRow
-                  label="Method"
-                  value={`${shipLabel} · ${shipDetail} · ${shipPrice === 0 ? "Free" : money(shipPrice, currency)}`}
-                  onChange={() => setStep(2)}
-                />
+                <div className="flex items-start justify-between gap-4 px-4 py-3">
+                  <div>
+                    <span className="nfr-label block text-fg-3">
+                      {isAr ? "طريقة الشحن" : "Method"}
+                    </span>
+                    <span className="text-fg-1">
+                      {shipLabel} ·{" "}
+                      {shipPrice === 0
+                        ? isAr
+                          ? "مجاني"
+                          : "FREE"
+                        : money(shipPrice, currency)}{" "}
+                      ({shipDetail})
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="nfr-label text-fg-2 hover:text-fg-1"
+                    onClick={() => setStep(2)}
+                  >
+                    {isAr ? "تعديل" : "Change"}
+                  </button>
+                </div>
               ) : null}
               {step > 3 ? (
-                <SummaryRow
-                  label="Payment"
-                  value={
-                    draft.paymentMethod === "cod"
-                      ? `Cash on delivery · +${money(COD_FEE, currency)}`
-                      : "InstaPay · send proof on WhatsApp"
-                  }
-                  onChange={() => setStep(3)}
-                />
+                <div className="flex items-start justify-between gap-4 px-4 py-3">
+                  <div>
+                    <span className="nfr-label block text-fg-3">
+                      {isAr ? "الدفع" : "Payment"}
+                    </span>
+                    <span className="text-fg-1">
+                      {draft.paymentMethod === "cod"
+                        ? isAr
+                          ? `الدفع عند الاستلام (+ ${money(COD_FEE, currency)})`
+                          : `Cash on delivery (+ ${money(COD_FEE, currency)})`
+                        : "InstaPay"}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="nfr-label text-fg-2 hover:text-fg-1"
+                    onClick={() => setStep(3)}
+                  >
+                    {isAr ? "تعديل" : "Change"}
+                  </button>
+                </div>
               ) : null}
             </div>
           ) : null}
 
           {step === 1 ? (
-            <InformationStep
+            <InfoStep
               draft={draft}
               patch={patch}
               user={user}
+              zones={zones}
+              activeZone={activeZone}
+              afterDiscount={afterDiscount}
+              currency={currency}
+              effectiveShippingMethod={effectiveShippingMethod}
+              onGovernorateChange={handleGovernorateChange}
+              isAr={isAr}
+              message={message}
               onContinue={() => {
-                if (!draft.fullName.trim() || !draft.phone.trim()) {
-                  setMessage("Name and phone number are required.");
-                  return;
-                }
-                if (!draft.line1.trim() || !draft.city.trim() || !draft.governorate.trim()) {
-                  setMessage("Add a shipping address so we can deliver.");
+                if (!draft.fullName.trim() || !draft.phone.trim() || !draft.line1.trim()) {
+                  setMessage(
+                    isAr
+                      ? "يرجى إدخال الاسم ورقم الموبايل والعنوان للمتابعة."
+                      : "Please fill in your name, mobile number, and street address to continue.",
+                  );
                   return;
                 }
                 setMessage(null);
                 setStep(2);
               }}
-              message={message}
             />
           ) : null}
 
           {step === 2 ? (
             <ShippingStep
-              draft={draft}
-              patch={patch}
+              activeZone={activeZone}
+              afterDiscount={afterDiscount}
               currency={currency}
+              selectedMethod={effectiveShippingMethod}
+              onSelect={(method) => {
+                setQuotedFee(null);
+                patch({ shippingMethod: method });
+              }}
+              isAr={isAr}
               onBack={() => setStep(1)}
               onContinue={() => setStep(3)}
             />
@@ -341,11 +493,9 @@ export function CheckoutClient({
             <PaymentStep
               draft={draft}
               patch={patch}
+              isAr={isAr}
               onBack={() => setStep(2)}
-              onContinue={() => {
-                setMessage(null);
-                setStep(4);
-              }}
+              onContinue={() => setStep(4)}
             />
           ) : null}
 
@@ -361,100 +511,204 @@ export function CheckoutClient({
               totalLabel={money(total, currency)}
               paymentMethod={draft.paymentMethod}
               message={message}
+              isAr={isAr}
               onBack={() => setStep(3)}
-              onPlace={() => void submitOrder()}
+              onPlace={submitOrder}
             />
           ) : null}
         </div>
-        {summary}
+
+        <div>{summary}</div>
       </div>
     </CheckoutChrome>
   );
 }
 
-function SummaryRow({
-  label,
-  value,
-  onChange,
+function ShippingTierSelector({
+  activeZone,
+  afterDiscount,
+  currency,
+  selectedMethod,
+  onSelect,
+  isAr,
 }: {
-  label: string;
-  value: string;
-  onChange: () => void;
+  activeZone: EgyptShippingZone;
+  afterDiscount: number;
+  currency: string;
+  selectedMethod: ShippingMethodId;
+  onSelect: (method: ShippingMethodId) => void;
+  isAr: boolean;
 }) {
+  const normalFee = zoneNormalPrice(activeZone, afterDiscount);
+  const sameDayFee = activeZone.same_day_fee ?? activeZone.normal_fee;
+  const govLabel = isAr ? activeZone.name_ar : activeZone.name;
+
   return (
-    <div className="flex flex-wrap items-start justify-between gap-3 px-4 py-3 text-sm">
-      <div>
-        <p className="nfr-label text-fg-3">{label}</p>
-        <p className="mt-1 text-fg-1">{value}</p>
-      </div>
-      <button type="button" className="nfr-label text-fg-2 hover:text-fg-1" onClick={onChange}>
-        Change
+    <div className="space-y-3" data-testid="shipping-tier-selector">
+      {/* Normal Shipping */}
+      <button
+        type="button"
+        data-shipping-tier="normal"
+        onClick={() => onSelect("normal")}
+        className={cn(
+          "flex w-full items-center justify-between gap-4 rounded-lg border px-4 py-4 text-start transition",
+          selectedMethod === "normal"
+            ? "border-fg-1 bg-ink-900 shadow-[var(--glow-outline)]"
+            : "border-line-strong bg-ink-1000 hover:border-fg-3",
+        )}
+      >
+        <span className="flex items-start gap-3">
+          <span
+            className={cn(
+              "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border",
+              selectedMethod === "normal" ? "border-fg-1" : "border-fg-3",
+            )}
+          >
+            {selectedMethod === "normal" ? (
+              <span className="size-2 rounded-full bg-fg-1" />
+            ) : null}
+          </span>
+          <span>
+            <span className="block text-sm font-semibold text-fg-1">
+              {isAr ? "شحن عادي" : "Normal Shipping"}
+            </span>
+            <span className="mt-0.5 block text-[12px] text-fg-3">
+              {govLabel} · {activeZone.normal_eta}
+              {activeZone.free_shipping_threshold && normalFee > 0
+                ? isAr
+                  ? ` · مجاني للطلبات فوق ${money(activeZone.free_shipping_threshold, currency)}`
+                  : ` · Free over ${money(activeZone.free_shipping_threshold, currency)}`
+                : ""}
+            </span>
+          </span>
+        </span>
+        <span className="nfr-label shrink-0 text-fg-1">
+          {normalFee === 0
+            ? isAr
+              ? "مجاني"
+              : "FREE"
+            : money(normalFee, currency)}
+        </span>
       </button>
+
+      {/* Premium Same-Day Shipping — shown dynamically ONLY when enabled for this governorate */}
+      {activeZone.same_day_enabled ? (
+        <button
+          type="button"
+          data-shipping-tier="same_day"
+          onClick={() => onSelect("same_day")}
+          className={cn(
+            "flex w-full items-center justify-between gap-4 rounded-lg border px-4 py-4 text-start transition",
+            selectedMethod === "same_day"
+              ? "border-fg-1 bg-ink-900 shadow-[var(--glow-outline)]"
+              : "border-line-strong bg-ink-1000 hover:border-fg-3",
+          )}
+        >
+          <span className="flex items-start gap-3">
+            <span
+              className={cn(
+                "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border",
+                selectedMethod === "same_day" ? "border-fg-1" : "border-fg-3",
+              )}
+            >
+              {selectedMethod === "same_day" ? (
+                <span className="size-2 rounded-full bg-fg-1" />
+              ) : null}
+            </span>
+            <span>
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="text-sm font-semibold text-fg-1">
+                  {isAr ? "توصيل سريع في نفس اليوم" : "Premium Same-Day Shipping"}
+                </span>
+                <span className="rounded-full bg-fg-1 px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] text-ink-1000">
+                  {isAr ? "نفس اليوم" : "SAME-DAY"}
+                </span>
+              </span>
+              <span className="mt-0.5 block text-[12px] text-fg-3">
+                {govLabel} · {activeZone.same_day_eta}
+              </span>
+            </span>
+          </span>
+          <span className="nfr-label shrink-0 text-fg-1">
+            {money(sameDayFee, currency)}
+          </span>
+        </button>
+      ) : (
+        <p
+          className="rounded-lg border border-line bg-ink-950 px-4 py-2.5 text-[12px] text-fg-3"
+          data-testid="same-day-unavailable-note"
+        >
+          {isAr
+            ? `التوصيل في نفس اليوم غير متاح في ${govLabel} حالياً — الشحن العادي متاح.`
+            : `Same-day delivery is not available in ${govLabel} yet — Normal Shipping is selected.`}
+        </p>
+      )}
     </div>
   );
 }
 
-function InformationStep({
+function InfoStep({
   draft,
   patch,
   user,
-  onContinue,
+  zones,
+  activeZone,
+  afterDiscount,
+  currency,
+  effectiveShippingMethod,
+  onGovernorateChange,
+  isAr,
   message,
+  onContinue,
 }: {
   draft: CheckoutDraft;
   patch: (p: Partial<CheckoutDraft>) => void;
   user: CheckoutUser | null;
-  onContinue: () => void;
+  zones: EgyptShippingZone[];
+  activeZone: EgyptShippingZone;
+  afterDiscount: number;
+  currency: string;
+  effectiveShippingMethod: ShippingMethodId;
+  onGovernorateChange: (gov: string) => void;
+  isAr: boolean;
   message: string | null;
+  onContinue: () => void;
 }) {
   return (
     <div>
-      {user ? (
-        <div className="border border-line px-4 py-4">
-          <p className="nfr-label text-fg-1">Signed in</p>
-          <p className="mt-2 text-sm text-fg-2">
-            {user.name || user.email || user.phone || "Your account"}
-            {user.email ? ` · ${user.email}` : ""}
-            {user.phone ? ` · ${user.phone}` : ""}
-          </p>
-          <p className="mt-1 text-[12px] text-fg-3">
-            Your order will be attached to this account. Contact details are filled from your
-            profile.
-          </p>
+      {!user ? (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-ink-950 px-4 py-3 text-sm text-fg-2">
+          <span>
+            {isAr
+              ? "لديك حساب بالفعل؟ سجّل برقم موبايلك لتسريع الطلب."
+              : "Already have an account? Sign in with your phone."}
+          </span>
+          <Link href="/login?next=/checkout" className="nfr-label text-fg-1 underline">
+            {isAr ? "تسجيل الدخول" : "Log in"}
+          </Link>
         </div>
-      ) : (
-        <div className="border border-line px-4 py-4">
-          <p className="nfr-label text-fg-1">Guest checkout</p>
-          <p className="mt-2 text-sm text-fg-2">
-            Only your name and phone are required.{" "}
-            <Link href="/login?next=/checkout" className="underline underline-offset-2">
-              Log in
-            </Link>{" "}
-            if you already have an account.
-          </p>
-        </div>
-      )}
+      ) : null}
 
-      <div className="mt-8 space-y-4">
-        <p className="nfr-label text-fg-1">Contact</p>
+      <div className="space-y-4">
+        <p className="nfr-label text-fg-1">{isAr ? "بيانات التواصل" : "Contact"}</p>
         <label className="block">
-          <span className="nfr-label text-fg-3">Full name</span>
+          <span className="nfr-label text-fg-3">{isAr ? "الاسم بالكامل" : "Full name"}</span>
           <Input
             className="mt-2"
             value={draft.fullName}
             onChange={(e) => patch({ fullName: e.target.value })}
-            placeholder="Ahmed Hassan"
+            placeholder={isAr ? "أحمد حسن" : "Ahmed Hassan"}
             autoComplete="name"
             required
           />
         </label>
         <label className="block">
-          <span className="nfr-label text-fg-3">Mobile</span>
+          <span className="nfr-label text-fg-3">{isAr ? "رقم الموبايل" : "Mobile"}</span>
           <Input
             className="mt-2"
             value={draft.phone}
             onChange={(e) => patch({ phone: e.target.value })}
-            placeholder="+20 1X XXXX XXXX"
+            placeholder="010 1234 5678"
             autoComplete="tel"
             inputMode="tel"
             required
@@ -462,7 +716,9 @@ function InformationStep({
         </label>
         {!user ? (
           <label className="block">
-            <span className="nfr-label text-fg-3">Email (optional)</span>
+            <span className="nfr-label text-fg-3">
+              {isAr ? "البريد الإلكتروني (اختياري)" : "Email (optional)"}
+            </span>
             <Input
               className="mt-2"
               type="email"
@@ -473,129 +729,163 @@ function InformationStep({
             />
           </label>
         ) : draft.email ? (
-          <p className="text-sm text-fg-3">Receipt email: {draft.email}</p>
+          <p className="text-sm text-fg-3">
+            {isAr ? `بريد الإيصال: ${draft.email}` : `Receipt email: ${draft.email}`}
+          </p>
         ) : null}
       </div>
 
       <div className="mt-8 space-y-4">
-        <p className="nfr-label text-fg-1">Shipping address</p>
+        <p className="nfr-label text-fg-1">
+          {isAr ? "عنوان الشحن (جميع محافظات مصر)" : "Shipping address (All Egypt)"}
+        </p>
         <label className="block">
-          <span className="nfr-label text-fg-3">Country / region</span>
+          <span className="nfr-label text-fg-3">{isAr ? "الدولة" : "Country / region"}</span>
           <select
-            className="mt-2 min-h-12 w-full border border-line-strong bg-ink-1000 px-4 text-sm"
+            className="mt-2 min-h-12 w-full rounded-lg border border-line-strong bg-ink-1000 px-4 text-sm text-fg-1"
             value={draft.country}
             onChange={(e) => patch({ country: e.target.value })}
           >
-            <option>Egypt</option>
+            <option value="Egypt">{isAr ? "مصر — جميع المحافظات (27)" : "Egypt — All 27 Governorates"}</option>
           </select>
-        </label>
-        <label className="block">
-          <span className="nfr-label text-fg-3">Address</span>
-          <Input
-            className="mt-2"
-            value={draft.line1}
-            onChange={(e) => patch({ line1: e.target.value })}
-            autoComplete="street-address"
-          />
-        </label>
-        <label className="block">
-          <span className="nfr-label text-fg-3">Apartment, suite (optional)</span>
-          <Input
-            className="mt-2"
-            value={draft.line2}
-            onChange={(e) => patch({ line2: e.target.value })}
-          />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="nfr-label text-fg-3">City</span>
-            <Input
-              className="mt-2"
-              value={draft.city}
-              onChange={(e) => patch({ city: e.target.value })}
-            />
-          </label>
-          <label className="block">
-            <span className="nfr-label text-fg-3">Governorate</span>
+            <span className="nfr-label text-fg-3">{isAr ? "المحافظة" : "Governorate"}</span>
             <select
-              className="mt-2 min-h-12 w-full border border-line-strong bg-ink-1000 px-4 text-sm"
+              data-testid="governorate-select"
+              className="mt-2 min-h-12 w-full rounded-lg border border-line-strong bg-ink-1000 px-4 text-sm text-fg-1"
               value={draft.governorate}
-              onChange={(e) => patch({ governorate: e.target.value })}
+              onChange={(e) => onGovernorateChange(e.target.value)}
             >
-              {GOVERNORATES.map((g) => (
-                <option key={g} value={g}>
-                  {g}
+              {zones.map((z) => (
+                <option key={z.code} value={z.name}>
+                  {isAr ? `${z.name_ar} — ${z.name}` : `${z.name} — ${z.name_ar}`}
                 </option>
               ))}
             </select>
           </label>
+          <label className="block">
+            <span className="nfr-label text-fg-3">{isAr ? "المدينة / المنطقة" : "City / District"}</span>
+            <Input
+              className="mt-2"
+              value={draft.city}
+              onChange={(e) => patch({ city: e.target.value })}
+              placeholder={isAr ? "المعادي، مدينة نصر، سموحة..." : "Maadi, New Cairo, Smouha..."}
+            />
+          </label>
         </div>
         <label className="block">
-          <span className="nfr-label text-fg-3">Area / postal (optional)</span>
+          <span className="nfr-label text-fg-3">{isAr ? "العنوان بالتفصيل" : "Street address"}</span>
           <Input
             className="mt-2"
-            value={draft.postal}
-            onChange={(e) => patch({ postal: e.target.value })}
+            value={draft.line1}
+            onChange={(e) => patch({ line1: e.target.value })}
+            placeholder={isAr ? "اسم الشارع، رقم العمارة" : "Street name, building number"}
+            autoComplete="street-address"
           />
         </label>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block">
+            <span className="nfr-label text-fg-3">
+              {isAr ? "الدور / الشقة (اختياري)" : "Apartment, suite (optional)"}
+            </span>
+            <Input
+              className="mt-2"
+              value={draft.line2}
+              onChange={(e) => patch({ line2: e.target.value })}
+            />
+          </label>
+          <label className="block">
+            <span className="nfr-label text-fg-3">
+              {isAr ? "علامة مميزة (اختياري)" : "Landmark / postal (optional)"}
+            </span>
+            <Input
+              className="mt-2"
+              value={draft.postal}
+              onChange={(e) => patch({ postal: e.target.value })}
+            />
+          </label>
+        </div>
+      </div>
+
+      {/* Live Shipping Method Selector right below Governorate/Address */}
+      <div className="mt-8 space-y-3">
+        <div className="flex items-center justify-between gap-2">
+          <p className="nfr-label text-fg-1">
+            {isAr ? "طريقة الشحن" : "Shipping method"}
+          </p>
+          <span className="text-[12px] text-fg-3">
+            {isAr ? activeZone.name_ar : activeZone.name}
+          </span>
+        </div>
+        <ShippingTierSelector
+          activeZone={activeZone}
+          afterDiscount={afterDiscount}
+          currency={currency}
+          selectedMethod={effectiveShippingMethod}
+          onSelect={(method) => patch({ shippingMethod: method })}
+          isAr={isAr}
+        />
       </div>
 
       {message ? (
-        <p className="mt-4 border border-fg-1 px-3 py-2 text-sm text-fg-1">{message}</p>
+        <p className="mt-4 rounded-lg border border-fg-1 px-3 py-2 text-sm text-fg-1">
+          {message}
+        </p>
       ) : null}
 
       <Button type="button" className="mt-8 w-full" onClick={onContinue}>
-        Continue to shipping
+        {isAr ? "المتابعة إلى الشحن" : "Continue to shipping"}
       </Button>
     </div>
   );
 }
 
 function ShippingStep({
-  draft,
-  patch,
+  activeZone,
+  afterDiscount,
   currency,
+  selectedMethod,
+  onSelect,
+  isAr,
   onBack,
   onContinue,
 }: {
-  draft: CheckoutDraft;
-  patch: (p: Partial<CheckoutDraft>) => void;
+  activeZone: EgyptShippingZone;
+  afterDiscount: number;
   currency: string;
+  selectedMethod: ShippingMethodId;
+  onSelect: (method: ShippingMethodId) => void;
+  isAr: boolean;
   onBack: () => void;
   onContinue: () => void;
 }) {
   return (
     <div>
-      <p className="nfr-label text-fg-1">Shipping method</p>
-      <div className="mt-4 space-y-3">
-        {SHIPPING_METHODS.map((method) => (
-          <button
-            key={method.id}
-            type="button"
-            onClick={() => patch({ shippingMethod: method.id })}
-            className={cn(
-              "flex w-full items-center justify-between gap-4 border px-4 py-4 text-start",
-              draft.shippingMethod === method.id
-                ? "border-fg-1 shadow-[var(--glow-outline)]"
-                : "border-line-strong",
-            )}
-          >
-            <span>
-              <span className="block text-sm font-semibold text-fg-1">{method.label}</span>
-              <span className="mt-1 block text-[12px] text-fg-3">{method.detail}</span>
-            </span>
-            <span className="nfr-label text-fg-1">
-              {method.price === 0 ? "Free" : money(method.price, currency)}
-            </span>
-          </button>
-        ))}
+      <p className="nfr-label text-fg-1">
+        {isAr ? "اختر طريقة الشحن" : "Confirm shipping method"}
+      </p>
+      <div className="mt-4">
+        <ShippingTierSelector
+          activeZone={activeZone}
+          afterDiscount={afterDiscount}
+          currency={currency}
+          selectedMethod={selectedMethod}
+          onSelect={onSelect}
+          isAr={isAr}
+        />
       </div>
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <button type="button" className="nfr-label text-fg-2 hover:text-fg-1" onClick={onBack}>
-          ← Return to information
+        <button
+          type="button"
+          className="nfr-label text-fg-2 hover:text-fg-1"
+          onClick={onBack}
+        >
+          {isAr ? "← العودة للبيانات" : "← Return to information"}
         </button>
         <Button type="button" onClick={onContinue}>
-          Continue to payment
+          {isAr ? "المتابعة للدفع" : "Continue to payment"}
         </Button>
       </div>
     </div>
@@ -605,31 +895,35 @@ function ShippingStep({
 function PaymentStep({
   draft,
   patch,
+  isAr,
   onBack,
   onContinue,
 }: {
   draft: CheckoutDraft;
   patch: (p: Partial<CheckoutDraft>) => void;
+  isAr: boolean;
   onBack: () => void;
   onContinue: () => void;
 }) {
   const methods: { id: PaymentMethodId; title: string; detail: string; badge?: string }[] = [
     {
       id: "cod",
-      title: "Cash on delivery",
-      detail: "Pay the courier when it arrives",
+      title: isAr ? "الدفع عند الاستلام" : "Cash on delivery",
+      detail: isAr ? "ادفع للمندوب عند استلام الطلب" : "Pay the courier when it arrives",
       badge: `+ ${money(COD_FEE)}`,
     },
     {
       id: "instapay",
       title: "InstaPay",
-      detail: "Transfer now, then send proof on WhatsApp",
+      detail: isAr
+        ? "حوّل الآن ثم أرسل إثبات التحويل على واتساب"
+        : "Transfer now, then send proof on WhatsApp",
     },
   ];
 
   return (
     <div>
-      <p className="nfr-label text-fg-1">Payment</p>
+      <p className="nfr-label text-fg-1">{isAr ? "طريقة الدفع" : "Payment"}</p>
       <div className="mt-4 space-y-3">
         {methods.map((method) => (
           <div key={method.id}>
@@ -637,7 +931,7 @@ function PaymentStep({
               type="button"
               onClick={() => patch({ paymentMethod: method.id })}
               className={cn(
-                "flex w-full items-center justify-between gap-4 border px-4 py-4 text-start",
+                "flex w-full items-center justify-between gap-4 rounded-lg border px-4 py-4 text-start",
                 draft.paymentMethod === method.id
                   ? "border-fg-1 shadow-[var(--glow-outline)]"
                   : "border-line-strong",
@@ -653,29 +947,40 @@ function PaymentStep({
             </button>
 
             {draft.paymentMethod === "cod" && method.id === "cod" ? (
-              <div className="mt-3 border border-line p-4 text-sm text-fg-2">
-                <p className="nfr-label text-fg-1">How cash on delivery works</p>
+              <div className="mt-3 rounded-lg border border-line p-4 text-sm text-fg-2">
+                <p className="nfr-label text-fg-1">
+                  {isAr ? "كيف يعمل الدفع عند الاستلام" : "How cash on delivery works"}
+                </p>
                 <ul className="mt-3 list-disc space-y-1 ps-5">
-                  <li>COD fee {money(COD_FEE)} is added to total.</li>
-                  <li>Exact change is appreciated.</li>
-                  <li>We may confirm by phone before dispatch.</li>
+                  <li>
+                    {isAr
+                      ? `تُضاف رسوم دفع عند الاستلام ${money(COD_FEE)} إلى الإجمالي.`
+                      : `COD fee ${money(COD_FEE)} is added to total.`}
+                  </li>
+                  <li>
+                    {isAr
+                      ? "قد نتواصل معك هاتفياً للتأكيد قبل الشحن."
+                      : "We may confirm by phone before dispatch."}
+                  </li>
                 </ul>
               </div>
             ) : null}
 
             {draft.paymentMethod === "instapay" && method.id === "instapay" ? (
-              <div className="mt-3 border border-line p-4 text-sm text-fg-2">
-                <p className="nfr-label text-fg-1">How InstaPay works</p>
+              <div className="mt-3 rounded-lg border border-line p-4 text-sm text-fg-2">
+                <p className="nfr-label text-fg-1">
+                  {isAr ? "كيف يعمل إنستا باي" : "How InstaPay works"}
+                </p>
                 <ol className="mt-3 list-decimal space-y-2 ps-5">
                   <li>
-                    Place the order, then transfer the total to{" "}
+                    {isAr ? "أكمل الطلب ثم حوّل الإجمالي إلى " : "Place the order, then transfer the total to "}
                     <span className="text-fg-1">{INSTAPAY_DESTINATION}</span>.
                   </li>
                   <li>
-                    Send the transfer screenshot on WhatsApp
-                    {WHATSAPP_NUMBER ? ` (${WHATSAPP_NUMBER})` : ""} with your order number.
+                    {isAr ? "أرسل صورة التحويل على واتساب" : "Send the transfer screenshot on WhatsApp"}
+                    {WHATSAPP_NUMBER ? ` (${WHATSAPP_NUMBER})` : ""}
+                    {isAr ? " مع رقم طلبك." : " with your order number."}
                   </li>
-                  <li>We mark the payment paid after we check it — then we confirm and ship.</li>
                 </ol>
               </div>
             ) : null}
@@ -684,12 +989,16 @@ function PaymentStep({
       </div>
 
       <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <button type="button" className="nfr-label text-fg-2 hover:text-fg-1" onClick={onBack}>
-          ← Return to shipping
+        <button
+          type="button"
+          className="nfr-label text-fg-2 hover:text-fg-1"
+          onClick={onBack}
+        >
+          {isAr ? "← العودة للشحن" : "← Return to shipping"}
         </button>
         <div className="flex flex-wrap gap-3">
           <Button type="button" onClick={onContinue}>
-            Review order
+            {isAr ? "مراجعة الطلب" : "Review order"}
           </Button>
         </div>
       </div>
@@ -708,6 +1017,7 @@ function ReviewStep({
   totalLabel,
   paymentMethod,
   message,
+  isAr,
   onBack,
   onPlace,
 }: {
@@ -721,30 +1031,34 @@ function ReviewStep({
   totalLabel: string;
   paymentMethod: PaymentMethodId;
   message: string | null;
+  isAr: boolean;
   onBack: () => void;
   onPlace: () => void;
 }) {
   return (
     <div>
-      <p className="nfr-label text-fg-1">Items</p>
+      <p className="nfr-label text-fg-1">{isAr ? "المنتجات" : "Items"}</p>
       <ul className="mt-4 divide-y divide-line border-y border-line">
         {items.map((item) => {
           const key = itemKey(item);
           return (
             <li key={key} className="flex gap-4 py-5">
-              <div className="relative h-20 w-16 shrink-0 bg-ink-900">
+              <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded bg-ink-900">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={item.image} alt="" className="h-full w-full object-cover" />
               </div>
               <div className="min-w-0 flex-1">
-                <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1" data-no-translate>
+                <p
+                  className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1"
+                  data-no-translate
+                >
                   {item.name}
                 </p>
                 <p className="mt-1 text-xs uppercase tracking-wider text-fg-3">
                   {item.color} / {item.size}
                 </p>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <div className="inline-flex items-center border border-line">
+                  <div className="inline-flex items-center rounded border border-line">
                     <button
                       type="button"
                       className="flex h-9 w-9 items-center justify-center"
@@ -766,11 +1080,13 @@ function ReviewStep({
                     className="nfr-label text-fg-3 hover:text-fg-1"
                     onClick={() => removeItem(key)}
                   >
-                    Remove
+                    {isAr ? "حذف" : "Remove"}
                   </button>
                 </div>
               </div>
-              <p className="text-sm text-fg-1">{money(item.price * item.quantity, item.currency)}</p>
+              <p className="text-sm text-fg-1">
+                {money(item.price * item.quantity, item.currency)}
+              </p>
             </li>
           );
         })}
@@ -784,20 +1100,38 @@ function ReviewStep({
           className="mt-1 size-4 appearance-none border border-line-strong checked:bg-fg-1"
         />
         <span>
-          I agree to the{" "}
-          <Link href="/terms" className="underline underline-offset-2">
-            Terms of Service
-          </Link>{" "}
-          and{" "}
-          <Link href="/privacy" className="underline underline-offset-2">
-            Privacy Policy
-          </Link>
-          .
+          {isAr ? (
+            <>
+              أوافق على{" "}
+              <Link href="/terms" className="underline underline-offset-2">
+                الشروط والأحكام
+              </Link>{" "}
+              و{" "}
+              <Link href="/privacy" className="underline underline-offset-2">
+                سياسة الخصوصية
+              </Link>
+              .
+            </>
+          ) : (
+            <>
+              I agree to the{" "}
+              <Link href="/terms" className="underline underline-offset-2">
+                Terms of Service
+              </Link>{" "}
+              and{" "}
+              <Link href="/privacy" className="underline underline-offset-2">
+                Privacy Policy
+              </Link>
+              .
+            </>
+          )}
         </span>
       </label>
 
       {message ? (
-        <p className="mt-4 border border-fg-1 px-3 py-2 text-sm text-fg-1">{message}</p>
+        <p className="mt-4 rounded-lg border border-fg-1 px-3 py-2 text-sm text-fg-1">
+          {message}
+        </p>
       ) : null}
 
       <Button
@@ -807,18 +1141,28 @@ function ReviewStep({
         disabled={busy || !agreed}
         onClick={onPlace}
       >
-        {paymentMethod === "cod"
-          ? `Place order — pay on delivery · ${totalLabel}`
-          : `Place order — InstaPay · ${totalLabel}`}
+        {busy
+          ? isAr
+            ? "جاري تأكيد الطلب…"
+            : "Placing order…"
+          : paymentMethod === "instapay"
+            ? isAr
+              ? `تأكيد الطلب — ${totalLabel} (InstaPay)`
+              : `Place order — ${totalLabel} (InstaPay)`
+            : isAr
+              ? `تأكيد الطلب — ${totalLabel}`
+              : `Place order — ${totalLabel}`}
       </Button>
-      <p className="mt-3 text-[12px] text-fg-3">
-        {paymentMethod === "instapay"
-          ? "After placing, transfer via InstaPay and send the screenshot on WhatsApp."
-          : "You’ll pay the courier when the order arrives."}
-      </p>
-      <button type="button" className="mt-6 nfr-label text-fg-2 hover:text-fg-1" onClick={onBack}>
-        ← Return to payment
-      </button>
+
+      <div className="mt-6">
+        <button
+          type="button"
+          className="nfr-label text-fg-2 hover:text-fg-1"
+          onClick={onBack}
+        >
+          {isAr ? "← العودة للدفع" : "← Return to payment"}
+        </button>
+      </div>
     </div>
   );
 }

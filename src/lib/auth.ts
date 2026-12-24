@@ -78,25 +78,34 @@ export function adminGate(user: AuthUser | null): "ok" | "anonymous" | "forbidde
 }
 
 export function loginPayload(input: { phone?: string; email?: string; password: string }) {
-  if (input.email?.trim()) {
-    return { email: input.email.trim(), password: input.password };
+  const phone = input.phone?.trim();
+  const email = input.email?.trim();
+  if (phone) {
+    if (phone.includes("@")) {
+      return { email: phone, password: input.password };
+    }
+    return { phone, password: input.password };
   }
-  return { phone: input.phone?.trim() ?? "", password: input.password };
+  if (email) {
+    return { email, password: input.password };
+  }
+  return { phone: "", password: input.password };
 }
 
 export function registerPayload(input: {
-  email: string;
+  email?: string;
   phone: string;
   password: string;
   passwordConfirmation: string;
   name?: string;
 }) {
   const body: Record<string, string> = {
-    email: input.email.trim(),
     phone: input.phone.trim(),
     password: input.password,
     password_confirmation: input.passwordConfirmation,
   };
+  const email = input.email?.trim();
+  if (email) body.email = email;
   const name = input.name?.trim();
   if (name) body.name = name;
   return body;

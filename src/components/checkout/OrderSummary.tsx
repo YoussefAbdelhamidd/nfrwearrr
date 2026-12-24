@@ -1,28 +1,20 @@
 "use client";
 
-import Image from "next/image";
 import { useState } from "react";
 import { validatePromoCode } from "@/app/actions/shipping";
-import type { CartItem } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
 import {
   money,
   totals,
+  type EgyptShippingZone,
   type PaymentMethodId,
   type ShippingMethodId,
 } from "@/lib/checkout";
+import type { CartItem } from "@/components/cart/CartProvider";
 import { cn } from "@/lib/cn";
-
-type Props = {
-  items: CartItem[];
-  shippingMethod: ShippingMethodId;
-  paymentMethod: PaymentMethodId;
-  promo: string | null;
-  onPromoChange: (code: string | null) => void;
-  shippingOverride?: number | null;
-  className?: string;
-};
+import { useI18n } from "@/lib/i18n";
 
 export function OrderSummary({
   items,
@@ -30,89 +22,118 @@ export function OrderSummary({
   paymentMethod,
   promo,
   onPromoChange,
-  shippingOverride = null,
+  shippingOverride,
+  zone,
   className,
-}: Props) {
+}: {
+  items: CartItem[];
+  shippingMethod: ShippingMethodId;
+  paymentMethod: PaymentMethodId;
+  promo: string | null;
+  onPromoChange: (code: string | null) => void;
+  shippingOverride?: number | null;
+  zone?: EgyptShippingZone;
+  className?: string;
+}) {
+  const { lang } = useI18n();
+  const isAr = lang === "ar";
   const [code, setCode] = useState(promo ?? "");
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  const count = items.reduce((n, i) => n + i.quantity, 0);
-  const subtotal = items.reduce((n, i) => n + i.price * i.quantity, 0);
+  const [error, setError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+
   const currency = items[0]?.currency ?? "EGP";
-  const computed = totals({
-    subtotal,
-    shippingMethod,
-    paymentMethod,
-    promo,
-  });
-  const shipping = shippingOverride ?? computed.shipping;
-  const { discount, codFee } = computed;
+  const subtotal = items.reduce((n, i) => n + i.price * i.quantity, 0);
+  const base = totals({ subtotal, shippingMethod, paymentMethod, promo, zone });
+  const shipping = shippingOverride ?? base.shipping;
+  const { discount, codFee } = base;
   const total = Math.max(0, subtotal - discount + shipping + codFee);
 
+  async function apply() {
+    setChecking(true);
+    setError(null);
+    const result = await validatePromoCode(code);
+    setChecking(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    onPromoChange(result.code);
+  }
+
+  const tierLabel =
+    shippingMethod === "same_day"
+      ? isAr
+        ? "توصيل نفس اليوم"
+        : "Same-Day"
+      : isAr
+        ? "شحن عادي"
+        : "Normal";
+
   return (
-    <aside className={cn("min-w-0 border border-line bg-ink-950 p-5 md:p-6", className)}>
-      <p className="nfr-label text-fg-1">Order summary ({count})</p>
+    <aside
+      className={cn(
+        "rounded-lg border border-line bg-ink-950 p-6",
+        className,
+      )}
+    >
+      <p className="nfr-label text-fg-1">
+        {isAr ? "ملخص الطلب" : "Order summary"}
+      </p>
 
       <ul className="mt-5 space-y-4">
         {items.map((item) => (
-          <li key={`${item.productId}-${item.size}-${item.color}`} className="flex gap-3">
-            <div className="relative h-16 w-14 shrink-0 bg-ink-900">
-              <Image src={item.image} alt="" fill className="object-cover" sizes="56px" />
-              <span className="absolute -end-1 -top-1 flex size-5 items-center justify-center rounded-full bg-white text-[10px] font-bold text-black">
+          <li
+            key={`${item.slug}:${item.color}:${item.size}`}
+            className="flex items-center gap-3"
+          >
+            <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded bg-ink-900">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={item.image} alt="" className="h-full w-full object-cover" />
+              <span className="absolute -end-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-fg-1 text-[10px] font-bold text-ink-1000">
                 {item.quantity}
               </span>
             </div>
             <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-fg-1" data-no-translate>
+              <p
+                className="truncate text-[12px] font-semibold uppercase tracking-[0.06em] text-fg-1"
+                data-no-translate
+              >
                 {item.name}
               </p>
-              <p className="mt-1 text-[11px] uppercase tracking-wider text-fg-3">
+              <p className="text-[11px] uppercase tracking-wider text-fg-3">
                 {item.color} / {item.size}
               </p>
             </div>
-            <p className="text-sm text-fg-1">
+            <p className="shrink-0 text-sm text-fg-1">
               {money(item.price * item.quantity, item.currency)}
             </p>
           </li>
         ))}
       </ul>
 
-      <form
-        className="mt-6 flex"
-        onSubmit={(e) => {
-          e.preventDefault();
-          const next = code.trim().toUpperCase();
-          if (!next) {
-            onPromoChange(null);
-            setError("");
-            return;
-          }
-          setBusy(true);
-          void validatePromoCode(next).then((result) => {
-            setBusy(false);
-            if (!result.ok) {
-              setError(result.message);
-              return;
-            }
-            setError("");
-            onPromoChange(result.code);
-          });
-        }}
-      >
-        <input
+      <div className="mt-6 flex gap-2">
+        <Input
           value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder="Promo code"
-          className="min-h-11 flex-1 border border-e-0 border-line-strong bg-ink-1000 px-3 text-sm outline-none focus-visible:shadow-[var(--focus-ring)]"
+          onChange={(e) => {
+            setCode(e.target.value);
+            setError(null);
+          }}
+          placeholder={isAr ? "كود الخصم" : "Promo code"}
+          aria-label="Promo code"
         />
-        <Button type="submit" variant="secondary" className="min-h-11 px-4" loading={busy} disabled={busy}>
-          {busy ? "Applying…" : "Apply"}
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={apply}
+          disabled={checking}
+        >
+          {checking ? "…" : isAr ? "تطبيق" : "Apply"}
         </Button>
-      </form>
-      {error ? <p className="mt-2 nfr-label text-fg-1">{error}</p> : null}
+      </div>
+      {error ? <p className="mt-2 text-[12px] text-fg-2">{error}</p> : null}
       {promo ? (
-        <div className="mt-3 flex items-center justify-between gap-2">
-          <span className="inline-flex items-center gap-2 border border-line-strong px-2 py-1 nfr-label text-fg-1">
+        <div className="mt-3 flex items-center gap-2">
+          <span className="inline-flex items-center gap-2 rounded border border-fg-1 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-fg-1">
             {promo}
             <button
               type="button"
@@ -125,44 +146,67 @@ export function OrderSummary({
               <Icon name="close" size={12} />
             </button>
           </span>
-          <span className="text-[12px] text-fg-3">Applied — 10% off</span>
+          <span className="text-[12px] text-fg-3">
+            {isAr ? "تم التطبيق — خصم 10%" : "Applied — 10% off"}
+          </span>
         </div>
       ) : null}
 
       <dl className="mt-6 space-y-2 border-t border-line pt-4 text-sm">
         <div className="flex justify-between gap-4">
-          <dt className="text-fg-3">Subtotal</dt>
+          <dt className="text-fg-3">{isAr ? "المجموع الفرعي" : "Subtotal"}</dt>
           <dd>{money(subtotal, currency)}</dd>
         </div>
         {discount > 0 ? (
           <div className="flex justify-between gap-4">
-            <dt className="text-fg-3">Discount · {promo}</dt>
+            <dt className="text-fg-3">
+              {isAr ? `الخصم · ${promo}` : `Discount · ${promo}`}
+            </dt>
             <dd>−{money(discount, currency)}</dd>
           </div>
         ) : null}
         <div className="flex justify-between gap-4">
-          <dt className="text-fg-3">Shipping</dt>
-          <dd>{shipping === 0 ? "Free" : money(shipping, currency)}</dd>
+          <dt className="text-fg-3">
+            {isAr ? "الشحن" : "Shipping"} ·{" "}
+            <span className="text-fg-2">{tierLabel}</span>
+            {zone ? (
+              <span className="text-fg-3">
+                {" "}
+                ({isAr ? zone.name_ar : zone.name})
+              </span>
+            ) : null}
+          </dt>
+          <dd>
+            {shipping === 0
+              ? isAr
+                ? "مجاني"
+                : "FREE"
+              : money(shipping, currency)}
+          </dd>
         </div>
         {codFee > 0 ? (
           <div className="flex justify-between gap-4">
-            <dt className="text-fg-3">Cash on delivery fee</dt>
+            <dt className="text-fg-3">
+              {isAr ? "رسوم الدفع عند الاستلام" : "Cash on delivery fee"}
+            </dt>
             <dd>{money(codFee, currency)}</dd>
           </div>
         ) : null}
         <div className="flex justify-between gap-4">
-          <dt className="text-fg-3">VAT</dt>
-          <dd>Included</dd>
+          <dt className="text-fg-3">{isAr ? "الضريبة" : "VAT"}</dt>
+          <dd>{isAr ? "شامل الضريبة" : "Included"}</dd>
         </div>
         <div className="flex items-end justify-between gap-4 border-t border-line pt-4">
-          <dt className="nfr-label text-fg-3">Total</dt>
+          <dt className="nfr-label text-fg-3">{isAr ? "الإجمالي" : "Total"}</dt>
           <dd className="font-display text-[32px] leading-none text-glow">
             {money(total, currency)}
           </dd>
         </div>
       </dl>
       <p className="mt-4 text-[11px] leading-relaxed text-fg-disabled">
-        Prices in EGP, VAT included. Duties shown before you pay on international orders.
+        {isAr
+          ? "الأسعار بالجنيه المصري شاملة ضريبة القيمة المضافة. التوصيل لجميع محافظات مصر."
+          : "Prices in EGP, VAT included. Shipping across all 27 Egyptian governorates."}
       </p>
     </aside>
   );

@@ -5,8 +5,55 @@ export const COD_FEE = 30;
 export const PROMO_CODE = "NFR10";
 export const PROMO_PERCENT = 10;
 
-export type ShippingMethodId = "standard" | "express" | "same-day";
+export type ShippingMethodId = "normal" | "same_day";
 export type PaymentMethodId = "cod" | "instapay";
+
+export type EgyptShippingZone = {
+  code: string;
+  name: string;
+  name_ar: string;
+  normal_fee: number;
+  normal_eta: string;
+  free_shipping_threshold: number | null;
+  same_day_enabled: boolean;
+  same_day_fee: number | null;
+  same_day_eta: string;
+  currency: string;
+  estimated_days_min: number | null;
+  estimated_days_max: number | null;
+};
+
+export const DEFAULT_EGYPT_ZONES: EgyptShippingZone[] = [
+  { code: "EG-CAI", name: "Cairo", name_ar: "القاهرة", normal_fee: 65, normal_eta: "1–2 business days", free_shipping_threshold: 3500, same_day_enabled: true, same_day_fee: 140, same_day_eta: "Same-day delivery (order before 2 PM)", currency: "EGP", estimated_days_min: 1, estimated_days_max: 2 },
+  { code: "EG-GIZ", name: "Giza", name_ar: "الجيزة", normal_fee: 65, normal_eta: "1–2 business days", free_shipping_threshold: 3500, same_day_enabled: true, same_day_fee: 140, same_day_eta: "Same-day delivery (order before 2 PM)", currency: "EGP", estimated_days_min: 1, estimated_days_max: 2 },
+  { code: "EG-ALX", name: "Alexandria", name_ar: "الإسكندرية", normal_fee: 80, normal_eta: "2–3 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 180, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 3 },
+  { code: "EG-QAL", name: "Qalyubia", name_ar: "القليوبية", normal_fee: 80, normal_eta: "2–3 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 180, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 3 },
+  { code: "EG-DAK", name: "Dakahlia", name_ar: "الدقهلية", normal_fee: 85, normal_eta: "2–4 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 200, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 4 },
+  { code: "EG-SHR", name: "Sharqia", name_ar: "الشرقية", normal_fee: 85, normal_eta: "2–4 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 200, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 4 },
+  { code: "EG-GHB", name: "Gharbia", name_ar: "الغربية", normal_fee: 85, normal_eta: "2–4 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 200, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 4 },
+  { code: "EG-MNF", name: "Monufia", name_ar: "المنوفية", normal_fee: 85, normal_eta: "2–4 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 200, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 4 },
+  { code: "EG-BEH", name: "Beheira", name_ar: "البحيرة", normal_fee: 85, normal_eta: "2–4 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 200, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 4 },
+  { code: "EG-KFS", name: "Kafr El Sheikh", name_ar: "كفر الشيخ", normal_fee: 90, normal_eta: "2–4 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 200, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 4 },
+  { code: "EG-DAM", name: "Damietta", name_ar: "دمياط", normal_fee: 90, normal_eta: "2–4 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 200, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 4 },
+  { code: "EG-PTS", name: "Port Said", name_ar: "بورسعيد", normal_fee: 90, normal_eta: "2–4 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 200, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 4 },
+  { code: "EG-ISM", name: "Ismailia", name_ar: "الإسماعيلية", normal_fee: 90, normal_eta: "2–4 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 200, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 4 },
+  { code: "EG-SUE", name: "Suez", name_ar: "السويس", normal_fee: 90, normal_eta: "2–4 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 200, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 4 },
+  { code: "EG-FYM", name: "Faiyum", name_ar: "الفيوم", normal_fee: 90, normal_eta: "2–4 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 200, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 4 },
+  { code: "EG-BNS", name: "Beni Suef", name_ar: "بني سويف", normal_fee: 90, normal_eta: "2–4 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 200, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 2, estimated_days_max: 4 },
+  { code: "EG-MNY", name: "Minya", name_ar: "المنيا", normal_fee: 100, normal_eta: "3–5 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 250, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 3, estimated_days_max: 5 },
+  { code: "EG-AST", name: "Asyut", name_ar: "أسيوط", normal_fee: 100, normal_eta: "3–5 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 250, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 3, estimated_days_max: 5 },
+  { code: "EG-SHG", name: "Sohag", name_ar: "سوهاج", normal_fee: 105, normal_eta: "3–5 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 250, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 3, estimated_days_max: 5 },
+  { code: "EG-QNA", name: "Qena", name_ar: "قنا", normal_fee: 105, normal_eta: "3–5 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 250, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 3, estimated_days_max: 5 },
+  { code: "EG-LXR", name: "Luxor", name_ar: "الأقصر", normal_fee: 110, normal_eta: "3–5 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 250, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 3, estimated_days_max: 5 },
+  { code: "EG-ASN", name: "Aswan", name_ar: "أسوان", normal_fee: 110, normal_eta: "3–5 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 250, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 3, estimated_days_max: 5 },
+  { code: "EG-RSE", name: "Red Sea", name_ar: "البحر الأحمر", normal_fee: 115, normal_eta: "3–5 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 250, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 3, estimated_days_max: 5 },
+  { code: "EG-MTR", name: "Matrouh", name_ar: "مطروح", normal_fee: 115, normal_eta: "3–5 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 250, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 3, estimated_days_max: 5 },
+  { code: "EG-WAD", name: "New Valley", name_ar: "الوادي الجديد", normal_fee: 120, normal_eta: "3–5 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 250, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 3, estimated_days_max: 5 },
+  { code: "EG-NSI", name: "North Sinai", name_ar: "شمال سيناء", normal_fee: 120, normal_eta: "3–5 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 250, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 3, estimated_days_max: 5 },
+  { code: "EG-SSI", name: "South Sinai", name_ar: "جنوب سيناء", normal_fee: 120, normal_eta: "3–5 business days", free_shipping_threshold: 3500, same_day_enabled: false, same_day_fee: 250, same_day_eta: "Same-day delivery", currency: "EGP", estimated_days_min: 3, estimated_days_max: 5 },
+];
+
+export const GOVERNORATES = DEFAULT_EGYPT_ZONES.map((z) => z.name);
 
 export const SHIPPING_METHODS: {
   id: ShippingMethodId;
@@ -15,22 +62,16 @@ export const SHIPPING_METHODS: {
   price: number;
 }[] = [
   {
-    id: "standard",
-    label: "Standard",
-    detail: "3–5 business days",
-    price: 0,
+    id: "normal",
+    label: "Normal Shipping",
+    detail: "1–5 business days across Egypt",
+    price: 65,
   },
   {
-    id: "express",
-    label: "Express",
-    detail: "1–2 business days",
-    price: 150,
-  },
-  {
-    id: "same-day",
-    label: "Same day — Cairo & Giza",
-    detail: "Order by 1 PM (placeholder)",
-    price: 120,
+    id: "same_day",
+    label: "Premium Same-Day Shipping",
+    detail: "Same-day delivery (order before 2 PM)",
+    price: 140,
   },
 ];
 
@@ -38,7 +79,6 @@ export type CheckoutDraft = {
   email: string;
   marketing: boolean;
   guest: boolean;
-  /** Full customer name — guests only need this + phone to continue. */
   fullName: string;
   line1: string;
   line2: string;
@@ -68,18 +108,25 @@ export const emptyCheckoutDraft = (): CheckoutDraft => ({
   phone: "",
   country: "Egypt",
   saveInfo: false,
-  shippingMethod: "standard",
+  shippingMethod: "normal",
   paymentMethod: "cod",
   billingSame: true,
   promo: null,
   cardName: "",
 });
 
-/** Migrate older drafts that stored first/last name separately. */
-export function normalizeCheckoutDraft(raw: Partial<CheckoutDraft> & {
-  firstName?: string;
-  lastName?: string;
-}): CheckoutDraft {
+export function normalizeShippingMethod(raw?: string): ShippingMethodId {
+  if (raw === "same_day" || raw === "same-day") return "same_day";
+  return "normal";
+}
+
+export function normalizeCheckoutDraft(
+  raw: Partial<CheckoutDraft> & {
+    firstName?: string;
+    lastName?: string;
+    shippingMethod?: string;
+  },
+): CheckoutDraft {
   const base = emptyCheckoutDraft();
   const merged = { ...base, ...raw };
   if (!merged.fullName?.trim()) {
@@ -103,7 +150,7 @@ export function normalizeCheckoutDraft(raw: Partial<CheckoutDraft> & {
     phone: merged.phone ?? "",
     country: merged.country || "Egypt",
     saveInfo: merged.saveInfo ?? false,
-    shippingMethod: merged.shippingMethod ?? "standard",
+    shippingMethod: normalizeShippingMethod(raw.shippingMethod),
     paymentMethod: merged.paymentMethod,
     billingSame: merged.billingSame ?? true,
     promo: merged.promo ?? null,
@@ -113,15 +160,49 @@ export function normalizeCheckoutDraft(raw: Partial<CheckoutDraft> & {
 
 export const CHECKOUT_STORAGE_KEY = "nfr-checkout-draft-v3";
 
+export function findZoneForGovernorate(
+  zones: EgyptShippingZone[],
+  governorate: string,
+): EgyptShippingZone {
+  const needle = governorate.trim().toLowerCase();
+  const match = zones.find(
+    (z) =>
+      z.name.toLowerCase() === needle ||
+      z.name_ar === governorate.trim() ||
+      z.code.toLowerCase() === needle,
+  );
+  return match ?? zones[0] ?? DEFAULT_EGYPT_ZONES[0];
+}
+
+export function zoneNormalPrice(
+  zone: EgyptShippingZone,
+  afterDiscount: number,
+): number {
+  const threshold = zone.free_shipping_threshold ?? FREE_SHIPPING_THRESHOLD;
+  if (threshold !== null && afterDiscount >= threshold) return 0;
+  return zone.normal_fee;
+}
+
+export function shippingPriceForZone(
+  zone: EgyptShippingZone,
+  method: ShippingMethodId,
+  subtotal: number,
+  promo: string | null,
+): number {
+  const discount = promo === PROMO_CODE ? (subtotal * PROMO_PERCENT) / 100 : 0;
+  const afterDiscount = Math.max(0, subtotal - discount);
+  if (method === "same_day" && zone.same_day_enabled) {
+    return zone.same_day_fee ?? zone.normal_fee;
+  }
+  return zoneNormalPrice(zone, afterDiscount);
+}
+
 export function shippingPrice(
   method: ShippingMethodId,
   subtotal: number,
   promo: string | null,
 ) {
-  const discount = promo === PROMO_CODE ? (subtotal * PROMO_PERCENT) / 100 : 0;
-  const afterDiscount = subtotal - discount;
-  if (method === "standard" && afterDiscount >= FREE_SHIPPING_THRESHOLD) return 0;
-  return SHIPPING_METHODS.find((m) => m.id === method)?.price ?? 0;
+  return shippingPriceForZone(DEFAULT_EGYPT_ZONES[0], method, subtotal, promo);
 }
 
 export function totals(input: {
@@ -129,14 +210,13 @@ export function totals(input: {
   shippingMethod: ShippingMethodId;
   paymentMethod: PaymentMethodId;
   promo: string | null;
+  zone?: EgyptShippingZone;
 }) {
   const discount =
     input.promo === PROMO_CODE ? (input.subtotal * PROMO_PERCENT) / 100 : 0;
-  const shipping = shippingPrice(
-    input.shippingMethod,
-    input.subtotal,
-    input.promo,
-  );
+  const shipping = input.zone
+    ? shippingPriceForZone(input.zone, input.shippingMethod, input.subtotal, input.promo)
+    : shippingPrice(input.shippingMethod, input.subtotal, input.promo);
   const codFee = input.paymentMethod === "cod" ? COD_FEE : 0;
   const total = Math.max(0, input.subtotal - discount + shipping + codFee);
   return { discount, shipping, codFee, total };
@@ -145,16 +225,3 @@ export function totals(input: {
 export function money(amount: number, currency = "EGP") {
   return formatPrice(amount, currency);
 }
-
-export const GOVERNORATES = [
-  "Cairo",
-  "Giza",
-  "Alexandria",
-  "Dakahlia",
-  "Sharqia",
-  "Qalyubia",
-  "Asyut",
-  "Sohag",
-  "Luxor",
-  "Aswan",
-] as const;

@@ -3,6 +3,7 @@
 import { cookies } from "next/headers";
 import { ApiError, apiRequest, catalogBase, GUEST_CART_COOKIE } from "@/lib/api";
 import { planCartReconcile, type RemoteCartLine } from "@/lib/catalog";
+import type { ShippingMethodId } from "@/lib/checkout";
 import { INSTAPAY_DESTINATION, whatsappProofUrl } from "@/lib/payments";
 import { readToken } from "@/lib/session";
 import { UI_ONLY } from "@/lib/ui-mode";
@@ -54,7 +55,11 @@ function linesFromCart(body: CartResponse): RemoteCartLine[] {
     .filter((item) => Number.isFinite(item.id) && Number.isFinite(item.variant_id));
 }
 
-async function laravel<T>(path: string, init: { method?: string; body?: unknown; headers?: HeadersInit }, ctx: CartContext) {
+async function laravel<T>(
+  path: string,
+  init: { method?: string; body?: unknown; headers?: HeadersInit },
+  ctx: CartContext,
+) {
   const jar = await cookies();
   try {
     const result = await apiRequest<T>(catalogBase(), path, {
@@ -84,6 +89,7 @@ async function laravel<T>(path: string, init: { method?: string; body?: unknown;
 export async function placeOrder(input: {
   items: CheckoutLine[];
   shipping: CheckoutAddress;
+  shippingTier?: ShippingMethodId;
   email?: string;
   paymentMethod: "cod" | "instapay";
   idempotencyKey: string;
@@ -94,10 +100,17 @@ export async function placeOrder(input: {
   if (input.items.some((item) => !item.variantId)) {
     return { ok: false, message: "An item is missing its variant. Remove it and add it again." };
   }
-  if (!input.shipping.full_name.trim() || !input.shipping.phone.trim() || !input.shipping.line1.trim()) {
+  if (
+    !input.shipping.full_name.trim() ||
+    !input.shipping.phone.trim() ||
+    !input.shipping.line1.trim()
+  ) {
     return { ok: false, message: "Please complete name, phone, and address line." };
   }
   if (!input.idempotencyKey) return { ok: false, message: "Missing checkout attempt id." };
+
+  const shippingTier: ShippingMethodId =
+    input.shippingTier === "same_day" ? "same_day" : "normal";
 
   if (UI_ONLY) {
     const n = 10000 + Math.floor(Math.random() * 89999);
@@ -121,7 +134,10 @@ export async function placeOrder(input: {
     };
   }
 
-  const ctx: CartContext = { token: await readToken(), guest: (await cookies()).get(GUEST_CART_COOKIE)?.value ?? null };
+  const ctx: CartContext = {
+    token: await readToken(),
+    guest: (await cookies()).get(GUEST_CART_COOKIE)?.value ?? null,
+  };
 
   try {
     const current = await laravel<CartResponse>("/cart", { method: "GET" }, ctx);
@@ -131,31 +147,44 @@ export async function placeOrder(input: {
     );
 
     for (const line of plan.create) {
-      await laravel("/cart/items", {
-        method: "POST",
-        body: { variant_id: line.variantId, quantity: line.quantity },
-      }, ctx);
+      await laravel(
+        "/cart/items",
+        {
+          method: "POST",
+          body: { variant_id: line.variantId, quantity: line.quantity },
+        },
+        ctx,
+      );
     }
     for (const line of plan.update) {
-      await laravel(`/cart/items/${line.id}`, {
-        method: "PATCH",
-        body: { quantity: line.quantity },
-      }, ctx);
+      await laravel(
+        `/cart/items/${line.id}`,
+        {
+          method: "PATCH",
+          body: { quantity: line.quantity },
+        },
+        ctx,
+      );
     }
     for (const id of plan.remove) {
       await laravel(`/cart/items/${id}`, { method: "DELETE" }, ctx);
     }
 
-    const quote = await laravel<{ data?: { quote_id?: string } }>("/checkout/quote", {
-      method: "POST",
-      body: {
-        shipping: {
-          ...input.shipping,
-          country_code: input.shipping.country_code || "EG",
+    const quote = await laravel<{ data?: { quote_id?: string } }>(
+      "/checkout/quote",
+      {
+        method: "POST",
+        body: {
+          shipping_tier: shippingTier,
+          shipping: {
+            ...input.shipping,
+            country_code: input.shipping.country_code || "EG",
+          },
+          promo_code: input.promoCode || undefined,
         },
-        promo_code: input.promoCode || undefined,
       },
-    }, ctx);
+      ctx,
+    );
 
     const quoteId = quote.data?.quote_id;
     if (!quoteId) return { ok: false, message: "Checkout quote did not return an id." };
@@ -166,16 +195,20 @@ export async function placeOrder(input: {
         tracking_token?: string;
         next_action?: { type?: string };
       };
-    }>("/checkout/submit", {
-      method: "POST",
-      headers: { "Idempotency-Key": input.idempotencyKey },
-      body: {
-        quote_id: quoteId,
-        payment_method: input.paymentMethod,
-        customer: { email: input.email || undefined },
-        attribution: input.attribution ?? {},
+    }>(
+      "/checkout/submit",
+      {
+        method: "POST",
+        headers: { "Idempotency-Key": input.idempotencyKey },
+        body: {
+          quote_id: quoteId,
+          payment_method: input.paymentMethod,
+          customer: input.email?.trim() ? { email: input.email.trim() } : {},
+          attribution: input.attribution ?? {},
+        },
       },
-    }, ctx);
+      ctx,
+    );
 
     try {
       const remaining = await laravel<CartResponse>("/cart", { method: "GET" }, ctx);
