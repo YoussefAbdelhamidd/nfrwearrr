@@ -62,7 +62,7 @@ export function MobileDrawer({ open, onClose, user }: Props) {
         )}
       >
         <div className="relative z-10 flex h-16 items-center justify-between border-b border-line px-4">
-          <BrandMark size={22} href={null} />
+          <BrandMark height={44} href={null} />
           <button
             ref={closeRef}
             type="button"

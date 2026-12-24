@@ -46,7 +46,7 @@ function SuccessContent() {
           <Link href="/shop" className="nfr-label text-fg-2 hover:text-fg-1">
             ← Continue shopping
           </Link>
-          <BrandMark size={22} />
+          <BrandMark height={44} />
           <p className="inline-flex items-center gap-2 nfr-label text-fg-2">
             <Icon name="lock" size={14} />
             Secure checkout

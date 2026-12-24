@@ -83,7 +83,7 @@ async function Article({ params }: Props) {
         ) : null}
 
         <div className="mt-12 border border-line px-6 py-10 text-center">
-          <BrandMark size={28} href={null} className="mx-auto justify-center" />
+          <BrandMark height={84} href={null} className="mx-auto justify-center" />
           <p className="font-display nfr-display-s mt-6 text-glow">Discipline is the drop.</p>
         </div>
       </div>

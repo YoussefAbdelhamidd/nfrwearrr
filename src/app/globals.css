@@ -46,8 +46,9 @@
   --grain-url: url("/brand/grain.svg");
 
   /* Type */
-  --font-display-family: var(--font-archivo), "Arial Black", Impact, sans-serif;
-  --font-ui: var(--font-inter), system-ui, sans-serif;
+  --font-display-family: var(--font-sedgwick), "Permanent Marker", "Segoe Print", cursive;
+  --font-ui: var(--font-space-grotesk), system-ui, sans-serif;
+  --font-mono-family: var(--font-space-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
   --display-xl: clamp(50px, 10.4vw, 150px);
   --display-l: clamp(54px, 8.6vw, 124px);
   --display-m: clamp(46px, 6.6vw, 96px);
@@ -105,6 +106,7 @@
   --color-success: var(--fg-1);
   --font-sans: var(--font-ui);
   --font-display: var(--font-display-family);
+  --font-mono: var(--font-mono-family);
   --radius-none: 0;
   --radius-sm: 4px;
   --radius-md: 6px;
@@ -115,13 +117,14 @@
   --radius-full: 9999px;
 }
 
+/* Street-tag display: Sedgwick Ave Display ships a single regular weight,
+   so never faux-bold or italicise it (keeps the hand-drawn strokes crisp). */
 .font-display {
   font-family: var(--font-display-family);
-  font-style: italic;
-  font-weight: 900;
-  font-stretch: 125%;
-  font-variation-settings: "wdth" 125, "wght" 900;
-  letter-spacing: -0.02em;
+  font-style: normal;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.01em;
   text-transform: uppercase;
 }
 
@@ -133,10 +136,9 @@
 /* 404 digits: outlined display numerals (grey fill, white stroke, neon glow) */
 .nfr-404-digit {
   font-family: var(--font-display-family);
-  font-style: italic;
-  font-weight: 900;
-  font-stretch: 125%;
-  font-variation-settings: "wdth" 125, "wght" 900;
+  font-style: normal;
+  font-weight: 400;
+  font-synthesis: none;
   font-size: clamp(150px, 23.8vw, 343px);
   line-height: 0.82;
   color: var(--fg-2);
@@ -535,8 +537,9 @@
 /* English (LTR) storefront renders exactly as before.                   */
 /* ------------------------------------------------------------------ */
 [dir="rtl"] {
-  --font-display-family: var(--font-cairo), "Segoe UI", Tahoma, "Arial", sans-serif;
+  --font-display-family: var(--font-aref-ruqaa), var(--font-cairo), "Segoe UI", Tahoma, "Arial", sans-serif;
   --font-ui: var(--font-cairo), "Segoe UI", Tahoma, "Arial", sans-serif;
+  --font-mono-family: var(--font-cairo), "Segoe UI", Tahoma, "Arial", sans-serif;
   --label-tracking: 0;
 }
 
@@ -547,10 +550,10 @@
   font-style: normal;
   font-stretch: 100%;
   font-variation-settings: normal;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0;
   text-transform: none;
-  line-height: 1.25;
+  line-height: 1.35;
 }
 
 [dir="rtl"] .nfr-label {

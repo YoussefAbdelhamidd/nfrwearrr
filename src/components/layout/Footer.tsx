@@ -56,7 +56,7 @@ export function Footer() {
       <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-8 pt-14 lg:pt-16">
         <div className="grid gap-12 lg:grid-cols-[1.1fr_1.6fr] lg:gap-16">
           <div className="max-w-md">
-            <BrandMark size={32} href={null} className="mb-6" />
+            <BrandMark height={92} href={null} className="mb-6" />
             <p className="nfr-label text-fg-1">Join the inner circle</p>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-fg-3">
               Early access to drops, restocks and the journal. No noise.

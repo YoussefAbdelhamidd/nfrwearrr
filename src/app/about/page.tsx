@@ -128,7 +128,7 @@ export default function AboutPage() {
 
       <section className="relative overflow-hidden border-t border-line py-24 text-center">
         <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)]">
-          <BrandMark size={36} href={null} className="mx-auto justify-center" />
+          <BrandMark height={110} href={null} className="mx-auto justify-center" />
           <h2 className="font-display nfr-display-m mt-8 text-glow">Wear the instinct.</h2>
           <Button href="/shop" className="mt-8">
             Shop the drop →

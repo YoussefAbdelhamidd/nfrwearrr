@@ -4,39 +4,33 @@ import { cn } from "@/lib/cn";
 
 type Props = {
   className?: string;
-  /** Show wordmark next to the eye */
+  /** Kept for call-site compatibility; the full spray-paint logo always includes the NFR wordmark. */
   withWordmark?: boolean;
   href?: string | null;
+  /** Rendered height of the logo in px (legacy eye-width prop; scaled up slightly for the new mark). */
   size?: number;
+  /** Explicit rendered height in px; overrides `size`. */
+  height?: number;
 };
 
-export function BrandMark({
-  className,
-  withWordmark = true,
-  href = "/",
-  size = 36,
-}: Props) {
+/** New NFR spray-paint logo (eye + NFR tag), 800×705 transparent WebP. */
+const LOGO_W = 800;
+const LOGO_H = 705;
+
+export function BrandMark({ className, href = "/", size = 36, height }: Props) {
+  const h = height ?? Math.round(size * 1.2);
+  const w = Math.round((h * LOGO_W) / LOGO_H);
   const mark = (
-    <span className={cn("inline-flex items-center gap-3 text-fg-1", className)}>
-      {withWordmark ? (
-        <>
-          <span className="font-display text-[22px] leading-none tracking-[0.06em] md:text-[26px]">
-            NFR
-          </span>
-          <span
-            className="h-[1.05em] w-px shrink-0 bg-fg-1/55"
-            aria-hidden
-          />
-        </>
-      ) : null}
+    <span className={cn("inline-flex items-center text-fg-1", className)}>
       <Image
-        src="/brand/eye-of-horus.svg"
+        src="/images/nfr-logo.webp"
         alt=""
-        width={size}
-        height={Math.round(size * 0.61)}
-        className="nfr-eye shrink-0"
-        style={{ filter: "var(--eye-filter)" }}
+        width={w}
+        height={h}
+        className="nfr-logo block shrink-0 select-none"
+        style={{ width: w, height: h }}
         unoptimized
+        priority={h >= 40}
         aria-hidden
       />
       <span className="sr-only">NFR home</span>

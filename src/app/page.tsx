@@ -65,7 +65,7 @@ export default function HomePage() {
         </div>
 
         <div className="relative z-10 mx-auto flex max-w-[var(--content-max)] flex-col justify-start px-[var(--gutter)] pb-10 pt-6 md:min-h-[min(92vh,820px)] md:justify-center md:pb-24 md:pt-20">
-          <div className="max-w-[15.5rem] md:max-w-[24rem]">
+          <div className="max-w-[15.5rem] md:max-w-[42rem]">
             <p className="animate-fade-up nfr-label text-fg-2">NFR Streetwear</p>
             <h1 className="animate-fade-up font-display mt-3 text-[clamp(40px,11vw,56px)] leading-[0.92] text-glow md:mt-4 md:text-[length:var(--display-l)] md:leading-[0.92]">
               Made to dominate
@@ -80,10 +80,10 @@ export default function HomePage() {
               className="animate-fade-up mt-7 flex w-full max-w-[220px] flex-col gap-3 md:mt-8 md:max-w-none md:flex-row"
               style={{ animationDelay: "140ms" }}
             >
-              <Button href="/shop" className="w-full md:w-auto">
+              <Button href="/shop" className="w-full whitespace-nowrap md:w-auto">
                 Shop the drop →
               </Button>
-              <Button href="/collections" variant="secondary" className="w-full md:w-auto">
+              <Button href="/collections" variant="secondary" className="w-full whitespace-nowrap md:w-auto">
                 Explore collection →
               </Button>
             </div>

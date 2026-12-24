@@ -25,7 +25,7 @@ export function CheckoutChrome({
             <Icon name="chevron-left" size={16} />
             Back to bag
           </Link>
-          <BrandMark size={22} href="/" />
+          <BrandMark height={44} href="/" />
           <p className="inline-flex items-center gap-2 nfr-label text-fg-2">
             <Icon name="lock" size={14} />
             Secure checkout

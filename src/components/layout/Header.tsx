@@ -59,7 +59,7 @@ export function Header({ user = null }: { user?: AuthUser | null }) {
       >
         {/* Desktop */}
         <div className="relative mx-auto hidden h-[72px] max-w-[var(--content-max)] items-center justify-between px-[var(--gutter)] lg:flex">
-          <BrandMark size={40} />
+          <BrandMark height={58} />
 
           <nav className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center gap-8 xl:gap-10" aria-label="Primary">
             {primaryNav.map((item) => {
@@ -159,7 +159,7 @@ export function Header({ user = null }: { user?: AuthUser | null }) {
 
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <div className="pointer-events-auto">
-              <BrandMark size={34} />
+              <BrandMark height={50} />
             </div>
           </div>
 

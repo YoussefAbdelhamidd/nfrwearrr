@@ -117,7 +117,7 @@ export function SearchOverlay() {
       <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-16 pt-6">
         <div className="flex items-center gap-4 border-b border-line pb-4 md:gap-8">
           <div className="hidden md:block">
-            <BrandMark size={24} href={null} />
+            <BrandMark height={48} href={null} />
           </div>
 
           <div className="flex min-w-0 flex-1 items-center gap-3">
