@@ -7,11 +7,30 @@ import { formatPrice } from "@/lib/catalog";
 import { ShopClient } from "@/components/shop/ShopClient";
 import { getCollectionProducts, getCollections, getProducts } from "@/lib/catalog-data";
 import { ShopSkeleton } from "@/components/ui/Skeletons";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  breadcrumbJsonLd,
+  buildPageMetadata,
+  collectionPageJsonLd,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Shop",
-  description: "Shop NFR — shadow-driven streetwear. Hoodies, sweatpants, and more.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Shop Streetwear — Hoodies, Crewnecks & Baggy Sweatpants | تسوق",
+  description:
+    "Shop NFR Wear Egyptian heavyweight streetwear: oversized double zip-up hoodies, black crewnecks, and baggy balloon-fit sweatpants in EGP with Egypt-wide delivery & cash on delivery. تسوق هوديز اوفر سايز، كرو نك، وبنطلونات سويت بانتس باجي في مصر.",
+  path: "/shop",
+  keywords: [
+    "shop streetwear Egypt",
+    "oversized hoodie Egypt",
+    "double zip-up hoodie Egypt",
+    "baggy balloon sweatpants Egypt",
+    "heavyweight crewneck Egypt",
+    "تسوق ملابس ستريت وير مصر",
+    "هودي اوفر سايز مصر",
+    "بنطلون سويت بانتس باجي",
+    "كرو نك اوفر سايز",
+  ],
+});
 
 export default function ShopPage({
   searchParams,
@@ -47,6 +66,26 @@ async function ShopData({
   const collectionMembers = Object.fromEntries(members);
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Shop", path: "/shop" },
+          ]),
+          collectionPageJsonLd({
+            name: "NFR Wear Shop — Egyptian Heavyweight Streetwear",
+            description:
+              "Heavyweight oversized hoodies, double zip-up hoodies, crewnecks, and baggy balloon sweatpants in Egypt.",
+            path: "/shop",
+            items: products.map((p) => ({
+              name: p.name,
+              path: `/product/${p.slug}`,
+              image: p.images[0]?.src ?? p.cardImage?.src,
+              priceEgp: p.price,
+            })),
+          }),
+        ]}
+      />
       <section className="border-b border-line bg-ink-950">
         <div className="mx-auto flex max-w-[var(--content-max)] flex-col gap-4 px-[var(--gutter)] py-5 md:flex-row md:items-center md:justify-between">
           <div>
@@ -82,14 +121,14 @@ async function ShopData({
         </div>
       </section>
       <ShopClient
-      products={products}
-      collections={collections}
-      collectionMembers={collectionMembers}
-      initialCategory={category ?? null}
-      initialQuery={q ?? null}
-      mode="shop"
-      title="Shop all"
-    />
+        products={products}
+        collections={collections}
+        collectionMembers={collectionMembers}
+        initialCategory={category ?? null}
+        initialQuery={q ?? null}
+        mode="shop"
+        title="Shop all"
+      />
     </>
   );
 }

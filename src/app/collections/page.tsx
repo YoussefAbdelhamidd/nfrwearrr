@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -11,10 +12,18 @@ import { getCollectionProducts, getCollections } from "@/lib/catalog-data";
 import type { CollectionSummary } from "@/lib/catalog";
 import { CollectionsSkeleton } from "@/components/ui/Skeletons";
 
-export const metadata: Metadata = {
-  title: "Collections",
-  description: "Every drop has a code. Explore NFR collections.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Collections — Heavyweight Streetwear Drops | الكولكشن",
+  description:
+    "Explore NFR Wear collections — monochrome Egyptian heavyweight streetwear capsules crafted in limited drops. تصفح كولكشن نفر وير للملابس الستريت وير المصرية.",
+  path: "/collections",
+  keywords: [
+    "NFR Wear collections",
+    "Egyptian streetwear drops",
+    "كولكشن ستريت وير مصر",
+    "ملابس ستريت وير مصر",
+  ],
+});
 
 export default function CollectionsPage({
   searchParams,

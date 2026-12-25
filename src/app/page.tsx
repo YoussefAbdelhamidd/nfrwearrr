@@ -1,3 +1,15 @@
+import type { Metadata } from "next";
+import { buildPageMetadata, CORE_KEYWORDS } from "@/lib/seo";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "NFR Wear — Egyptian Heavyweight Streetwear | نفر وير",
+  absoluteTitle: true,
+  description:
+    "NFR Wear — Egyptian black-and-white heavyweight streetwear. Shop oversized double zip-up hoodies, crewnecks, baggy balloon sweatpants & mix-and-match bundles with Egypt-wide shipping and cash on delivery. ملابس ستريت وير مصري أوفر سايز.",
+  path: "/",
+  keywords: CORE_KEYWORDS,
+});
+
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";

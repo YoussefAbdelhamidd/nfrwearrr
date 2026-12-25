@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { NOINDEX_ROBOTS } from "@/lib/seo";
 import Link from "next/link";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { SignupForm } from "@/components/auth/SignupForm";
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "Sign up",
   description: "Join the NFR inner circle.",
 };

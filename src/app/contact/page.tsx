@@ -1,13 +1,21 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Link from "next/link";
 import { ContentHero } from "@/components/content/ContentHero";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { Icon } from "@/components/ui/Icon";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Reach NFR — orders, returns, press, and collabs.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Contact NFR Wear | تواصل معنا",
+  description:
+    "Reach NFR Wear in Egypt for orders, sizing help, exchanges, returns, press, and collaborations. تواصل مع خدمة عملاء نفر وير في مصر.",
+  path: "/contact",
+  keywords: [
+    "NFR Wear contact",
+    "NFR customer care Egypt",
+    "تواصل مع نفر وير",
+  ],
+});
 
 export default function ContactPage() {
   return (

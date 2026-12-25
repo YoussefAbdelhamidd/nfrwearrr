@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NOINDEX_ROBOTS } from "@/lib/seo";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -8,6 +9,7 @@ import { getCurrentUser } from "@/lib/session";
 import { AuthFormSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "Log in",
   description: "Welcome back to NFR.",
 };

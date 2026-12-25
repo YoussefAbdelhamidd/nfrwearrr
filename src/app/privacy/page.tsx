@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { ContentHero } from "@/components/content/ContentHero";
@@ -7,10 +8,12 @@ import type { LegalDoc } from "@/data/legal";
 import { getLegalContent } from "@/lib/content-data";
 import { ContentSkeleton } from "@/components/ui/Skeletons";
 
-export const metadata: Metadata = {
-  title: "Privacy & Terms",
-  description: "NFR privacy policy, terms of service, and cookies.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Privacy Policy | سياسة الخصوصية",
+  description:
+    "NFR Wear privacy policy, data protection, and cookies notice for nfrwear.com. سياسة الخصوصية لموقع نفر وير.",
+  path: "/privacy",
+});
 
 type Props = { searchParams: Promise<{ tab?: string }> };
 

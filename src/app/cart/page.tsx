@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NOINDEX_ROBOTS } from "@/lib/seo";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { CartPageClient } from "@/components/cart/CartPageClient";
@@ -6,6 +7,7 @@ import { getProducts } from "@/lib/catalog-data";
 import { CartSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "Your bag",
   description: "Review your NFR bag and checkout.",
 };

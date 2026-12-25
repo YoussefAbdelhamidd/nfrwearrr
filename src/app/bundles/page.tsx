@@ -6,16 +6,55 @@ import { getProducts } from "@/lib/catalog-data";
 import { BundleCard } from "@/components/bundles/BundleCard";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { Button } from "@/components/ui/Button";
+import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  breadcrumbJsonLd,
+  buildPageMetadata,
+  collectionPageJsonLd,
+} from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Mix & Match Bundles",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Mix & Match Streetwear Bundles | باندلز ستريت وير",
   description:
-    "Build your NFR Wear uniform. Mix and match any Crewneck or Double Zip-Up Hoodie with any sweatpants colorway and size.",
-};
+    "Build your NFR Wear uniform in Egypt. Mix and match any Crewneck or Double Zip-Up Hoodie with any baggy balloon sweatpants colorway and size — cash on delivery available. باندلز ستريت وير كرو نك أو هودي بسوستة مع بنطلون سويت بانتس باجي.",
+  path: "/bundles",
+  keywords: [
+    "streetwear bundles Egypt",
+    "hoodie and sweatpants set Egypt",
+    "crewneck and sweatpants bundle Egypt",
+    "mix and match streetwear Egypt",
+    "باندلز ستريت وير",
+    "طقم هودي وسويت بانتس مصر",
+    "طقم كرو نك وبنطلون باجي",
+  ],
+  image: {
+    url: BUNDLES[0]?.images[0]?.src ?? "/images/og-nfr-wear.jpg",
+    alt: "NFR Wear Mix & Match Streetwear Bundles — Egyptian Streetwear Sets",
+  },
+});
 
 export default function BundlesPage() {
   return (
     <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-20 pt-10 md:pb-28 md:pt-16">
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Bundles", path: "/bundles" },
+          ]),
+          collectionPageJsonLd({
+            name: "NFR Wear Mix & Match Streetwear Bundles",
+            description:
+              "Mix and match NFR Wear tops (Crewneck or Double Zip-Up Hoodie) with any baggy balloon sweatpants colorway and size.",
+            path: "/bundles",
+            items: BUNDLES.map((b) => ({
+              name: `NFR ${b.name}`,
+              path: `/bundles/${b.slug}`,
+              image: b.images[0]?.src,
+            })),
+          }),
+        ]}
+      />
       <div className="max-w-2xl">
         <p className="nfr-label text-fg-2">NFR Sets</p>
         <h1 className="font-display mt-3 text-[clamp(38px,9vw,64px)] leading-[0.94] text-fg-1">

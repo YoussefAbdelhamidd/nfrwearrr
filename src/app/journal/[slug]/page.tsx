@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { articleJsonLd, breadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -16,7 +18,18 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const article = await getArticle(slug).catch(() => null);
-  return { title: article?.title ?? slug.replaceAll("-", " ") };
+  const title = article?.title ?? slug.replaceAll("-", " ");
+  return buildPageMetadata({
+    title,
+    description:
+      article?.summary ||
+      `${title} — read the NFR Wear Journal on Egyptian heavyweight streetwear and culture.`,
+    path: `/journal/${slug}`,
+    type: "article",
+    image: article?.image
+      ? { url: article.image.src, alt: article.image.alt }
+      : undefined,
+  });
 }
 
 export default function JournalArticlePage({ params }: Props) {
@@ -46,6 +59,16 @@ async function Article({ params }: Props) {
 
   return (
     <article className="pb-20">
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Journal", path: "/journal" },
+            { name: article.title, path: `/journal/${article.slug}` },
+          ]),
+          articleJsonLd(article),
+        ]}
+      />
       <div className="relative aspect-[16/9] max-h-[560px] w-full overflow-hidden border-b border-line bg-ink-900 md:aspect-[21/9]">
         <Image
           src={article.image.src}

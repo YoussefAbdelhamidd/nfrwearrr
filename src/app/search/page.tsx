@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NOINDEX_ROBOTS } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -19,6 +20,7 @@ type Props = {
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { q } = await searchParams;
   return {
+    robots: NOINDEX_ROBOTS,
     title: q ? `Search “${q}”` : "Search",
     description: "Search NFR products, collections, and journal.",
   };

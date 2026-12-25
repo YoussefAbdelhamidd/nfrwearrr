@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { breadcrumbJsonLd, buildPageMetadata, collectionPageJsonLd } from "@/lib/seo";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -21,10 +23,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const match =
     collections.find((c) => c.slug === slug) ||
     fallbackCollections.find((c) => c.slug === slug);
-  return {
-    title: match?.name ?? "Collection",
-    description: match?.description || presentCollection(slug).blurb,
-  };
+  const name = match?.name ?? "Collection";
+  const desc =
+    match?.description ||
+    presentCollection(slug).blurb ||
+    `Explore the ${name} collection by NFR Wear — heavyweight Egyptian streetwear.`;
+  return buildPageMetadata({
+    title: `${name} Collection`,
+    description: `${desc} Shop heavyweight hoodies, crewnecks & sweatpants in Egypt with cash on delivery. كولكشن ${name} من نفر وير.`,
+    path: `/collections/${slug}`,
+    keywords: [`NFR ${name}`, `${name} streetwear Egypt`, "كولكشن ستريت وير مصر"],
+    image: {
+      url: presentCollection(slug).image.src,
+      alt: presentCollection(slug).image.alt,
+    },
+  });
 }
 
 export default function CollectionPage({ params }: Props) {
@@ -85,6 +98,26 @@ async function CollectionData({ params }: Props) {
 
   return (
     <>
+      <JsonLd
+        data={[
+          breadcrumbJsonLd([
+            { name: "Home", path: "/" },
+            { name: "Collections", path: "/collections" },
+            { name: match.name, path: `/collections/${slug}` },
+          ]),
+          collectionPageJsonLd({
+            name: `NFR Wear — ${match.name} Collection`,
+            description: match.description || presentation.blurb || `${match.name} collection by NFR Wear.`,
+            path: `/collections/${slug}`,
+            items: products.map((p) => ({
+              name: p.name,
+              path: `/product/${p.slug}`,
+              image: p.images[0]?.src ?? p.cardImage?.src,
+              priceEgp: p.price,
+            })),
+          }),
+        ]}
+      />
       <ShopClient
         products={products}
         mode="collection"

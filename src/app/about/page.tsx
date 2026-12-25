@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import Image from "next/image";
 import { assets } from "@/data/assets";
 import { BrandMark } from "@/components/ui/BrandMark";
@@ -6,10 +7,20 @@ import { Button } from "@/components/ui/Button";
 import { SmokeBand } from "@/components/ui/Atmosphere";
 import { HeroEye } from "@/components/ui/HeroEye";
 
-export const metadata: Metadata = {
-  title: "About",
-  description: "More than clothing — a mindset for the relentless.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "About NFR Wear — Egyptian Streetwear Brand | عن نفر وير",
+  description:
+    "NFR Wear is an Egyptian monochrome heavyweight streetwear brand built on discipline, power, and control — oversized hoodies, crewnecks, and baggy sweatpants. عن براند نفر وير للستريت وير المصري.",
+  path: "/about",
+  keywords: [
+    "About NFR Wear",
+    "Egyptian streetwear brand",
+    "Alexandria streetwear",
+    "Cairo streetwear",
+    "عن نفر وير",
+    "براند ستريت وير مصري",
+  ],
+});
 
 const pillars = [
   { n: "01", title: "Discipline", copy: "Show up when no one’s watching." },

@@ -1,12 +1,21 @@
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/seo";
 import { ContentHero } from "@/components/content/ContentHero";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 
-export const metadata: Metadata = {
-  title: "Shipping & Returns",
-  description: "Shipping rates, COD, and the NFR returns process.",
-};
+export const metadata: Metadata = buildPageMetadata({
+  title: "Shipping, Cash on Delivery & Returns in Egypt | الشحن والاسترجاع",
+  description:
+    "NFR Wear Egypt-wide shipping rates, delivery timelines across Cairo, Alexandria & all governorates, cash on delivery (COD), and returns policy. تفاصيل الشحن والدفع عند الاستلام والاسترجاع في مصر.",
+  path: "/shipping",
+  keywords: [
+    "NFR Wear shipping Egypt",
+    "cash on delivery streetwear Egypt",
+    "الشحن في مصر نفر وير",
+    "دفع عند الاستلام مصر",
+  ],
+});
 
 const highlights = [
   {

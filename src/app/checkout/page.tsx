@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { NOINDEX_ROBOTS } from "@/lib/seo";
 import { Suspense } from "react";
 import { getDefaultShippingAddress } from "@/app/actions/addresses";
 import { CheckoutClient } from "@/components/checkout/CheckoutClient";
@@ -7,6 +8,7 @@ import { getCurrentUser } from "@/lib/session";
 import { CheckoutSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "Checkout",
   description: "Secure NFR checkout.",
 };

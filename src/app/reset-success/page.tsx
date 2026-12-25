@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { NOINDEX_ROBOTS } from "@/lib/seo";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { Button } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
+  robots: NOINDEX_ROBOTS,
   title: "Password updated",
 };
 
