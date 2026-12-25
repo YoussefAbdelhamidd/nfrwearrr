@@ -135,9 +135,9 @@ export default function HomePage() {
             className="object-cover object-[62%_18%] md:object-[70%_18%]"
             sizes="(max-width:1440px) 100vw, 1440px"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-ink-1000/70 via-ink-1000/10 to-ink-1000/60 md:bg-gradient-to-r rtl:md:bg-gradient-to-l md:from-ink-1000 md:via-ink-1000/45 md:to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ink-1000/90 via-ink-1000/35 via-40% to-transparent to-70% md:bg-gradient-to-r rtl:md:bg-gradient-to-l md:from-ink-1000 md:via-ink-1000/45 md:via-50% md:to-100% md:to-transparent" />
           <HeroEye placement="page" />
-          <div className="relative z-10 flex min-h-[560px] flex-col justify-between p-6 md:min-h-[600px] md:justify-center md:px-12 md:py-16">
+          <div className="relative z-10 flex min-h-[560px] flex-col justify-end p-6 md:min-h-[600px] md:justify-center md:px-12 md:py-16">
             <div>
               <p className="nfr-label text-fg-2">New collection</p>
               <h2 className="font-display nfr-display-l mt-3 text-glow">Shadow Combat</h2>

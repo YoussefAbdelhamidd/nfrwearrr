@@ -11,7 +11,7 @@ const placements: Record<Placement, string> = {
   page: "z-[1] end-[-8%] top-[48%] w-[min(70vw,480px)] -translate-y-1/2 opacity-[0.28] md:end-[-4%] md:top-[42%] md:w-[min(38vw,560px)] md:opacity-[0.36]",
   /** Product gallery — top-right, stacked above the product image (z-2), below gallery controls (z-10) */
   product:
-    "end-[-4%] top-[8%] z-[3] w-[min(78%,520px)] opacity-[0.55] md:end-[-2%] md:top-[6%] md:w-[min(72%,560px)] md:opacity-[0.62]",
+    "end-[-4%] top-[8%] z-[3] w-[min(45%,300px)] opacity-[0.55] md:end-[-2%] md:top-[6%] md:w-[min(72%,560px)] md:opacity-[0.62]",
 };
 
 type Props = {
