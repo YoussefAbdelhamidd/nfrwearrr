@@ -604,7 +604,10 @@ export function CheckoutClient({
       </div>
 
       {/* Mobile sticky total + place order */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink-1000/95 px-4 py-3 backdrop-blur lg:hidden">
+      <div
+        className="fixed inset-x-0 z-40 border-t border-line bg-ink-1000/95 px-4 py-3 backdrop-blur transition-[bottom] lg:hidden"
+        style={{ bottom: "calc(var(--cookie-banner-h, 0px) + env(safe-area-inset-bottom, 0px))" }}
+      >
         <div className="mx-auto flex max-w-[var(--content-max)] items-center gap-3">
           <div className="min-w-0 shrink-0">
             <p className="nfr-label text-fg-3">{isAr ? "الإجمالي" : "Total"}</p>
@@ -621,7 +624,7 @@ export function CheckoutClient({
           </Button>
         </div>
       </div>
-      <div className="h-20 lg:hidden" aria-hidden />
+      <div className="h-24 lg:hidden" aria-hidden />
     </CheckoutChrome>
   );
 }
