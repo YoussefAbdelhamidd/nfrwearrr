@@ -8,6 +8,8 @@ import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { formatPrice } from "@/lib/catalog";
+import { cn } from "@/lib/cn";
+import { CUTOUT_BACKDROP_CLASS, CUTOUT_IMAGE_CLASS, getProductCardVisual } from "@/lib/product-thumbnails";
 
 export function WishlistClient({ items: initial }: { items: WishlistEntry[] }) {
   const { addItem } = useCart();
@@ -62,16 +64,17 @@ export function WishlistClient({ items: initial }: { items: WishlistEntry[] }) {
         <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
           {items.map((item) => {
             const visual = item.product.cardImage ?? item.product.images[0];
+            const cardVisual = getProductCardVisual(item.product);
             const soldOut = item.status === "sold_out";
             return (
               <article key={item.id} className="group">
-                <div className="relative aspect-[3/4] overflow-hidden border border-line bg-ink-900">
-                  {visual ? (
+                <div className={cn("relative aspect-[3/4] overflow-hidden border border-line", cardVisual?.cutout ? CUTOUT_BACKDROP_CLASS : "bg-ink-900")}>
+                  {cardVisual ? (
                     <Image
-                      src={visual.src}
-                      alt={visual.alt}
+                      src={cardVisual.src}
+                      alt={cardVisual.alt}
                       fill
-                      className={soldOut ? "object-cover opacity-55" : "object-cover"}
+                      className={cn(cardVisual.cutout ? CUTOUT_IMAGE_CLASS : "object-cover", soldOut && "opacity-55")}
                       sizes="(max-width:768px) 50vw, 25vw"
                     />
                   ) : null}

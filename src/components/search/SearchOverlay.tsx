@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import { cn } from "@/lib/cn";
+import { CUTOUT_BACKDROP_CLASS, CUTOUT_IMAGE_CLASS, getProductCardVisual } from "@/lib/product-thumbnails";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { searchCatalog } from "@/app/actions/catalog";
@@ -224,7 +226,8 @@ export function SearchOverlay() {
                 </div>
                 <ul className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
                   {preview.map((product) => {
-                    const visual = product.cardImage ?? product.images[0];
+                    const visual = getProductCardVisual(product);
+                    const cutout = visual?.cutout ?? false;
                     return (
                       <li key={product.id}>
                         <Link
@@ -235,14 +238,14 @@ export function SearchOverlay() {
                           }}
                           className="group block"
                         >
-                          <div className="relative aspect-[3/4] overflow-hidden bg-ink-900">
-                            <Image
+                          <div className={cn("relative aspect-[3/4] overflow-hidden", cutout ? CUTOUT_BACKDROP_CLASS : "bg-ink-900")}>
+                            {visual ? <Image
                               src={visual.src}
                               alt={visual.alt}
                               fill
-                              className="object-cover transition-transform duration-[var(--dur-base)] group-hover:scale-[1.03]"
+                              className={cutout ? CUTOUT_IMAGE_CLASS : "object-cover transition-transform duration-[var(--dur-base)] group-hover:scale-[1.03]"}
                               sizes="200px"
-                            />
+                            /> : null}
                             <span className="absolute end-3 top-3 text-fg-1 opacity-70">
                               <Icon name="heart" size={16} />
                             </span>

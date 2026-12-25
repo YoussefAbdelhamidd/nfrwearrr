@@ -4,6 +4,7 @@ import { formatPrice, type Product } from "@/lib/catalog";
 import { Badge } from "@/components/ui/Badge";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { CUTOUT_BACKDROP_CLASS, CUTOUT_IMAGE_CLASS, getProductCardVisual } from "@/lib/product-thumbnails";
 
 type Props = {
   product: Product;
@@ -34,7 +35,8 @@ export function ProductCard({
   priority,
   sizes = "(max-width:768px) 50vw, 25vw",
 }: Props) {
-  const visual = product.cardImage ?? product.images[0];
+  const visual = getProductCardVisual(product);
+  const cutout = visual?.cutout ?? false;
   const status = statusFor(product);
   const soldOut = status?.label === "Sold out";
 
@@ -43,7 +45,7 @@ export function ProductCard({
       href={`/product/${product.slug}`}
       className={cn("group block", className)}
     >
-      <div className="relative aspect-[3/4] overflow-hidden bg-ink-900">
+      <div className={cn("relative aspect-[3/4] overflow-hidden", cutout ? CUTOUT_BACKDROP_CLASS : "bg-ink-900")}>
         {visual ? (
           <Image
             src={visual.src}
@@ -52,7 +54,9 @@ export function ProductCard({
             priority={priority}
             quality={90}
             className={cn(
-              "object-cover transition-transform duration-[var(--dur-base)] ease-[var(--ease)] group-hover:scale-[1.03]",
+              cutout
+                ? CUTOUT_IMAGE_CLASS
+                : "object-cover transition-transform duration-[var(--dur-base)] ease-[var(--ease)] group-hover:scale-[1.03]",
               soldOut && "opacity-55",
             )}
             sizes={sizes}

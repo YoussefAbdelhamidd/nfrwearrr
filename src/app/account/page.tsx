@@ -15,6 +15,8 @@ import { listWishlist } from "@/app/actions/wishlist";
 import { welcomeTitle } from "@/data/account";
 import { getCurrentUser } from "@/lib/session";
 import { AccountSkeleton } from "@/components/ui/Skeletons";
+import { cn } from "@/lib/cn";
+import { CUTOUT_BACKDROP_CLASS, getProductCardVisual } from "@/lib/product-thumbnails";
 
 export const metadata: Metadata = {
   title: "Account",
@@ -100,19 +102,19 @@ async function Dashboard() {
           <div className="mt-5 grid grid-cols-3 gap-3">
             {wish.map((entry) => {
               const p = entry.product;
-              const visual = p.cardImage ?? p.images[0];
+              const visual = getProductCardVisual(p);
               return (
                 <Link
                   key={entry.id}
                   href={`/product/${p.slug}`}
-                  className="relative aspect-square overflow-hidden border border-line bg-ink-900"
+                  className={cn("relative aspect-square overflow-hidden border border-line", visual?.cutout ? CUTOUT_BACKDROP_CLASS : "bg-ink-900")}
                 >
                   {visual ? (
                     <Image
                       src={visual.src}
                       alt={visual.alt}
                       fill
-                      className="object-cover"
+                      className={visual.cutout ? "object-contain p-[8%] drop-shadow-[0_12px_20px_rgba(0,0,0,0.65)]" : "object-cover"}
                       sizes="120px"
                     />
                   ) : null}
