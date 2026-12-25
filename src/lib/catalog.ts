@@ -79,6 +79,8 @@ export function neonImageSrc(src: string) {
       ? FALLBACK_JOURNAL_IMAGE.src
       : FALLBACK_PRODUCT_IMAGE.src;
   }
+  const localMatch = src.match(/^https?:\/\/(?:www\.)?nfrwear\.com(\/images\/.+)$/i);
+  if (localMatch) return localMatch[1];
   return src;
 }
 
