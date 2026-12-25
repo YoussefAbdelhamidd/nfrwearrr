@@ -26,6 +26,8 @@ export function NewsletterModal() {
     } catch {
       return;
     }
+    // Never interrupt checkout / order placement with the newsletter popup.
+    if (/^\/(checkout|cart)(\/|$)/.test(window.location.pathname)) return;
     // Wait until the cookie banner has been answered, then start the delay.
     let t: number | undefined;
     const arm = () => {

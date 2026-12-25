@@ -30,6 +30,25 @@ export const API_ORIGIN = resolveApiOrigin();
 export const CATALOG_API_BASE = `${API_ORIGIN}/api/v1`;
 export const AUTH_API_BASE = `${API_ORIGIN}/api`;
 
+export const GUEST_CART_COOKIE_OPTIONS = {
+  httpOnly: true,
+  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production",
+  path: "/",
+  maxAge: 60 * 60 * 24 * 30,
+};
+
+/**
+ * Guest carts on the Laravel API are keyed by nfr_guest_token, but the API
+ * middleware never emits the queued cookie, so the storefront must own the
+ * token itself. Reuse the stored token or mint a new one; callers persist it.
+ */
+export function ensureGuestToken(existing: string | null | undefined): string {
+  const value = existing?.trim();
+  if (value && /^[A-Za-z0-9-]{8,100}$/.test(value)) return value;
+  return crypto.randomUUID();
+}
+
 export function catalogBase() {
   return CATALOG_API_BASE;
 }

@@ -11,7 +11,6 @@ import { CheckoutChrome } from "@/components/checkout/CheckoutChrome";
 import { OrderSummary } from "@/components/checkout/OrderSummary";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Field";
-import { Icon } from "@/components/ui/Icon";
 import { CheckoutSkeleton } from "@/components/ui/Skeletons";
 import { readAttribution, track } from "@/lib/analytics";
 import {
@@ -32,8 +31,6 @@ import {
 import { cn } from "@/lib/cn";
 import { useI18n } from "@/lib/i18n";
 import { INSTAPAY_DESTINATION, WHATSAPP_NUMBER } from "@/lib/payments";
-
-type Step = 1 | 2 | 3 | 4;
 
 export type CheckoutUser = {
   name: string | null;
@@ -99,6 +96,55 @@ function applySavedAddress(
   };
 }
 
+type FieldErrors = Partial<Record<"fullName" | "phone" | "line1" | "city", string>>;
+
+function normalizeEgyptPhone(raw: string) {
+  let digits = raw.replace(/[^\d+]/g, "");
+  if (digits.startsWith("+20")) digits = "0" + digits.slice(3);
+  else if (digits.startsWith("0020")) digits = "0" + digits.slice(4);
+  else if (digits.startsWith("20") && digits.length === 12) digits = "0" + digits.slice(2);
+  return digits.replace(/\D/g, "");
+}
+
+function validateDetails(draft: CheckoutDraft, isAr: boolean): FieldErrors {
+  const errors: FieldErrors = {};
+  if (draft.fullName.trim().length < 2) {
+    errors.fullName = isAr ? "اكتب اسمك بالكامل." : "Enter your full name.";
+  }
+  const phone = normalizeEgyptPhone(draft.phone);
+  if (!phone) {
+    errors.phone = isAr ? "اكتب رقم الموبايل عشان نتواصل معاك." : "Enter your mobile number so we can reach you.";
+  } else if (!/^01[0125]\d{8}$/.test(phone)) {
+    errors.phone = isAr
+      ? "رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01 (مثال: 01012345678)."
+      : "Mobile must be 11 digits starting with 01 (e.g. 01012345678).";
+  }
+  if (!draft.city.trim()) {
+    errors.city = isAr ? "اكتب المدينة أو المنطقة." : "Enter your city or district.";
+  }
+  if (draft.line1.trim().length < 4) {
+    errors.line1 = isAr
+      ? "اكتب العنوان بالتفصيل (الشارع ورقم العمارة)."
+      : "Enter your street address (street name and building number).";
+  }
+  return errors;
+}
+
+function friendlyCheckoutError(message: string, isAr: boolean) {
+  const m = message.toLowerCase();
+  if (m.includes("cart is empty") || m.includes("bag is empty")) {
+    return isAr
+      ? "مقدرناش نلاقي منتجات حقيبتك على السيرفر. ارجع للحقيبة وتأكد من المنتجات وحاول تاني."
+      : "We couldn't find your bag items on the server. Please go back to your bag, check the items, and try again.";
+  }
+  if (m.includes("unavailable")) {
+    return isAr
+      ? "أحد المنتجات في حقيبتك لم يعد متاحاً. احذفه من الحقيبة وحاول تاني."
+      : "An item in your bag is no longer available. Remove it from your bag and try again.";
+  }
+  return message;
+}
+
 export function CheckoutClient({
   user,
   savedAddress = null,
@@ -109,13 +155,13 @@ export function CheckoutClient({
   const router = useRouter();
   const { lang } = useI18n();
   const isAr = lang === "ar";
-  const { items, clearCart, itemKey, updateQuantity, removeItem } = useCart();
-  const [step, setStep] = useState<Step>(1);
+  const { items, clearCart } = useCart();
   const [draft, setDraft] = useState<CheckoutDraft>(emptyCheckoutDraft);
   const [hydrated, setHydrated] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [agreed, setAgreed] = useState(false);
+  const [agreed, setAgreed] = useState(true);
+  const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [zones, setZones] = useState<EgyptShippingZone[]>(DEFAULT_EGYPT_ZONES);
   const [quotedFee, setQuotedFee] = useState<number | null>(null);
   const idempotencyKey = useRef<string | null>(null);
@@ -293,7 +339,34 @@ export function CheckoutClient({
   const shipPrice = computedShipping;
   const afterDiscount = Math.max(0, subtotal - discount);
 
+  function focusField(field: keyof FieldErrors) {
+    const el = document.getElementById(`checkout-${field}`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    window.setTimeout(() => (el as HTMLElement).focus({ preventScroll: true }), 350);
+  }
+
   async function submitOrder() {
+    const errors = validateDetails(draft, isAr);
+    setFieldErrors(errors);
+    const firstBad = (["fullName", "phone", "city", "line1"] as const).find((f) => errors[f]);
+    if (firstBad) {
+      setMessage(
+        isAr
+          ? "في بيانات ناقصة أو غير صحيحة — راجع الخانات المحددة بالأحمر."
+          : "Some details are missing or incorrect — check the fields marked in red.",
+      );
+      focusField(firstBad);
+      return;
+    }
+    if (!agreed) {
+      setMessage(
+        isAr
+          ? "يرجى الموافقة على الشروط والأحكام لإتمام الطلب."
+          : "Please agree to the Terms of Service to place your order.",
+      );
+      return;
+    }
     setBusy(true);
     setMessage(null);
     if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID();
@@ -306,7 +379,7 @@ export function CheckoutClient({
       })),
       shipping: {
         full_name: draft.fullName.trim(),
-        phone: draft.phone.trim(),
+        phone: normalizeEgyptPhone(draft.phone),
         line1: draft.line1.trim(),
         line2: draft.line2.trim() || undefined,
         city: draft.city.trim() || draft.governorate,
@@ -324,7 +397,11 @@ export function CheckoutClient({
 
     setBusy(false);
     if (!result.ok) {
-      setMessage(result.message);
+      setMessage(friendlyCheckoutError(result.message, isAr));
+      window.setTimeout(
+        () => document.getElementById("checkout-submit-message")?.scrollIntoView({ behavior: "smooth", block: "center" }),
+        50,
+      );
       idempotencyKey.current = null;
       return;
     }
@@ -345,182 +422,230 @@ export function CheckoutClient({
     router.push(`/checkout/success?${params.toString()}`);
   }
 
+  const count = items.reduce((n, i) => n + i.quantity, 0);
+
   return (
-    <CheckoutChrome step={step}>
+    <CheckoutChrome step={1}>
+      <div className="mb-6 md:mb-8">
+        <h1 className="font-display text-[34px] leading-none text-glow md:text-[44px]">
+          {isAr ? "إتمام الطلب" : "Checkout"}
+        </h1>
+        <p className="mt-3 text-sm text-fg-2">
+          {isAr
+            ? "املأ بياناتك، اختر طريقة الشحن والدفع، ثم اضغط «تأكيد الطلب». الدفع عند الاستلام متاح."
+            : "Fill in your details, choose delivery and payment, then tap “Place order”. Cash on delivery is available."}
+        </p>
+      </div>
+
+      {/* Mobile: compact order summary at the top so the bag + total are always easy to see */}
+      <details className="group mb-6 rounded-lg border border-line bg-ink-950 lg:hidden" open>
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3.5">
+          <span className="nfr-label text-fg-1">
+            {isAr ? `ملخص الطلب (${count})` : `Order summary (${count})`}
+          </span>
+          <span className="font-display text-[24px] leading-none text-glow">{money(total, currency)}</span>
+        </summary>
+        <div className="border-t border-line">
+          <OrderSummary
+            items={items}
+            shippingMethod={effectiveShippingMethod}
+            paymentMethod={draft.paymentMethod}
+            promo={draft.promo}
+            onPromoChange={(promo) => patch({ promo })}
+            shippingOverride={computedShipping}
+            zone={activeZone}
+            className="border-0 bg-transparent p-4"
+          />
+        </div>
+      </details>
+
       <div className="grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-start">
-        <div className="space-y-8">
-          {step > 1 ? (
-            <div className="divide-y divide-line rounded-lg border border-line bg-ink-950 text-sm">
-              <div className="flex items-start justify-between gap-4 px-4 py-3">
-                <div>
-                  <span className="nfr-label block text-fg-3">
-                    {isAr ? "التواصل" : "Contact"}
-                  </span>
-                  <span className="text-fg-1">
-                    {draft.fullName} · {draft.phone}
-                    {draft.email ? ` · ${draft.email}` : ""}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  className="nfr-label text-fg-2 hover:text-fg-1"
-                  onClick={() => setStep(1)}
-                >
-                  {isAr ? "تعديل" : "Change"}
-                </button>
+        <div className="space-y-6">
+          <InfoStep
+            draft={draft}
+            patch={(p) => {
+              patch(p);
+              const keys = Object.keys(p) as Array<keyof FieldErrors>;
+              if (keys.some((k) => fieldErrors[k])) {
+                setFieldErrors((prev) => {
+                  const next = { ...prev };
+                  for (const k of keys) delete next[k];
+                  return next;
+                });
+              }
+            }}
+            user={user}
+            zones={zones}
+            activeZone={activeZone}
+            afterDiscount={afterDiscount}
+            currency={currency}
+            effectiveShippingMethod={effectiveShippingMethod}
+            onGovernorateChange={handleGovernorateChange}
+            isAr={isAr}
+            errors={fieldErrors}
+          />
+
+          <PaymentStep draft={draft} patch={patch} isAr={isAr} />
+
+          <section
+            className="rounded-xl border border-line bg-ink-950 p-5 md:p-6"
+            aria-labelledby="checkout-confirm-title"
+          >
+            <SectionTitle n={4} isAr={isAr} id="checkout-confirm-title">
+              {isAr ? "تأكيد الطلب" : "Confirm your order"}
+            </SectionTitle>
+
+            <dl className="mt-4 space-y-2 text-sm">
+              <div className="flex justify-between gap-4">
+                <dt className="text-fg-3">{isAr ? "المجموع الفرعي" : "Subtotal"}</dt>
+                <dd className="text-fg-1">{money(subtotal, currency)}</dd>
               </div>
-              <div className="flex items-start justify-between gap-4 px-4 py-3">
-                <div>
-                  <span className="nfr-label block text-fg-3">
-                    {isAr ? "الشحن إلى" : "Ship to"}
-                  </span>
-                  <span className="text-fg-1">
-                    {[
-                      draft.line1,
-                      draft.line2,
-                      draft.city,
-                      isAr ? activeZone.name_ar : activeZone.name,
-                      isAr ? "مصر" : "Egypt",
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  className="nfr-label text-fg-2 hover:text-fg-1"
-                  onClick={() => setStep(1)}
-                >
-                  {isAr ? "تعديل" : "Change"}
-                </button>
-              </div>
-              {step > 2 ? (
-                <div className="flex items-start justify-between gap-4 px-4 py-3">
-                  <div>
-                    <span className="nfr-label block text-fg-3">
-                      {isAr ? "طريقة الشحن" : "Method"}
-                    </span>
-                    <span className="text-fg-1">
-                      {shipLabel} ·{" "}
-                      {shipPrice === 0
-                        ? isAr
-                          ? "مجاني"
-                          : "FREE"
-                        : money(shipPrice, currency)}{" "}
-                      ({shipDetail})
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="nfr-label text-fg-2 hover:text-fg-1"
-                    onClick={() => setStep(2)}
-                  >
-                    {isAr ? "تعديل" : "Change"}
-                  </button>
+              {discount > 0 ? (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-fg-3">{isAr ? "الخصم" : "Discount"}</dt>
+                  <dd className="text-fg-1">−{money(discount, currency)}</dd>
                 </div>
               ) : null}
-              {step > 3 ? (
-                <div className="flex items-start justify-between gap-4 px-4 py-3">
-                  <div>
-                    <span className="nfr-label block text-fg-3">
-                      {isAr ? "الدفع" : "Payment"}
-                    </span>
-                    <span className="text-fg-1">
-                      {draft.paymentMethod === "cod"
-                        ? isAr
-                          ? `الدفع عند الاستلام (+ ${money(COD_FEE, currency)})`
-                          : `Cash on delivery (+ ${money(COD_FEE, currency)})`
-                        : "InstaPay"}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    className="nfr-label text-fg-2 hover:text-fg-1"
-                    onClick={() => setStep(3)}
-                  >
-                    {isAr ? "تعديل" : "Change"}
-                  </button>
+              <div className="flex justify-between gap-4">
+                <dt className="text-fg-3">
+                  {isAr ? "الشحن" : "Shipping"} · {shipLabel} ({isAr ? activeZone.name_ar : activeZone.name})
+                </dt>
+                <dd className="text-fg-1">
+                  {shipPrice === 0 ? (isAr ? "مجاني" : "FREE") : money(shipPrice, currency)}
+                </dd>
+              </div>
+              {codFee > 0 ? (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-fg-3">{isAr ? "رسوم الدفع عند الاستلام" : "Cash on delivery fee"}</dt>
+                  <dd className="text-fg-1">{money(codFee, currency)}</dd>
                 </div>
               ) : null}
-            </div>
-          ) : null}
+              <div className="flex items-end justify-between gap-4 border-t border-line pt-3">
+                <dt className="nfr-label text-fg-2">{isAr ? "الإجمالي" : "Total"}</dt>
+                <dd className="font-display text-[30px] leading-none text-glow">{money(total, currency)}</dd>
+              </div>
+            </dl>
+            <p className="mt-2 text-[12px] text-fg-3">{shipDetail}</p>
 
-          {step === 1 ? (
-            <InfoStep
-              draft={draft}
-              patch={patch}
-              user={user}
-              zones={zones}
-              activeZone={activeZone}
-              afterDiscount={afterDiscount}
-              currency={currency}
-              effectiveShippingMethod={effectiveShippingMethod}
-              onGovernorateChange={handleGovernorateChange}
-              isAr={isAr}
-              message={message}
-              onContinue={() => {
-                if (!draft.fullName.trim() || !draft.phone.trim() || !draft.line1.trim()) {
-                  setMessage(
-                    isAr
-                      ? "يرجى إدخال الاسم ورقم الموبايل والعنوان للمتابعة."
-                      : "Please fill in your name, mobile number, and street address to continue.",
-                  );
-                  return;
-                }
-                setMessage(null);
-                setStep(2);
-              }}
-            />
-          ) : null}
+            <label className="mt-5 flex items-start gap-3 text-sm text-fg-2">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="peer sr-only"
+              />
+              <span
+                aria-hidden
+                className={cn(
+                  "mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border text-[12px] font-bold leading-none peer-focus-visible:ring-2 peer-focus-visible:ring-fg-1",
+                  agreed ? "border-fg-1 bg-fg-1 text-ink-1000" : "border-line-strong bg-ink-1000 text-transparent",
+                )}
+              >
+                ✓
+              </span>
+              <span>
+                {isAr ? (
+                  <>
+                    أوافق على{" "}
+                    <Link href="/terms" className="underline underline-offset-2">الشروط والأحكام</Link>{" "}
+                    و{" "}
+                    <Link href="/privacy" className="underline underline-offset-2">سياسة الخصوصية</Link>.
+                  </>
+                ) : (
+                  <>
+                    I agree to the{" "}
+                    <Link href="/terms" className="underline underline-offset-2">Terms of Service</Link>{" "}
+                    and{" "}
+                    <Link href="/privacy" className="underline underline-offset-2">Privacy Policy</Link>.
+                  </>
+                )}
+              </span>
+            </label>
 
-          {step === 2 ? (
-            <ShippingStep
-              activeZone={activeZone}
-              afterDiscount={afterDiscount}
-              currency={currency}
-              selectedMethod={effectiveShippingMethod}
-              onSelect={(method) => {
-                setQuotedFee(null);
-                patch({ shippingMethod: method });
-              }}
-              isAr={isAr}
-              onBack={() => setStep(1)}
-              onContinue={() => setStep(3)}
-            />
-          ) : null}
+            {message ? (
+              <p
+                id="checkout-submit-message"
+                role="alert"
+                className="mt-4 rounded-lg border border-red-400/70 bg-red-500/10 px-3 py-2.5 text-sm text-fg-1"
+              >
+                {message}
+              </p>
+            ) : null}
 
-          {step === 3 ? (
-            <PaymentStep
-              draft={draft}
-              patch={patch}
-              isAr={isAr}
-              onBack={() => setStep(2)}
-              onContinue={() => setStep(4)}
-            />
-          ) : null}
-
-          {step === 4 ? (
-            <ReviewStep
-              items={items}
-              itemKey={itemKey}
-              updateQuantity={updateQuantity}
-              removeItem={removeItem}
-              agreed={agreed}
-              setAgreed={setAgreed}
-              busy={busy}
-              totalLabel={money(total, currency)}
-              paymentMethod={draft.paymentMethod}
-              message={message}
-              isAr={isAr}
-              onBack={() => setStep(3)}
-              onPlace={submitOrder}
-            />
-          ) : null}
+            <Button
+              type="button"
+              className="mt-5 min-h-14 w-full text-[13px]"
+              loading={busy}
+              disabled={busy}
+              onClick={submitOrder}
+              data-testid="place-order"
+            >
+              {busy
+                ? isAr
+                  ? "جاري تأكيد الطلب…"
+                  : "Placing order…"
+                : isAr
+                  ? `تأكيد الطلب — ${money(total, currency)}`
+                  : `Place order — ${money(total, currency)}`}
+            </Button>
+            <p className="mt-3 text-center text-[12px] text-fg-3">
+              {draft.paymentMethod === "instapay"
+                ? isAr
+                  ? "بعد تأكيد الطلب هيظهرلك رقم إنستا باي للتحويل."
+                  : "After placing the order you'll see the InstaPay number to transfer to."
+                : isAr
+                  ? "الدفع نقداً للمندوب عند استلام الطلب."
+                  : "Pay cash to the courier when your order arrives."}
+            </p>
+          </section>
         </div>
 
-        <div>{summary}</div>
+        <div className="hidden lg:block">{summary}</div>
       </div>
+
+      {/* Mobile sticky total + place order */}
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-ink-1000/95 px-4 py-3 backdrop-blur lg:hidden">
+        <div className="mx-auto flex max-w-[var(--content-max)] items-center gap-3">
+          <div className="min-w-0 shrink-0">
+            <p className="nfr-label text-fg-3">{isAr ? "الإجمالي" : "Total"}</p>
+            <p className="font-display text-[22px] leading-none text-glow">{money(total, currency)}</p>
+          </div>
+          <Button
+            type="button"
+            className="min-h-12 flex-1"
+            loading={busy}
+            disabled={busy}
+            onClick={submitOrder}
+          >
+            {busy ? (isAr ? "جاري التأكيد…" : "Placing…") : isAr ? "تأكيد الطلب" : "Place order"}
+          </Button>
+        </div>
+      </div>
+      <div className="h-20 lg:hidden" aria-hidden />
     </CheckoutChrome>
+  );
+}
+
+function SectionTitle({
+  n,
+  isAr,
+  id,
+  children,
+}: {
+  n: number;
+  isAr: boolean;
+  id?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex items-center gap-3">
+      <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-fg-1 text-[12px] font-bold text-ink-1000">
+        {isAr ? ["", "١", "٢", "٣", "٤"][n] : n}
+      </span>
+      <h2 id={id} className="text-[15px] font-semibold uppercase tracking-[0.12em] text-fg-1">
+        {children}
+      </h2>
+    </div>
   );
 }
 
@@ -658,8 +783,7 @@ function InfoStep({
   effectiveShippingMethod,
   onGovernorateChange,
   isAr,
-  message,
-  onContinue,
+  errors,
 }: {
   draft: CheckoutDraft;
   patch: (p: Partial<CheckoutDraft>) => void;
@@ -671,11 +795,17 @@ function InfoStep({
   effectiveShippingMethod: ShippingMethodId;
   onGovernorateChange: (gov: string) => void;
   isAr: boolean;
-  message: string | null;
-  onContinue: () => void;
+  errors: FieldErrors;
 }) {
+  const err = (field: keyof FieldErrors) =>
+    errors[field] ? (
+      <span className="mt-1.5 block text-[12px] font-medium text-red-300" role="alert">
+        {errors[field]}
+      </span>
+    ) : null;
+
   return (
-    <div>
+    <div className="space-y-6">
       {!user ? (
         <div className="mb-6 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-ink-950 px-4 py-3 text-sm text-fg-2">
           <span>
@@ -689,8 +819,9 @@ function InfoStep({
         </div>
       ) : null}
 
+      <section className="rounded-xl border border-line bg-ink-950 p-5 md:p-6">
       <div className="space-y-4">
-        <p className="nfr-label text-fg-1">{isAr ? "بيانات التواصل" : "Contact"}</p>
+        <SectionTitle n={1} isAr={isAr}>{isAr ? "بيانات التواصل" : "Contact details"}</SectionTitle>
         <label className="block">
           <span className="nfr-label text-fg-3">{isAr ? "الاسم بالكامل" : "Full name"}</span>
           <Input
@@ -699,8 +830,12 @@ function InfoStep({
             onChange={(e) => patch({ fullName: e.target.value })}
             placeholder={isAr ? "أحمد حسن" : "Ahmed Hassan"}
             autoComplete="name"
+            id="checkout-fullName"
+            name="name"
+            invalid={Boolean(errors.fullName)}
             required
           />
+          {err("fullName")}
         </label>
         <label className="block">
           <span className="nfr-label text-fg-3">{isAr ? "رقم الموبايل" : "Mobile"}</span>
@@ -711,8 +846,12 @@ function InfoStep({
             placeholder="010 1234 5678"
             autoComplete="tel"
             inputMode="tel"
+            id="checkout-phone"
+            name="tel"
+            invalid={Boolean(errors.phone)}
             required
           />
+          {err("phone")}
         </label>
         {!user ? (
           <label className="block">
@@ -736,9 +875,11 @@ function InfoStep({
       </div>
 
       <div className="mt-8 space-y-4">
-        <p className="nfr-label text-fg-1">
-          {isAr ? "عنوان الشحن (جميع محافظات مصر)" : "Shipping address (All Egypt)"}
-        </p>
+        <div className="pt-2">
+          <SectionTitle n={2} isAr={isAr}>
+            {isAr ? "عنوان الشحن (كل محافظات مصر)" : "Delivery address (all Egypt)"}
+          </SectionTitle>
+        </div>
         <label className="block">
           <span className="nfr-label text-fg-3">{isAr ? "الدولة" : "Country / region"}</span>
           <select
@@ -772,7 +913,10 @@ function InfoStep({
               value={draft.city}
               onChange={(e) => patch({ city: e.target.value })}
               placeholder={isAr ? "المعادي، مدينة نصر، سموحة..." : "Maadi, New Cairo, Smouha..."}
+              id="checkout-city"
+              invalid={Boolean(errors.city)}
             />
+            {err("city")}
           </label>
         </div>
         <label className="block">
@@ -783,7 +927,10 @@ function InfoStep({
             onChange={(e) => patch({ line1: e.target.value })}
             placeholder={isAr ? "اسم الشارع، رقم العمارة" : "Street name, building number"}
             autoComplete="street-address"
+            id="checkout-line1"
+            invalid={Boolean(errors.line1)}
           />
+          {err("line1")}
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block">
@@ -809,11 +956,13 @@ function InfoStep({
         </div>
       </div>
 
-      {/* Live Shipping Method Selector right below Governorate/Address */}
-      <div className="mt-8 space-y-3">
+      </section>
+
+      {/* Live Shipping Method Selector */}
+      <section className="rounded-xl border border-line bg-ink-950 p-5 md:p-6">
         <div className="flex items-center justify-between gap-2">
           <p className="nfr-label text-fg-1">
-            {isAr ? "طريقة الشحن" : "Shipping method"}
+            {isAr ? "طريقة الشحن" : "Delivery method"}
           </p>
           <span className="text-[12px] text-fg-3">
             {isAr ? activeZone.name_ar : activeZone.name}
@@ -827,67 +976,7 @@ function InfoStep({
           onSelect={(method) => patch({ shippingMethod: method })}
           isAr={isAr}
         />
-      </div>
-
-      {message ? (
-        <p className="mt-4 rounded-lg border border-fg-1 px-3 py-2 text-sm text-fg-1">
-          {message}
-        </p>
-      ) : null}
-
-      <Button type="button" className="mt-8 w-full" onClick={onContinue}>
-        {isAr ? "المتابعة إلى الشحن" : "Continue to shipping"}
-      </Button>
-    </div>
-  );
-}
-
-function ShippingStep({
-  activeZone,
-  afterDiscount,
-  currency,
-  selectedMethod,
-  onSelect,
-  isAr,
-  onBack,
-  onContinue,
-}: {
-  activeZone: EgyptShippingZone;
-  afterDiscount: number;
-  currency: string;
-  selectedMethod: ShippingMethodId;
-  onSelect: (method: ShippingMethodId) => void;
-  isAr: boolean;
-  onBack: () => void;
-  onContinue: () => void;
-}) {
-  return (
-    <div>
-      <p className="nfr-label text-fg-1">
-        {isAr ? "اختر طريقة الشحن" : "Confirm shipping method"}
-      </p>
-      <div className="mt-4">
-        <ShippingTierSelector
-          activeZone={activeZone}
-          afterDiscount={afterDiscount}
-          currency={currency}
-          selectedMethod={selectedMethod}
-          onSelect={onSelect}
-          isAr={isAr}
-        />
-      </div>
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <button
-          type="button"
-          className="nfr-label text-fg-2 hover:text-fg-1"
-          onClick={onBack}
-        >
-          {isAr ? "← العودة للبيانات" : "← Return to information"}
-        </button>
-        <Button type="button" onClick={onContinue}>
-          {isAr ? "المتابعة للدفع" : "Continue to payment"}
-        </Button>
-      </div>
+      </section>
     </div>
   );
 }
@@ -896,14 +985,10 @@ function PaymentStep({
   draft,
   patch,
   isAr,
-  onBack,
-  onContinue,
 }: {
   draft: CheckoutDraft;
   patch: (p: Partial<CheckoutDraft>) => void;
   isAr: boolean;
-  onBack: () => void;
-  onContinue: () => void;
 }) {
   const methods: { id: PaymentMethodId; title: string; detail: string; badge?: string }[] = [
     {
@@ -922,8 +1007,8 @@ function PaymentStep({
   ];
 
   return (
-    <div>
-      <p className="nfr-label text-fg-1">{isAr ? "طريقة الدفع" : "Payment"}</p>
+    <section className="rounded-xl border border-line bg-ink-950 p-5 md:p-6">
+      <SectionTitle n={3} isAr={isAr}>{isAr ? "طريقة الدفع" : "Payment method"}</SectionTitle>
       <div className="mt-4 space-y-3">
         {methods.map((method) => (
           <div key={method.id}>
@@ -988,181 +1073,7 @@ function PaymentStep({
         ))}
       </div>
 
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <button
-          type="button"
-          className="nfr-label text-fg-2 hover:text-fg-1"
-          onClick={onBack}
-        >
-          {isAr ? "← العودة للشحن" : "← Return to shipping"}
-        </button>
-        <div className="flex flex-wrap gap-3">
-          <Button type="button" onClick={onContinue}>
-            {isAr ? "مراجعة الطلب" : "Review order"}
-          </Button>
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }
 
-function ReviewStep({
-  items,
-  itemKey,
-  updateQuantity,
-  removeItem,
-  agreed,
-  setAgreed,
-  busy,
-  totalLabel,
-  paymentMethod,
-  message,
-  isAr,
-  onBack,
-  onPlace,
-}: {
-  items: ReturnType<typeof useCart>["items"];
-  itemKey: ReturnType<typeof useCart>["itemKey"];
-  updateQuantity: ReturnType<typeof useCart>["updateQuantity"];
-  removeItem: ReturnType<typeof useCart>["removeItem"];
-  agreed: boolean;
-  setAgreed: (v: boolean) => void;
-  busy: boolean;
-  totalLabel: string;
-  paymentMethod: PaymentMethodId;
-  message: string | null;
-  isAr: boolean;
-  onBack: () => void;
-  onPlace: () => void;
-}) {
-  return (
-    <div>
-      <p className="nfr-label text-fg-1">{isAr ? "المنتجات" : "Items"}</p>
-      <ul className="mt-4 divide-y divide-line border-y border-line">
-        {items.map((item) => {
-          const key = itemKey(item);
-          return (
-            <li key={key} className="flex gap-4 py-5">
-              <div className="relative h-20 w-16 shrink-0 overflow-hidden rounded bg-ink-900">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.image} alt="" className="h-full w-full object-cover" />
-              </div>
-              <div className="min-w-0 flex-1">
-                <p
-                  className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1"
-                  data-no-translate
-                >
-                  {item.name}
-                </p>
-                <p className="mt-1 text-xs uppercase tracking-wider text-fg-3">
-                  {item.color} / {item.size}
-                </p>
-                <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <div className="inline-flex items-center rounded border border-line">
-                    <button
-                      type="button"
-                      className="flex h-9 w-9 items-center justify-center"
-                      onClick={() => updateQuantity(key, item.quantity - 1)}
-                    >
-                      <Icon name="minus" size={14} />
-                    </button>
-                    <span className="w-7 text-center text-sm">{item.quantity}</span>
-                    <button
-                      type="button"
-                      className="flex h-9 w-9 items-center justify-center"
-                      onClick={() => updateQuantity(key, item.quantity + 1)}
-                    >
-                      <Icon name="plus" size={14} />
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    className="nfr-label text-fg-3 hover:text-fg-1"
-                    onClick={() => removeItem(key)}
-                  >
-                    {isAr ? "حذف" : "Remove"}
-                  </button>
-                </div>
-              </div>
-              <p className="text-sm text-fg-1">
-                {money(item.price * item.quantity, item.currency)}
-              </p>
-            </li>
-          );
-        })}
-      </ul>
-
-      <label className="mt-8 flex items-start gap-3 text-sm text-fg-2">
-        <input
-          type="checkbox"
-          checked={agreed}
-          onChange={(e) => setAgreed(e.target.checked)}
-          className="mt-1 size-4 appearance-none border border-line-strong checked:bg-fg-1"
-        />
-        <span>
-          {isAr ? (
-            <>
-              أوافق على{" "}
-              <Link href="/terms" className="underline underline-offset-2">
-                الشروط والأحكام
-              </Link>{" "}
-              و{" "}
-              <Link href="/privacy" className="underline underline-offset-2">
-                سياسة الخصوصية
-              </Link>
-              .
-            </>
-          ) : (
-            <>
-              I agree to the{" "}
-              <Link href="/terms" className="underline underline-offset-2">
-                Terms of Service
-              </Link>{" "}
-              and{" "}
-              <Link href="/privacy" className="underline underline-offset-2">
-                Privacy Policy
-              </Link>
-              .
-            </>
-          )}
-        </span>
-      </label>
-
-      {message ? (
-        <p className="mt-4 rounded-lg border border-fg-1 px-3 py-2 text-sm text-fg-1">
-          {message}
-        </p>
-      ) : null}
-
-      <Button
-        type="button"
-        className="mt-6 w-full"
-        loading={busy}
-        disabled={busy || !agreed}
-        onClick={onPlace}
-      >
-        {busy
-          ? isAr
-            ? "جاري تأكيد الطلب…"
-            : "Placing order…"
-          : paymentMethod === "instapay"
-            ? isAr
-              ? `تأكيد الطلب — ${totalLabel} (InstaPay)`
-              : `Place order — ${totalLabel} (InstaPay)`
-            : isAr
-              ? `تأكيد الطلب — ${totalLabel}`
-              : `Place order — ${totalLabel}`}
-      </Button>
-
-      <div className="mt-6">
-        <button
-          type="button"
-          className="nfr-label text-fg-2 hover:text-fg-1"
-          onClick={onBack}
-        >
-          {isAr ? "← العودة للدفع" : "← Return to payment"}
-        </button>
-      </div>
-    </div>
-  );
-}

@@ -1,7 +1,14 @@
 "use server";
 
 import { cookies } from "next/headers";
-import { ApiError, apiRequest, catalogBase, GUEST_CART_COOKIE } from "@/lib/api";
+import {
+  ApiError,
+  apiRequest,
+  catalogBase,
+  ensureGuestToken,
+  GUEST_CART_COOKIE,
+  GUEST_CART_COOKIE_OPTIONS,
+} from "@/lib/api";
 import { planCartReconcile, type RemoteCartLine } from "@/lib/catalog";
 import type { ShippingMethodId } from "@/lib/checkout";
 import { INSTAPAY_DESTINATION, whatsappProofUrl } from "@/lib/payments";
@@ -71,13 +78,7 @@ async function laravel<T>(
     });
     if (result.guestToken && result.guestToken !== ctx.guest) {
       ctx.guest = result.guestToken;
-      jar.set(GUEST_CART_COOKIE, result.guestToken, {
-        httpOnly: true,
-        sameSite: "lax",
-        secure: process.env.NODE_ENV === "production",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 30,
-      });
+      jar.set(GUEST_CART_COOKIE, result.guestToken, GUEST_CART_COOKIE_OPTIONS);
     }
     return result.data;
   } catch (error) {
@@ -138,6 +139,15 @@ export async function placeOrder(input: {
     token: await readToken(),
     guest: (await cookies()).get(GUEST_CART_COOKIE)?.value ?? null,
   };
+  {
+    // Persist a stable guest token so add-to-bag, cart sync, quote and submit
+    // all resolve the SAME Laravel guest cart (otherwise quote sees an empty cart).
+    const stable = ensureGuestToken(ctx.guest);
+    if (stable !== ctx.guest) {
+      ctx.guest = stable;
+      (await cookies()).set(GUEST_CART_COOKIE, stable, GUEST_CART_COOKIE_OPTIONS);
+    }
+  }
 
   try {
     const current = await laravel<CartResponse>("/cart", { method: "GET" }, ctx);
