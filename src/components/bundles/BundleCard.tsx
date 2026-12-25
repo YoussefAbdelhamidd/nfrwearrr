@@ -34,11 +34,11 @@ export function BundleCard({ bundle, products, priority, className }: Props) {
     <Link
       href={`/bundles/${bundle.slug}`}
       className={cn(
-        "group relative flex flex-col overflow-hidden border border-line bg-ink-950 transition-colors hover:border-line-strong",
+        "group relative flex flex-col overflow-hidden border border-line bg-black/25 transition-colors hover:border-line-strong",
         className,
       )}
     >
-      <div className="relative aspect-[3/4] w-full overflow-hidden bg-black">
+      <div className="relative aspect-[3/4] w-full overflow-hidden bg-transparent [background-image:radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.08)_0%,rgba(255,255,255,0.02)_45%,transparent_72%)]">
         {cover ? (
           <Image
             src={cover.src}
@@ -46,11 +46,11 @@ export function BundleCard({ bundle, products, priority, className }: Props) {
             fill
             priority={priority}
             quality={90}
-            className="object-cover object-top transition-transform duration-[var(--dur-base)] ease-[var(--ease)] group-hover:scale-[1.03]"
+            className="object-contain object-bottom pt-3 drop-shadow-[0_18px_32px_rgba(0,0,0,0.6)] transition-transform duration-[var(--dur-base)] ease-[var(--ease)] group-hover:scale-[1.03]"
             sizes="(max-width:768px) 100vw, 50vw"
           />
         ) : null}
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-ink-1000 via-ink-1000/55 to-transparent" />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink-1000/70 via-ink-1000/20 to-transparent" />
         <div className="absolute start-3 top-3 flex flex-wrap items-center gap-2">
           <Badge tone="solid">Mix &amp; Match Set</Badge>
           {pricing.hasDiscount ? (

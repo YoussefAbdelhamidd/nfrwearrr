@@ -238,7 +238,7 @@ export function SearchOverlay() {
                           }}
                           className="group block"
                         >
-                          <div className={cn("relative aspect-[3/4] overflow-hidden", cutout ? CUTOUT_BACKDROP_CLASS : "bg-ink-900")}>
+                          <div className={cn("relative aspect-[3/4] overflow-hidden border border-line/60", cutout ? CUTOUT_BACKDROP_CLASS : "bg-white/[0.02]")}>
                             {visual ? <Image
                               src={visual.src}
                               alt={visual.alt}

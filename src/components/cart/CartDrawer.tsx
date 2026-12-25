@@ -303,7 +303,7 @@ export function CartDrawer() {
                   const key = itemKey(item);
                   return (
                     <li key={key} className="flex gap-4 border-b border-line pb-6">
-                      <div className="relative h-24 w-20 shrink-0 bg-ink-900">
+                      <div className="relative h-24 w-20 shrink-0 bg-white/[0.04]">
                         <Image
                           src={item.image}
                           alt={item.name}
@@ -363,7 +363,7 @@ export function CartDrawer() {
               <div className="mt-8 border-t border-line pt-6">
                 <p className="nfr-label text-fg-3">Pairs well with</p>
                 <div className="mt-4 flex gap-4">
-                  <div className="relative h-20 w-16 shrink-0 bg-ink-900">
+                  <div className="relative h-20 w-16 shrink-0 bg-white/[0.04]">
                     <Image
                       src={UPSELL.image}
                       alt={UPSELL.name}

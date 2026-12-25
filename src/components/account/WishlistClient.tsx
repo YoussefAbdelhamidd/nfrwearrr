@@ -68,7 +68,7 @@ export function WishlistClient({ items: initial }: { items: WishlistEntry[] }) {
             const soldOut = item.status === "sold_out";
             return (
               <article key={item.id} className="group">
-                <div className={cn("relative aspect-[3/4] overflow-hidden border border-line", cardVisual?.cutout ? CUTOUT_BACKDROP_CLASS : "bg-ink-900")}>
+                <div className={cn("relative aspect-[3/4] overflow-hidden border border-line", cardVisual?.cutout ? CUTOUT_BACKDROP_CLASS : "bg-white/[0.02]")}>
                   {cardVisual ? (
                     <Image
                       src={cardVisual.src}

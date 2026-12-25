@@ -40,7 +40,7 @@ export function getProductCardVisual(product: CardProduct): CardVisual | null {
 
 /** Dark studio backdrop behind floating cutouts (matches the hero smoke look). */
 export const CUTOUT_BACKDROP_CLASS =
-  "bg-ink-1000 [background-image:radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.11)_0%,rgba(255,255,255,0.045)_34%,rgba(255,255,255,0)_68%)]";
+  "bg-white/[0.02] [background-image:radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.08)_0%,rgba(255,255,255,0.02)_45%,transparent_72%)]";
 
 /** Image classes for a floating cutout inside a card. */
 export const CUTOUT_IMAGE_CLASS =

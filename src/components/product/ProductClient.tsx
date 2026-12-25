@@ -192,7 +192,7 @@ export function ProductClient({
 
       <div className="mx-auto grid max-w-[var(--content-max)] grid-cols-[minmax(0,1fr)] gap-6 px-[var(--gutter)] pb-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-10">
         {/* Gallery */}
-        <div className="relative -mx-[var(--gutter)] min-w-0 overflow-hidden bg-ink-1000 lg:hidden">
+        <div className="relative -mx-[var(--gutter)] min-w-0 overflow-hidden bg-transparent [background-image:radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.08)_0%,rgba(255,255,255,0.02)_45%,transparent_72%)] lg:hidden">
           <HeroEye placement="product" priority />
           {show3d && product.glbSrc ? (
             <div className="relative z-[2] aspect-[4/5]">
@@ -231,7 +231,7 @@ export function ProductClient({
                     alt={img.alt}
                     fill
                     priority={i === 0}
-                    className="object-contain object-center mix-blend-lighten"
+                    className="object-contain object-center drop-shadow-[0_18px_32px_rgba(0,0,0,0.55)]"
                     sizes="100vw"
                   />
                 </button>
@@ -288,19 +288,19 @@ export function ProductClient({
                   setMode("2d");
                 }}
                 className={cn(
-                  "relative h-20 w-16 shrink-0 border bg-ink-900",
+                  "relative h-20 w-16 shrink-0 border bg-white/[0.03]",
                   i === index && mode === "2d"
                     ? "border-fg-1 shadow-[var(--glow-sm)]"
                     : "border-line",
                 )}
                 aria-label={`View image ${i + 1}`}
               >
-                <Image src={img.src} alt="" fill className="object-cover" sizes="64px" />
+                <Image src={img.src} alt="" fill className="object-contain" sizes="64px" />
               </button>
             ))}
           </div>
 
-          <div className="relative order-1 aspect-[4/5] overflow-hidden bg-ink-1000 lg:order-2 lg:aspect-auto lg:min-h-[640px]">
+          <div className="relative order-1 aspect-[4/5] overflow-hidden border border-line/60 bg-transparent [background-image:radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.08)_0%,rgba(255,255,255,0.02)_45%,transparent_72%)] lg:order-2 lg:aspect-auto lg:min-h-[640px]">
             <HeroEye placement="product" priority />
             {product.badge === "NEW" ? (
               <span className="absolute start-4 top-4 z-10">
@@ -352,7 +352,7 @@ export function ProductClient({
                   alt={image.alt}
                   fill
                   priority
-                  className="z-[2] object-contain object-center mix-blend-lighten"
+                  className="z-[2] object-contain object-center drop-shadow-[0_20px_36px_rgba(0,0,0,0.55)]"
                   sizes="(max-width:1024px) 100vw, 55vw"
                 />
                 <button

@@ -111,7 +111,7 @@ export function CartPageClient({ featured }: { featured: Product[] }) {
               <li key={key} className="flex gap-4 py-6 md:gap-6">
                 <Link
                   href={`/product/${item.slug}`}
-                  className="relative h-28 w-24 shrink-0 bg-ink-900 md:h-32 md:w-28"
+                  className="relative h-28 w-24 shrink-0 bg-white/[0.04] md:h-32 md:w-28"
                 >
                   <Image src={item.image} alt={item.name} fill className="object-cover" sizes="112px" />
                 </Link>

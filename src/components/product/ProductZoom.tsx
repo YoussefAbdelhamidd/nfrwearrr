@@ -39,7 +39,7 @@ export function ProductZoom({ open, onClose, images, index, onIndexChange }: Pro
   if (!open || !image) return null;
 
   return (
-    <div className="fixed inset-0 z-[var(--z-modal)] bg-ink-1000" role="dialog" aria-modal="true" aria-label="Product zoom">
+    <div className="fixed inset-0 z-[var(--z-modal)] bg-black/80 backdrop-blur-md" role="dialog" aria-modal="true" aria-label="Product zoom">
       <div className="absolute inset-x-0 top-0 z-10 flex items-center justify-between px-4 py-4 md:px-6">
         <p className="nfr-label text-fg-2">
           {index + 1} / {images.length}
@@ -89,12 +89,12 @@ export function ProductZoom({ open, onClose, images, index, onIndexChange }: Pro
               type="button"
               onClick={() => onIndexChange(i)}
               className={cn(
-                "relative h-16 w-14 border",
+                "relative h-16 w-14 border bg-white/[0.04]",
                 i === index ? "border-fg-1 shadow-[var(--glow-sm)]" : "border-line",
               )}
               aria-label={`View image ${i + 1}`}
             >
-              <Image src={img.src} alt="" fill className="object-cover" sizes="56px" />
+              <Image src={img.src} alt="" fill className="object-contain" sizes="56px" />
             </button>
           ))}
         </div>

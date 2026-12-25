@@ -195,7 +195,7 @@ export function BundleDetailClient({ bundle, tops, bottoms, otherBundle }: Props
                   type="button"
                   onClick={() => setIndex(i)}
                   className={cn(
-                    "relative aspect-[3/4] w-full shrink-0 overflow-hidden border bg-black transition-all focus-ring",
+                    "relative aspect-[3/4] w-full shrink-0 overflow-hidden border bg-white/[0.03] transition-all focus-ring",
                     i === index
                       ? "border-fg-1 opacity-100"
                       : "border-line opacity-55 hover:opacity-90",
@@ -208,7 +208,7 @@ export function BundleDetailClient({ bundle, tops, bottoms, otherBundle }: Props
                     alt={img.alt}
                     fill
                     quality={75}
-                    className="object-cover object-top"
+                    className="object-contain object-center"
                     sizes="80px"
                   />
                 </button>
@@ -218,7 +218,7 @@ export function BundleDetailClient({ bundle, tops, bottoms, otherBundle }: Props
             {/* Main image (desktop) & swipeable rail (mobile) */}
             <div className="order-1 md:order-2">
               {/* Desktop main stage */}
-              <div className="relative hidden aspect-[3/4] w-full overflow-hidden border border-line bg-black md:block">
+              <div className="relative hidden aspect-[3/4] w-full overflow-hidden border border-line bg-transparent [background-image:radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.08)_0%,rgba(255,255,255,0.02)_45%,transparent_72%)] md:block">
                 {image ? (
                   <button
                     type="button"
@@ -232,7 +232,7 @@ export function BundleDetailClient({ bundle, tops, bottoms, otherBundle }: Props
                       fill
                       priority
                       quality={92}
-                      className="object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                      className="object-contain object-center drop-shadow-[0_20px_36px_rgba(0,0,0,0.55)] transition-transform duration-300 group-hover:scale-[1.02]"
                       sizes="(max-width:1024px) 90vw, 55vw"
                     />
                     <span className="absolute end-3 top-3 flex h-10 w-10 items-center justify-center border border-line-strong bg-ink-1000/80 text-fg-1 backdrop-blur-sm">
@@ -281,7 +281,7 @@ export function BundleDetailClient({ bundle, tops, bottoms, otherBundle }: Props
                       setIndex(next);
                     }
                   }}
-                  className="flex snap-x snap-mandatory overflow-x-auto border border-line bg-black [scrollbar-width:none]"
+                  className="flex snap-x snap-mandatory overflow-x-auto border border-line bg-transparent [background-image:radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.08)_0%,rgba(255,255,255,0.02)_45%,transparent_72%)] [scrollbar-width:none]"
                 >
                   {bundle.images.map((img, i) => (
                     <button
@@ -300,7 +300,7 @@ export function BundleDetailClient({ bundle, tops, bottoms, otherBundle }: Props
                         fill
                         priority={i === 0}
                         quality={90}
-                        className="object-cover object-top"
+                        className="object-contain object-center drop-shadow-[0_18px_30px_rgba(0,0,0,0.55)]"
                         sizes="100vw"
                       />
                     </button>
