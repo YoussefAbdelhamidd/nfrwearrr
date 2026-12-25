@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { SmokeBand } from "@/components/ui/Atmosphere";
 import { HeroEye } from "@/components/ui/HeroEye";
 import { ProductCard } from "@/components/shop/ProductCard";
+import { BundleCard } from "@/components/bundles/BundleCard";
+import { BUNDLES } from "@/data/bundles";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { NewsletterBand } from "@/components/home/NewsletterBand";
 
@@ -182,6 +184,18 @@ export default function HomePage() {
         <NewsletterBand />
       </section>
     </>
+  );
+}
+
+async function FeaturedBundles() {
+  await connection();
+  const products = await getProducts();
+  return (
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+      {BUNDLES.map((bundle) => (
+        <BundleCard key={bundle.slug} bundle={bundle} products={products} />
+      ))}
+    </div>
   );
 }
 

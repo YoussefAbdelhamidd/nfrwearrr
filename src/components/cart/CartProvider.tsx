@@ -36,6 +36,7 @@ type CartContextValue = {
   openSearch: () => void;
   closeSearch: () => void;
   addItem: (item: Omit<CartItem, "quantity"> & { quantity?: number }) => void;
+  addItems: (items: Array<Omit<CartItem, "quantity"> & { quantity?: number }>) => void;
   updateQuantity: (key: string, quantity: number) => void;
   removeItem: (key: string) => void;
   clearCart: () => void;
@@ -126,6 +127,26 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [],
   );
 
+  const addItems = useCallback(
+    (incomingList: Array<Omit<CartItem, "quantity"> & { quantity?: number }>) => {
+      if (incomingList.length === 0) return;
+      let next = [...getSnapshot()];
+      for (const incoming of incomingList) {
+        const qty = incoming.quantity ?? 1;
+        const key = itemKey(incoming);
+        const existing = next.find((i) => itemKey(i) === key);
+        next = existing
+          ? next.map((i) =>
+              itemKey(i) === key ? { ...i, quantity: i.quantity + qty } : i,
+            )
+          : [...next, { ...incoming, quantity: qty }];
+      }
+      writeStoredCart(next);
+      setIsOpen(true);
+    },
+    [],
+  );
+
   const updateQuantity = useCallback((key: string, quantity: number) => {
     writeStoredCart(
       getSnapshot()
@@ -155,12 +176,13 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       openSearch: () => setSearchOpen(true),
       closeSearch: () => setSearchOpen(false),
       addItem,
+      addItems,
       updateQuantity,
       removeItem,
       clearCart,
       itemKey,
     }),
-    [items, isOpen, searchOpen, addItem, updateQuantity, removeItem, clearCart],
+    [items, isOpen, searchOpen, addItem, addItems, updateQuantity, removeItem, clearCart],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

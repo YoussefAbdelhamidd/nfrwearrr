@@ -8,6 +8,7 @@ export const announcement = {
 export const primaryNav = [
   { label: "HOME", href: "/" },
   { label: "SHOP", href: "/shop", mega: "shop" as const },
+  { label: "BUNDLES", href: "/bundles" },
   { label: "COLLECTIONS", href: "/collections" },
   { label: "JOURNAL", href: "/journal" },
   { label: "ABOUT", href: "/about" },
@@ -17,6 +18,7 @@ export const primaryNav = [
 export const shopMegaLinks = {
   shop: [
     { label: "New arrivals", href: "/shop" },
+    { label: "Mix & Match Bundles", href: "/bundles" },
     { label: "Hoodies", href: "/shop?category=hoodies" },
     { label: "Sweatpants", href: "/shop?category=sweatpants" },
     { label: "Tees", href: "/shop?category=tees" },
@@ -56,6 +58,7 @@ export const footerColumns = [
     title: "SHOP",
     links: [
       { label: "New Arrivals", href: "/shop" },
+      { label: "Mix & Match Bundles", href: "/bundles" },
       { label: "Hoodies", href: "/shop?category=hoodies" },
       { label: "Sweatpants", href: "/shop?category=sweatpants" },
       { label: "Tees", href: "/shop?category=tees" },
