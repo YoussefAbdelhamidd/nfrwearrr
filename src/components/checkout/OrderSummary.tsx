@@ -10,6 +10,7 @@ import {
   totals,
   type EgyptShippingZone,
   type PaymentMethodId,
+  type PromoRule,
   type ShippingMethodId,
 } from "@/lib/checkout";
 import type { CartItem } from "@/components/cart/CartProvider";
@@ -21,6 +22,7 @@ export function OrderSummary({
   shippingMethod,
   paymentMethod,
   promo,
+  promoRule,
   onPromoChange,
   shippingOverride,
   zone,
@@ -30,7 +32,8 @@ export function OrderSummary({
   shippingMethod: ShippingMethodId;
   paymentMethod: PaymentMethodId;
   promo: string | null;
-  onPromoChange: (code: string | null) => void;
+  promoRule?: PromoRule | null;
+  onPromoChange: (code: string | null, rule?: PromoRule | null) => void;
   shippingOverride?: number | null;
   zone?: EgyptShippingZone;
   className?: string;
@@ -43,7 +46,7 @@ export function OrderSummary({
 
   const currency = items[0]?.currency ?? "EGP";
   const subtotal = items.reduce((n, i) => n + i.price * i.quantity, 0);
-  const base = totals({ subtotal, shippingMethod, paymentMethod, promo, zone });
+  const base = totals({ subtotal, shippingMethod, paymentMethod, promo, zone, promoRule });
   const shipping = shippingOverride ?? base.shipping;
   const { discount, codFee } = base;
   const total = Math.max(0, subtotal - discount + shipping + codFee);
@@ -51,13 +54,14 @@ export function OrderSummary({
   async function apply() {
     setChecking(true);
     setError(null);
-    const result = await validatePromoCode(code);
+    const result = await validatePromoCode(code, lang);
     setChecking(false);
     if (!result.ok) {
       setError(result.message);
+      if (promo) onPromoChange(null, null);
       return;
     }
-    onPromoChange(result.code);
+    onPromoChange(result.code, { type: result.type, value: result.value });
   }
 
   const tierLabel =
@@ -139,7 +143,7 @@ export function OrderSummary({
               type="button"
               aria-label="Remove promo"
               onClick={() => {
-                onPromoChange(null);
+                onPromoChange(null, null);
                 setCode("");
               }}
             >

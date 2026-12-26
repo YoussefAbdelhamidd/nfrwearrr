@@ -5,7 +5,9 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FREE_SHIPPING_THRESHOLD } from "@/data/navigation";
 import { formatPrice } from "@/lib/catalog";
-import { isPercentPromo, money, totals } from "@/lib/checkout";
+import { money, totals, type PromoRule } from "@/lib/checkout";
+import { validatePromoCode } from "@/app/actions/shipping";
+import { useI18n } from "@/lib/i18n";
 import { useCart } from "@/components/cart/CartProvider";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Button } from "@/components/ui/Button";
@@ -28,8 +30,34 @@ export function CartPageClient({ featured, catalog }: { featured: Product[]; cat
       .map((rec) => source.find((p) => p.slug === rec.slug))
       .filter((p): p is Product => Boolean(p));
   }, [catalog, featured, items]);
+  const { lang } = useI18n();
+  const isAr = lang === "ar";
   const [promo, setPromo] = useState<string | null>(null);
+  const [promoRule, setPromoRule] = useState<PromoRule | null>(null);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [checkingPromo, setCheckingPromo] = useState(false);
   const [code, setCode] = useState("");
+
+  // Promo codes are validated by the backend (which knows login-only and
+  // one-use-per-account codes such as WELCOME10), not by a local list.
+  async function applyPromo() {
+    if (!code.trim()) {
+      setPromoError(isAr ? "أدخل كود الخصم." : "Enter a promo code.");
+      return;
+    }
+    setCheckingPromo(true);
+    setPromoError(null);
+    const result = await validatePromoCode(code, lang);
+    setCheckingPromo(false);
+    if (!result.ok) {
+      setPromo(null);
+      setPromoRule(null);
+      setPromoError(result.message);
+      return;
+    }
+    setPromo(result.code);
+    setPromoRule({ type: result.type, value: result.value });
+  }
   const currency = items[0]?.currency ?? "EGP";
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const unlocked = remaining === 0;
@@ -40,8 +68,9 @@ export function CartPageClient({ featured, catalog }: { featured: Product[]; cat
         shippingMethod: "normal",
         paymentMethod: "cod",
         promo,
+        promoRule,
       }),
-    [promo, subtotal],
+    [promo, promoRule, subtotal],
   );
 
   // The bag lives in localStorage: show a shimmer skeleton until it is known on the client.
@@ -185,23 +214,53 @@ export function CartPageClient({ featured, catalog }: { featured: Product[]; cat
             className="flex"
             onSubmit={(e) => {
               e.preventDefault();
-              const next = code.trim().toUpperCase();
-              setPromo(isPercentPromo(next) ? next : null);
+              void applyPromo();
             }}
           >
             <input
               value={code}
-              onChange={(e) => setCode(e.target.value)}
-              placeholder="Promo code"
+              onChange={(e) => {
+                setCode(e.target.value);
+                setPromoError(null);
+              }}
+              placeholder={isAr ? "كود الخصم" : "Promo code"}
+              aria-label="Promo code"
               className="min-h-11 flex-1 border border-e-0 border-line-strong bg-ink-1000 px-3 text-sm outline-none focus-visible:shadow-[var(--focus-ring)]"
             />
-            <Button type="submit" variant="secondary" className="min-h-11 px-4">
-              Apply
+            <Button
+              type="submit"
+              variant="secondary"
+              className="min-h-11 px-4"
+              disabled={checkingPromo}
+            >
+              {checkingPromo ? "…" : isAr ? "تطبيق" : "Apply"}
             </Button>
           </form>
+          {promoError ? (
+            <p className="mt-3 text-[12px] text-fg-2" role="alert" data-testid="cart-promo-error">
+              {promoError}
+            </p>
+          ) : null}
           {promo ? (
-            <p className="mt-3 nfr-label text-fg-2">
-              {promo} applied — 10% off
+            <p className="mt-3 nfr-label text-fg-2" data-testid="cart-promo-applied">
+              {isAr ? `تم تطبيق ${promo}` : `${promo} applied`}
+              {" — "}
+              {promoRule && /fixed|amount/.test(promoRule.type)
+                ? `−${money(promoRule.value, currency)}`
+                : isAr
+                  ? `خصم ${promoRule?.value ?? 10}%`
+                  : `${promoRule?.value ?? 10}% off`}
+              <button
+                type="button"
+                className="ms-3 underline underline-offset-4 hover:text-fg-1"
+                onClick={() => {
+                  setPromo(null);
+                  setPromoRule(null);
+                  setCode("");
+                }}
+              >
+                {isAr ? "إزالة" : "Remove"}
+              </button>
             </p>
           ) : null}
 

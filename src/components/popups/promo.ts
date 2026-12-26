@@ -1,5 +1,9 @@
-/** Member 10% promo code shown after login / sign-up. */
-export const MEMBER_PROMO_CODE = "MEGA10";
+/**
+ * Member 10% promo code shown after login / sign-up.
+ * WELCOME10 is separate from MEGA10: it requires a signed-in account and
+ * can be used once per account (enforced by the backend).
+ */
+export const MEMBER_PROMO_CODE = "WELCOME10";
 
 /** Non-httpOnly, short-lived cookie set by the login / sign-up server actions. */
 export const PROMO_REVEAL_COOKIE = "nfr_promo_reveal";

@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 import { MEMBER_PROMO_CODE } from "./promo";
 
-/** Bold MEGA10 code with a one-click copy button. */
+/** Bold WELCOME10 code with a one-click copy button. */
 export function PromoCodeCard({ compact = false }: { compact?: boolean }) {
   const { lang } = useI18n();
   const isAr = lang === "ar";

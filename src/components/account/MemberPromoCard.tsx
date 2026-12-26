@@ -3,7 +3,7 @@
 import { useI18n } from "@/lib/i18n";
 import { PromoCodeCard } from "@/components/popups/PromoCodeCard";
 
-/** Compact member perk: the MEGA10 10% off code, always available in the account. */
+/** Compact member perk: the WELCOME10 one-time 10% off code, always available in the account. */
 export function MemberPromoCard() {
   const { lang } = useI18n();
   const isAr = lang === "ar";
@@ -20,8 +20,8 @@ export function MemberPromoCard() {
           </p>
           <p className="mt-3 text-sm leading-relaxed text-fg-2">
             {isAr
-              ? "كود الخصم الخاص بك. استخدمه عند إتمام الطلب للحصول على خصم 10%."
-              : "Your personal promo code. Use it at checkout to get 10% off your order."}
+              ? "كود خصم 10% للاستخدام مرة واحدة لحسابك. استخدمه عند إتمام الطلب وأنت مسجّل الدخول."
+              : "One-time 10% off code for your account. Use it at checkout while signed in."}
           </p>
         </div>
         <PromoCodeCard compact />

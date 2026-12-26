@@ -254,6 +254,10 @@ export function CheckoutClient({
       paymentMethod: draft.paymentMethod,
       promo: draft.promo,
       zone: activeZone,
+      promoRule:
+        draft.promo && draft.promoType && typeof draft.promoValue === "number"
+          ? { type: draft.promoType, value: draft.promoValue }
+          : null,
     });
     const shipping = quotedFee ?? base.shipping;
     return {
@@ -265,6 +269,8 @@ export function CheckoutClient({
     activeZone,
     draft.paymentMethod,
     draft.promo,
+    draft.promoType,
+    draft.promoValue,
     effectiveShippingMethod,
     quotedFee,
     subtotal,
@@ -317,7 +323,18 @@ export function CheckoutClient({
       shippingMethod={effectiveShippingMethod}
       paymentMethod={draft.paymentMethod}
       promo={draft.promo}
-      onPromoChange={(promo) => patch({ promo })}
+      promoRule={
+        draft.promo && draft.promoType && typeof draft.promoValue === "number"
+          ? { type: draft.promoType, value: draft.promoValue }
+          : null
+      }
+      onPromoChange={(promo, rule) =>
+        patch({
+          promo,
+          promoType: promo ? rule?.type ?? null : null,
+          promoValue: promo ? rule?.value ?? null : null,
+        })
+      }
       shippingOverride={computedShipping}
       zone={activeZone}
       className="lg:sticky lg:top-8"
@@ -451,7 +468,18 @@ export function CheckoutClient({
             shippingMethod={effectiveShippingMethod}
             paymentMethod={draft.paymentMethod}
             promo={draft.promo}
-            onPromoChange={(promo) => patch({ promo })}
+            promoRule={
+              draft.promo && draft.promoType && typeof draft.promoValue === "number"
+                ? { type: draft.promoType, value: draft.promoValue }
+                : null
+            }
+            onPromoChange={(promo, rule) =>
+              patch({
+                promo,
+                promoType: promo ? rule?.type ?? null : null,
+                promoValue: promo ? rule?.value ?? null : null,
+              })
+            }
             shippingOverride={computedShipping}
             zone={activeZone}
             className="border-0 bg-transparent p-4"

@@ -127,8 +127,8 @@ export function SignupOfferModal({ signedIn }: { signedIn: boolean }) {
           </h2>
           <p className="mx-auto mt-4 max-w-[34ch] text-sm leading-relaxed text-fg-2">
             {isAr
-              ? "أنشئ حساباً مع NFR Wear واحصل على كود خصم 10% فوراً."
-              : "Sign up with NFR Wear and unlock an exclusive 10% off promo code."}
+              ? "أنشئ حساباً مع NFR Wear واحصل على كود خصم 10% للاستخدام مرة واحدة لحسابك."
+              : "Sign up with NFR Wear and unlock a one-time 10% off code for your account."}
           </p>
 
           <div className="mt-7 flex flex-col gap-3">

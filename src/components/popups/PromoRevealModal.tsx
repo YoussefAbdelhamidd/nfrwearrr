@@ -13,7 +13,7 @@ import {
 } from "./promo";
 
 /**
- * Shows the MEGA10 (10% off) code right after a successful login or sign-up.
+ * Shows the WELCOME10 (one-time 10% off) code right after a successful login or sign-up.
  * The auth server actions set the short-lived `nfr_promo_reveal` cookie.
  */
 export function PromoRevealModal() {
@@ -118,8 +118,8 @@ export function PromoRevealModal() {
           </h2>
           <p className="mx-auto mt-4 max-w-[34ch] text-sm leading-relaxed text-fg-2">
             {isAr
-              ? "استخدم هذا الكود عند إتمام الطلب واحصل على خصم 10% على طلبك."
-              : "Use this code at checkout to get 10% off your order."}
+              ? "كود خصم 10% للاستخدام مرة واحدة لحسابك. استخدمه عند إتمام الطلب وأنت مسجّل الدخول."
+              : "One-time 10% off code for your account. Use it at checkout while signed in."}
           </p>
 
           <div className="mt-6">

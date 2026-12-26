@@ -8,6 +8,7 @@ import {
   type ShippingMethodId,
 } from "@/lib/checkout";
 import { UI_ONLY } from "@/lib/ui-mode";
+import { readToken } from "@/lib/session";
 
 export type ShippingZone = EgyptShippingZone;
 
@@ -191,42 +192,67 @@ export async function quoteShipping(input: {
   }
 }
 
+const PROMO_MESSAGES_AR: Record<string, string> = {
+  "Please log in to use this promo code.":
+    "يرجى تسجيل الدخول لاستخدام كود الخصم هذا.",
+  "You have already used this promo code.":
+    "لقد استخدمت كود الخصم هذا من قبل.",
+  "Invalid code.": "كود الخصم غير صحيح.",
+  "Code not recognized": "كود الخصم غير صحيح.",
+  "Enter a promo code.": "أدخل كود الخصم.",
+  "Cart does not meet promotion minimum spend.":
+    "السلة لا تحقق الحد الأدنى للإنفاق لهذا الكود.",
+};
+
+function localizePromoMessage(message: string, lang?: string) {
+  if (lang !== "ar") return message;
+  return PROMO_MESSAGES_AR[message] ?? message;
+}
+
+/**
+ * Validates a promo code against the Laravel backend, forwarding the signed-in
+ * customer's Bearer token so login-only / one-per-customer codes are enforced.
+ */
 export async function validatePromoCode(
   code: string,
+  lang?: string,
 ): Promise<
   | { ok: true; code: string; type: string; value: number }
   | { ok: false; message: string }
 > {
   const trimmed = code.trim();
-  if (!trimmed) return { ok: false, message: "Enter a promo code." };
+  if (!trimmed)
+    return { ok: false, message: localizePromoMessage("Enter a promo code.", lang) };
 
   if (UI_ONLY) {
     if (trimmed.toUpperCase() !== "NFR10") {
-      return { ok: false, message: "Code not recognized" };
+      return { ok: false, message: localizePromoMessage("Code not recognized", lang) };
     }
     return { ok: true, code: "NFR10", type: "percent", value: 10 };
   }
 
   try {
+    const token = await readToken();
     const { data } = await apiRequest<{
       data?: { code?: string; type?: string; value?: string | number };
     }>(catalogBase(), "/promotions/validate", {
       method: "POST",
       body: { code: trimmed },
+      token,
     });
 
-    if (!data.data?.code) return { ok: false, message: "Code not recognized" };
+    if (!data.data?.code)
+      return { ok: false, message: localizePromoMessage("Code not recognized", lang) };
 
     return {
       ok: true,
       code: String(data.data.code),
-      type: String(data.data.type ?? "percent"),
+      type: String(data.data.type ?? "percentage"),
       value: Number(data.data.value ?? 0),
     };
   } catch (error) {
-    return {
-      ok: false,
-      message: error instanceof ApiError ? error.message : "Code not recognized",
-    };
+    const message =
+      error instanceof ApiError ? error.message : "Code not recognized";
+    return { ok: false, message: localizePromoMessage(message, lang) };
   }
 }

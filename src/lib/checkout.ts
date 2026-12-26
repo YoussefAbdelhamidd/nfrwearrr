@@ -3,8 +3,8 @@ import { formatPrice } from "@/lib/catalog";
 
 export const COD_FEE = 30;
 export const PROMO_CODE = "NFR10";
-/** Member promo code revealed after login / sign-up (10% off, live on the backend). */
-export const MEMBER_PROMO_CODE = "MEGA10";
+/** Member promo code revealed after login / sign-up (10% off, login-only, one use per account). */
+export const MEMBER_PROMO_CODE = "WELCOME10";
 
 /** Extra public 10% promo codes (case-insensitive), live on the backend. */
 export const EXTRA_PERCENT_PROMO_CODES = [
@@ -25,6 +25,29 @@ export function isPercentPromo(promo: string | null | undefined) {
   );
 }
 export const PROMO_PERCENT = 10;
+
+/** Discount rule returned by the backend for an applied promo code. */
+export type PromoRule = { type: string; value: number };
+
+/**
+ * Discount amount for an applied promo. Uses the backend rule when known
+ * (percentage or fixed); falls back to the legacy local 10% list otherwise.
+ */
+export function promoDiscount(
+  subtotal: number,
+  promo: string | null,
+  rule?: PromoRule | null,
+): number {
+  if (!promo) return 0;
+  if (rule && Number.isFinite(rule.value) && rule.value > 0) {
+    const type = (rule.type || "percentage").toLowerCase();
+    if (type === "fixed" || type === "fixed_amount" || type === "amount") {
+      return Math.min(rule.value, subtotal);
+    }
+    return (subtotal * Math.min(rule.value, 100)) / 100;
+  }
+  return isPercentPromo(promo) ? (subtotal * PROMO_PERCENT) / 100 : 0;
+}
 
 export type ShippingMethodId = "normal" | "same_day";
 export type PaymentMethodId = "cod" | "instapay";
@@ -113,6 +136,8 @@ export type CheckoutDraft = {
   paymentMethod: PaymentMethodId;
   billingSame: boolean;
   promo: string | null;
+  promoType?: string | null;
+  promoValue?: number | null;
   cardName: string;
 };
 
@@ -175,6 +200,9 @@ export function normalizeCheckoutDraft(
     paymentMethod: merged.paymentMethod,
     billingSame: merged.billingSame ?? true,
     promo: merged.promo ?? null,
+    promoType: merged.promo ? merged.promoType ?? null : null,
+    promoValue:
+      merged.promo && typeof merged.promoValue === "number" ? merged.promoValue : null,
     cardName: merged.cardName ?? "",
   };
 }
@@ -209,8 +237,9 @@ export function shippingPriceForZone(
   method: ShippingMethodId,
   subtotal: number,
   promo: string | null,
+  rule?: PromoRule | null,
 ): number {
-  const discount = isPercentPromo(promo) ? (subtotal * PROMO_PERCENT) / 100 : 0;
+  const discount = promoDiscount(subtotal, promo, rule);
   const afterDiscount = Math.max(0, subtotal - discount);
   if (method === "same_day" && zone.same_day_enabled) {
     return zone.same_day_fee ?? zone.normal_fee;
@@ -222,8 +251,9 @@ export function shippingPrice(
   method: ShippingMethodId,
   subtotal: number,
   promo: string | null,
+  rule?: PromoRule | null,
 ) {
-  return shippingPriceForZone(DEFAULT_EGYPT_ZONES[0], method, subtotal, promo);
+  return shippingPriceForZone(DEFAULT_EGYPT_ZONES[0], method, subtotal, promo, rule);
 }
 
 export function totals(input: {
@@ -232,12 +262,12 @@ export function totals(input: {
   paymentMethod: PaymentMethodId;
   promo: string | null;
   zone?: EgyptShippingZone;
+  promoRule?: PromoRule | null;
 }) {
-  const discount =
-    isPercentPromo(input.promo) ? (input.subtotal * PROMO_PERCENT) / 100 : 0;
+  const discount = promoDiscount(input.subtotal, input.promo, input.promoRule);
   const shipping = input.zone
-    ? shippingPriceForZone(input.zone, input.shippingMethod, input.subtotal, input.promo)
-    : shippingPrice(input.shippingMethod, input.subtotal, input.promo);
+    ? shippingPriceForZone(input.zone, input.shippingMethod, input.subtotal, input.promo, input.promoRule)
+    : shippingPrice(input.shippingMethod, input.subtotal, input.promo, input.promoRule);
   const codFee = input.paymentMethod === "cod" ? COD_FEE : 0;
   const total = Math.max(0, input.subtotal - discount + shipping + codFee);
   return { discount, shipping, codFee, total };

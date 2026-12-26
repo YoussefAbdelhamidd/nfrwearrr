@@ -48,7 +48,7 @@ async function establishDemoSession(requireAdmin: boolean) {
 }
 
 
-/** Flags the client to reveal the MEGA10 member promo code after login / sign-up. */
+/** Flags the client to reveal the WELCOME10 member promo code after login / sign-up. */
 async function flagPromoReveal(kind: "login" | "signup") {
   const jar = await cookies();
   jar.set(PROMO_REVEAL_COOKIE, kind, {
