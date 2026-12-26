@@ -70,6 +70,11 @@ export const footerColumns = [
       { label: "Journal", href: "/journal" },
       { label: "Instagram", href: "https://instagram.com", external: true },
       { label: "TikTok", href: "https://tiktok.com", external: true },
+      {
+        label: "Facebook",
+        href: "https://www.facebook.com/share/1L1CYkTCTj/?mibextid=wwXIfr",
+        external: true,
+      },
     ],
   },
   {

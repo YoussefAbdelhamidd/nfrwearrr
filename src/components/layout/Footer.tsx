@@ -35,7 +35,7 @@ function FooterLink({
       <a
         href={href}
         target="_blank"
-        rel="noreferrer"
+        rel="noopener noreferrer"
         className="text-sm text-fg-3 transition-colors hover:text-fg-1"
       >
         {label}

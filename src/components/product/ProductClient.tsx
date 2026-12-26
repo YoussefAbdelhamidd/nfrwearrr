@@ -599,7 +599,7 @@ export function ProductClient({
             {[
               { icon: "truck" as const, text: `Free shipping over ${formatPrice(FREE_SHIPPING_THRESHOLD)}` },
               { icon: "bag" as const, text: "Cash on delivery available" },
-              { icon: "layers" as const, text: "30-day free returns" },
+              { icon: "layers" as const, text: "15-day size exchanges" },
               { icon: "lock" as const, text: "Secure checkout" },
             ].map((item) => (
               <li key={item.text} className="flex items-start gap-3 text-sm text-fg-2">
@@ -651,8 +651,9 @@ export function ProductClient({
                 content: (
                   <p>
                     Cash on delivery available across Egypt. Free shipping over{" "}
-                    {formatPrice(FREE_SHIPPING_THRESHOLD)}. 30-day returns on
-                    unworn items with tags.
+                    {formatPrice(FREE_SHIPPING_THRESHOLD)}. Size exchanges within 15
+                    days of delivery on unworn items with tags. Returns and refunds only for
+                    manufacturing defects or order mistakes.
                   </p>
                 ),
               },

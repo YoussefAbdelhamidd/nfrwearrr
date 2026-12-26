@@ -10,6 +10,7 @@ export const arDictionary: Record<string, string> = {
   // ---------- Terms & Conditions ----------
   "Last updated": "آخر تحديث",
   "December 26, 2026": "26 ديسمبر 2026",
+  "December 27, 2026": "27 ديسمبر 2026",
   "Last updated ·": "آخر تحديث ·",
   "These Terms & Conditions set out the rules for using nfrwear.com and for buying NFR Wear products in Egypt, including orders, payment, shipping, and returns.": "توضح هذه الشروط والأحكام قواعد استخدام موقع nfrwear.com وشراء منتجات نفر وير داخل مصر، بما في ذلك الطلبات والدفع والشحن والاسترجاع.",
   "Overview & Acceptance of Terms": "نظرة عامة والموافقة على الشروط",
@@ -47,11 +48,12 @@ export const arDictionary: Record<string, string> = {
   "Please make sure that you, or someone on your behalf, can receive the order at the delivery address and can be reached on the phone number you provide. Please inspect your package on delivery where possible.": "يُرجى التأكد من إمكانية استلامك للطلب، أو استلام شخص نيابةً عنك، في عنوان التوصيل، ومن إمكانية الوصول إليك على رقم الموبايل الذي تقدمه. ويُرجى فحص الطرد عند الاستلام إن أمكن.",
   "If a delivery attempt fails, the courier or our team may contact you to arrange another attempt. If the order cannot be delivered after reasonable attempts, or is refused without a valid reason, we may cancel the order. For prepaid InstaPay orders cancelled in this way, we will refund the amount paid for the products; delivery costs already incurred may be deducted where the failed delivery was caused by incorrect details or an unjustified refusal.": "إذا فشلت محاولة توصيل، فقد يتواصل معك المندوب أو فريقنا لترتيب محاولة أخرى. وإذا تعذر توصيل الطلب بعد محاولات معقولة، أو تم رفض استلامه دون سبب وجيه، فيجوز لنا إلغاء الطلب. وبالنسبة لطلبات إنستا باي المدفوعة مقدماً التي تُلغى بهذه الطريقة، سنرد المبلغ المدفوع مقابل المنتجات، وقد تُخصم تكاليف التوصيل التي تم تكبدها إذا كان فشل التوصيل بسبب بيانات غير صحيحة أو رفض غير مبرر.",
   "Returns, Exchanges & Refunds": "الاسترجاع والاستبدال واسترداد المبالغ",
-  "You may request a return or exchange within 30 days of delivery. To be eligible, items must be unworn and unwashed, with the original tags attached, and returned in the original packaging or bag.": "يمكنك طلب الاسترجاع أو الاستبدال خلال 30 يوماً من تاريخ الاستلام. ولكي يكون المنتج مؤهلاً، يجب أن يكون غير مستعمل وغير مغسول، مع بطاقاته الأصلية، وأن يُعاد في عبوته أو كيسه الأصلي.",
+  "You may request a size exchange within 15 days of delivery. To be eligible, items must be unworn and unwashed, with the original tags attached, and in the original packaging or bag.": "يمكنك طلب استبدال المقاس خلال 15 يوماً من تاريخ الاستلام. ولكي يكون المنتج مؤهلاً، يجب أن يكون غير مستعمل وغير مغسول، مع بطاقاته الأصلية، وفي عبوته أو كيسه الأصلي.",
+  "Returns and refunds are accepted within 15 days of delivery only if the item has a manufacturing defect or if there was a mistake with your order, such as receiving the wrong item or the wrong size. We do not accept returns or refunds for a change of mind.": "الاسترجاع واسترداد المبلغ متاحان خلال 15 يوماً من تاريخ الاستلام فقط إذا كان بالمنتج عيب صناعة أو إذا حدث خطأ في طلبك، مثل استلام منتج أو مقاس مختلف عما طلبته. ولا نقبل الاسترجاع أو استرداد المبلغ في حالة تغيير الرأي.",
   "To start a return, open your account and submit a return request for the order, or contact us with your order number. We arrange the pickup of the returned items.": "لبدء الاسترجاع، افتح حسابك وأرسل طلب إرجاع للطلب، أو تواصل معنا برقم طلبك. ونحن نتولى ترتيب استلام المنتجات المرتجعة.",
   "Once the returned items arrive and have been checked, the refund is issued within 5–7 days of arrival. Refunds for InstaPay orders are returned through the original payment method, and refunds for Cash on Delivery orders are made by bank transfer or another method we confirm with you.": "بمجرد وصول المنتجات المرتجعة وفحصها، يتم رد المبلغ خلال 5–7 أيام من وصولها. تُرد مبالغ طلبات إنستا باي عبر طريقة الدفع الأصلية، أما مبالغ طلبات الدفع عند الاستلام فتُرد عن طريق تحويل بنكي أو طريقة أخرى نتفق عليها معك.",
   "If you received a defective or damaged item, or an item different from the one you ordered, contact us with your order number and photos of the issue. We will arrange a replacement, an exchange, or a refund as appropriate.": "إذا استلمت منتجاً به عيب أو تلف، أو منتجاً مختلفاً عما طلبته، فتواصل معنا برقم طلبك وصور توضح المشكلة. وسنرتب لك منتجاً بديلاً أو استبدالاً أو رد المبلغ حسب الحالة.",
-  "Size exchanges are available for eligible items, subject to stock. Items that have been worn, washed, altered, damaged after delivery, or returned without their original tags may be refused. Nothing in this section limits your statutory rights under Egyptian consumer protection law.": "استبدال المقاس متاح للمنتجات المؤهلة حسب توفر المخزون. وقد يتم رفض المنتجات التي تم ارتداؤها أو غسلها أو تعديلها أو إتلافها بعد الاستلام، أو التي أُعيدت دون بطاقاتها الأصلية. ولا يحد أي بند في هذا القسم من حقوقك القانونية بموجب قانون حماية المستهلك المصري.",
+  "Size exchanges are available for eligible items within 15 days of delivery, subject to stock. Items that have been worn, washed, altered, damaged after delivery, or returned without their original tags may be refused. Nothing in this section limits your statutory rights under Egyptian consumer protection law.": "استبدال المقاس متاح للمنتجات المؤهلة خلال 15 يوماً من تاريخ الاستلام، حسب توفر المخزون. وقد يتم رفض المنتجات التي تم ارتداؤها أو غسلها أو تعديلها أو إتلافها بعد الاستلام، أو التي أُعيدت دون بطاقاتها الأصلية. ولا يحد أي بند في هذا القسم من حقوقك القانونية بموجب قانون حماية المستهلك المصري.",
   "Promo Codes & Bundles": "أكواد الخصم والباقات",
   "Promo codes and offers are valid only for the period, products, and conditions stated when they are offered. Unless we state otherwise, one promo code may be used per order, and promo codes have no cash value and cannot be exchanged for cash.": "تسري أكواد الخصم والعروض فقط خلال الفترة وعلى المنتجات ووفقاً للشروط المذكورة عند طرحها. وما لم نذكر خلاف ذلك، يمكن استخدام كود خصم واحد لكل طلب، وليس لأكواد الخصم قيمة نقدية ولا يمكن استبدالها بمبالغ نقدية.",
   "We may refuse or remove a promo code if it has expired, does not apply to the items in your bag, or has been copied, shared, or used in a way that was not intended.": "يجوز لنا رفض أو إزالة أي كود خصم إذا انتهت صلاحيته، أو لم يكن ينطبق على المنتجات الموجودة في حقيبتك، أو تم نسخه أو مشاركته أو استخدامه بطريقة غير مقصودة.",
@@ -211,6 +213,7 @@ export const arDictionary: Record<string, string> = {
   "© 2026 NFR Wear · Instagram · TikTok · EGP": "© 2026 NFR Wear · Instagram · TikTok · ج.م",
   Instagram: "Instagram",
   TikTok: "TikTok",
+  Facebook: "Facebook",
   "Email address": "البريد الإلكتروني",
   Join: "انضم",
   Subscribed: "تم الاشتراك",
@@ -324,7 +327,7 @@ export const arDictionary: Record<string, string> = {
   "Add to bag": "أضف إلى الحقيبة",
   "Add to bag —": "أضف إلى الحقيبة —",
   "Cash on delivery available": "الدفع عند الاستلام متاح",
-  "30-day free returns": "إرجاع مجاني خلال 30 يوماً",
+  "15-day size exchanges": "استبدال المقاس خلال 15 يوماً",
   "Secure checkout": "دفع آمن",
   Description: "الوصف",
   Details: "التفاصيل",
@@ -338,7 +341,9 @@ export const arDictionary: Record<string, string> = {
   "Hang dry": "يُجفف معلقاً",
   "Cash on delivery available across Egypt. Free shipping over":
     "الدفع عند الاستلام متاح في جميع أنحاء مصر. شحن مجاني للطلبات فوق",
-  ". 30-day returns on": ". إرجاع خلال 30 يوماً للقطع",
+  ". Size exchanges within 15": ". استبدال المقاس خلال 15",
+  "days of delivery on unworn items with tags. Returns and refunds only for": "يوماً من تاريخ الاستلام للقطع غير المستخدمة ومعها البطاقات. الاسترجاع واسترداد المبلغ فقط في حالة",
+  "manufacturing defects or order mistakes.": "عيوب الصناعة أو الأخطاء في الطلب.",
   "unworn items with tags.": "غير المستخدمة مع البطاقات.",
   "Sold out —": "نفدت الكمية —",
   Chest: "الصدر",
@@ -793,7 +798,7 @@ export const arDictionary: Record<string, string> = {
   "Exchange a size": "استبدال المقاس",
   "Free shipping": "شحن مجاني",
   "On orders over EGP 3,500": "للطلبات فوق 3,500 ج.م",
-  "30-day returns": "إرجاع خلال 30 يوماً",
+  "Returns only for defects or mistakes": "الاسترجاع فقط للعيوب أو الأخطاء",
   "Ships in 24h": "يُشحن خلال 24 ساعة",
   "Order before 1 PM": "اطلب قبل الساعة 1 ظهراً",
   "Cairo & Giza": "القاهرة والجيزة",
@@ -803,6 +808,8 @@ export const arDictionary: Record<string, string> = {
   Pack: "التغليف",
   Refund: "استرداد المبلغ",
   "Start a return from your account or with your order number.": "ابدأ الإرجاع من حسابك أو باستخدام رقم طلبك.",
+  "For a manufacturing defect or an order mistake, refunded to your original payment — or by bank transfer for COD orders — within 5–7 days of arrival.":
+    "في حالة عيب صناعة أو خطأ في الطلب، يُسترد المبلغ إلى وسيلة الدفع الأصلية — أو بتحويل بنكي لطلبات الدفع عند الاستلام — خلال 5–7 أيام من وصول المرتجع.",
   "Refunded to your original payment — or by bank transfer for COD orders — within 5–7 days of arrival.":
     "يُسترد المبلغ إلى وسيلة الدفع الأصلية — أو بتحويل بنكي لطلبات الدفع عند الاستلام — خلال 5–7 أيام من وصول المرتجع.",
   "Every NFR piece is cut relaxed. Size down for a closer fit — or let the fit finder decide.":
@@ -885,7 +892,8 @@ export const arDictionary: Record<string, string> = {
   "Do you ship internationally?": "هل تشحنون دولياً؟",
   "International express is listed on Shipping & Returns. Duties and timelines are placeholders until logistics are confirmed.":
     "تفاصيل الشحن الدولي السريع موجودة في صفحة الشحن والإرجاع.",
-  "How long do I have to return?": "كم المدة المتاحة للإرجاع؟",
+  "How long do I have to exchange or return an item?": "كم المدة المتاحة للاستبدال أو الإرجاع؟",
+  "Size exchanges are available within 15 days of delivery for unworn items with tags. Returns and refunds are accepted within 15 days only for manufacturing defects or order mistakes. Start a request from your account or contact support with your order number.": "استبدال المقاس متاح خلال 15 يوماً من تاريخ الاستلام للقطع غير المستخدمة ومعها البطاقات. والاسترجاع واسترداد المبلغ متاحان خلال 15 يوماً فقط في حالة عيوب الصناعة أو الأخطاء في الطلب. ابدأ الطلب من حسابك أو تواصل مع خدمة العملاء برقم طلبك.",
   "How do NFR pieces fit?": "كيف تكون قصّة قطع NFR؟",
   "Every NFR piece is cut relaxed. Use the Fit Finder on product pages and the Size Guide to pick your size.":
     "كل قطع NFR بقصّة مريحة. اختر مقاساً أصغر لقصّة أضيق، أو استخدم محدد المقاس في صفحة المنتج ودليل المقاسات.",

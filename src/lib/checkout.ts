@@ -6,10 +6,23 @@ export const PROMO_CODE = "NFR10";
 /** Member promo code revealed after login / sign-up (10% off, live on the backend). */
 export const MEMBER_PROMO_CODE = "MEGA10";
 
+/** Extra public 10% promo codes (case-insensitive), live on the backend. */
+export const EXTRA_PERCENT_PROMO_CODES = [
+  "SEIF10",
+  "ESSAM10",
+  "BOSHA10",
+  "GIMMY10",
+  "ABSATAR10",
+] as const;
+
 /** True when a code gives the 10% discount in the storefront totals. */
 export function isPercentPromo(promo: string | null | undefined) {
   const code = (promo ?? "").trim().toUpperCase();
-  return code === PROMO_CODE || code === MEMBER_PROMO_CODE;
+  return (
+    code === PROMO_CODE ||
+    code === MEMBER_PROMO_CODE ||
+    (EXTRA_PERCENT_PROMO_CODES as readonly string[]).includes(code)
+  );
 }
 export const PROMO_PERCENT = 10;
 

@@ -74,9 +74,9 @@ export const faqItems: FaqItem[] = [
   {
     id: "return-window",
     category: "returns",
-    question: "How long do I have to return?",
+    question: "How long do I have to exchange or return an item?",
     answer:
-      "30 days from delivery for unworn items with tags. Start a return from your account or contact support with your order number.",
+      "Size exchanges are available within 15 days of delivery for unworn items with tags. Returns and refunds are accepted within 15 days only for manufacturing defects or order mistakes. Start a request from your account or contact support with your order number.",
   },
   {
     id: "fit",

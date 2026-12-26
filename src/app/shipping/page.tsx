@@ -30,8 +30,8 @@ const highlights = [
   },
   {
     icon: "arrow-left" as const,
-    title: "30-day returns",
-    copy: "Unworn, with tags",
+    title: "15-day size exchanges",
+    copy: "Returns only for defects or mistakes",
   },
   {
     icon: "clock" as const,
@@ -75,7 +75,7 @@ const steps = [
   {
     n: "03",
     title: "Refund",
-    copy: "Refunded to your original payment — or by bank transfer for COD orders — within 5–7 days of arrival.",
+    copy: "For a manufacturing defect or an order mistake, refunded to your original payment — or by bank transfer for COD orders — within 5–7 days of arrival.",
   },
 ];
 

@@ -67,7 +67,7 @@ export const legalDocs: Record<
   },
   terms: {
     title: "Terms & Conditions",
-    updated: "December 26, 2026",
+    updated: "December 27, 2026",
     intro:
       "These Terms & Conditions set out the rules for using nfrwear.com and for buying NFR Wear products in Egypt, including orders, payment, shipping, and returns.",
     sections: [
@@ -144,11 +144,12 @@ export const legalDocs: Record<
         id: "returns",
         title: "Returns, Exchanges & Refunds",
         body: [
-          "You may request a return or exchange within 30 days of delivery. To be eligible, items must be unworn and unwashed, with the original tags attached, and returned in the original packaging or bag.",
+          "You may request a size exchange within 15 days of delivery. To be eligible, items must be unworn and unwashed, with the original tags attached, and in the original packaging or bag.",
+          "Returns and refunds are accepted within 15 days of delivery only if the item has a manufacturing defect or if there was a mistake with your order, such as receiving the wrong item or the wrong size. We do not accept returns or refunds for a change of mind.",
           "To start a return, open your account and submit a return request for the order, or contact us with your order number. We arrange the pickup of the returned items.",
           "Once the returned items arrive and have been checked, the refund is issued within 5–7 days of arrival. Refunds for InstaPay orders are returned through the original payment method, and refunds for Cash on Delivery orders are made by bank transfer or another method we confirm with you.",
           "If you received a defective or damaged item, or an item different from the one you ordered, contact us with your order number and photos of the issue. We will arrange a replacement, an exchange, or a refund as appropriate.",
-          "Size exchanges are available for eligible items, subject to stock. Items that have been worn, washed, altered, damaged after delivery, or returned without their original tags may be refused. Nothing in this section limits your statutory rights under Egyptian consumer protection law.",
+          "Size exchanges are available for eligible items within 15 days of delivery, subject to stock. Items that have been worn, washed, altered, damaged after delivery, or returned without their original tags may be refused. Nothing in this section limits your statutory rights under Egyptian consumer protection law.",
         ],
       },
       {
