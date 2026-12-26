@@ -1,33 +1,24 @@
 import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
-import { Suspense } from "react";
-import { connection } from "next/server";
 import { JournalClient } from "@/components/journal/JournalClient";
-import { getArticles } from "@/lib/catalog-data";
-import { JournalSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "The Journal — Streetwear Culture & Drops | المجلة",
+  title: "Journal — From Kemet to the Streets | المدونة",
   description:
-    "Culture, drops, heavyweight fleece craft, and the NFR Wear mindset from Egypt. مقالات وثقافة الستريت وير من نفر وير.",
+    "NFRWEAR — From Kemet to the Streets. Born in Egypt, inspired by the legacy of Ancient Kemet. Ancient roots. Modern attitude. من كيميت إلى الشوارع.",
   path: "/journal",
   keywords: [
+    "NFRWEAR",
     "NFR Wear journal",
+    "From Kemet to the Streets",
+    "Ancient Kemet streetwear",
     "Egyptian streetwear culture",
+    "Eye of Horus streetwear",
     "ثقافة الستريت وير في مصر",
   ],
+  appendCoreKeywords: false,
 });
 
 export default function JournalPage() {
-  return (
-    <Suspense fallback={<JournalSkeleton />}>
-      <JournalData />
-    </Suspense>
-  );
-}
-
-async function JournalData() {
-  await connection();
-  const articles = await getArticles();
-  return <JournalClient articles={articles} />;
+  return <JournalClient />;
 }

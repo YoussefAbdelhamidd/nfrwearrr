@@ -1,96 +1,32 @@
 import type { JournalArticle } from "@/lib/catalog";
 
-export const staticArticles: JournalArticle[] = [
-  {
-    slug: "the-nfr-code",
-    title: "The NFR Code",
-    summary: "More than clothing — a mindset for the relentless.",
-    category: "Culture",
-    dateLabel: "1 Dec 2026",
-    image: {
-      src: "/images/model-2.webp",
-      alt: "The NFR Code",
-    },
-    body: `Built for the relentless.
+/**
+ * The backend journal is the source of truth for article lists. The old
+ * placeholder articles were removed; the Journal page now shows the NFRWEAR
+ * brand manifesto (see `journalManifesto`). Kept as an empty fallback so an
+ * API outage never resurfaces dummy stories, and so retired placeholder slugs
+ * (/journal/the-nfr-code, …) return a real 404.
+ */
+export const staticArticles: JournalArticle[] = [];
 
-NFR is a monochrome code: discipline, power, control. We cut relaxed so the silhouette holds — and we keep the palette strict so the work does the talking.
-
-Short paragraphs, 16 px body on 1.7 line-height, 680 px max measure. This is placeholder copy for UI review until the journal CMS is live.
-
-Wear the instinct.`,
-    featured: true,
-    span: "large",
-  },
-  {
-    slug: "shadow-combat-behind-the-drop",
-    title: "Shadow Combat: Behind the Drop",
-    summary: "Night training. Heavyweight fleece. How the capsule came together.",
-    category: "Drops",
-    dateLabel: "28 Nov 2026",
-    image: {
-      src: "/images/model-1.webp",
-      alt: "Shadow Combat",
-    },
-    body: "Placeholder article body for the Shadow Combat drop story.",
-  },
-  {
-    slug: "the-hoodie-as-armour",
-    title: "The Hoodie as Armour",
-    summary: "Why weight and silhouette matter more than logos.",
-    category: "Culture",
-    dateLabel: "20 Nov 2026",
-    image: {
-      src: "/images/p-hoodie-grey.webp",
-      alt: "Hoodie as armour",
-    },
-    body: "Placeholder article body.",
-  },
-  {
-    slug: "5am-discipline",
-    title: "5 A.M. Discipline",
-    summary: "Training notes from the Inner Circle.",
-    category: "Training",
-    dateLabel: "12 Nov 2026",
-    image: {
-      src: "/images/model-1.webp",
-      alt: "5 A.M. Discipline",
-    },
-    body: "Placeholder article body.",
-  },
-  {
-    slug: "how-we-built-the-core-hoodie",
-    title: "How We Built the Core Hoodie",
-    summary: "480 GSM, double-needle, Eye that holds.",
-    category: "Behind the Seams",
-    dateLabel: "4 Nov 2026",
-    image: {
-      src: "/images/detail-nfr-patch.webp",
-      alt: "Core hoodie build",
-    },
-    body: "Placeholder article body.",
-  },
-  {
-    slug: "monochrome-is-a-mindset",
-    title: "Monochrome Is a Mindset",
-    summary: "Black, white, grey — and nothing else.",
-    category: "Culture",
-    dateLabel: "28 Oct 2026",
-    image: {
-      src: "/images/fabric-2.jpg",
-      alt: "Monochrome mindset",
-    },
-    body: "Placeholder article body.",
-  },
-  {
-    slug: "night-run-playlist-vol-2",
-    title: "Night Run Playlist Vol. 2",
-    summary: "Soundtrack for the grind.",
-    category: "Training",
-    dateLabel: "18 Oct 2026",
-    image: {
-      src: "/images/p-hoodie-black.webp",
-      alt: "Night run",
-    },
-    body: "Placeholder article body.",
-  },
-];
+/**
+ * NFRWEAR brand manifesto — the user's exact English copy, line by line.
+ * Do not reword: every string is rendered verbatim on /journal.
+ */
+export const journalManifesto = {
+  brand: "NFRWEAR",
+  headline: "FROM KEMET TO THE STREETS.",
+  lead: "Our roots are ancient. Our style is timeless.",
+  paragraphs: [
+    "Born in Egypt, NFRWEAR takes inspiration from the legacy of Ancient Kemet and transforms it into a modern streetwear identity.",
+    "The name NFR comes from the ancient Egyptian word Nefer, a symbol associated with beauty, perfection, and excellence. A name rooted in history, reimagined for a new generation.",
+    "We believe fashion is more than what you wear. It’s an attitude. It’s identity. It’s the way you express yourself without saying a word.",
+    "Our style lives between simplicity and aggression. From clean everyday essentials to dark aesthetics, bold graphics, and powerful ancient Egyptian symbols like the Eye of Horus, every piece carries its own character.",
+  ],
+  statements: [
+    "Designed for the streets. Made for every move. Built for those who refuse to blend in.",
+  ],
+  closing: "We don’t recreate the past. We give it a new form.",
+  refrain: "FROM KEMET TO THE STREETS.",
+  signature: "NFRWEAR — ANCIENT ROOTS. MODERN ATTITUDE.",
+} as const;

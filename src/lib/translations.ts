@@ -7,6 +7,16 @@
  */
 
 export const arDictionary: Record<string, string> = {
+  // ---------- Journal — NFRWEAR brand manifesto ----------
+  "FROM KEMET TO THE STREETS.": "من كيميت إلى الشوارع.",
+  "Our roots are ancient. Our style is timeless.": "جذورنا ضاربة في القِدم. وأسلوبنا خالد لا يزول.",
+  "Born in Egypt, NFRWEAR takes inspiration from the legacy of Ancient Kemet and transforms it into a modern streetwear identity.": "وُلدت NFRWEAR في مصر، وتستلهم إرث كيميت القديمة لتحوّله إلى هوية ستريت وير عصرية.",
+  "The name NFR comes from the ancient Egyptian word Nefer, a symbol associated with beauty, perfection, and excellence. A name rooted in history, reimagined for a new generation.": "اسم NFR مأخوذ من الكلمة المصرية القديمة «نفر»، وهي رمز يرتبط بالجمال والكمال والتميّز. اسم متجذّر في التاريخ، أُعيد تقديمه برؤية جديدة لجيل جديد.",
+  "We believe fashion is more than what you wear. It’s an attitude. It’s identity. It’s the way you express yourself without saying a word.": "نؤمن أن الموضة أكثر مما ترتديه. إنها أسلوب في الحياة. إنها هوية. إنها الطريقة التي تعبّر بها عن نفسك دون أن تنطق بكلمة.",
+  "Our style lives between simplicity and aggression. From clean everyday essentials to dark aesthetics, bold graphics, and powerful ancient Egyptian symbols like the Eye of Horus, every piece carries its own character.": "يعيش أسلوبنا بين البساطة والجرأة الحادة. من القطع الأساسية الأنيقة لكل يوم إلى الجماليات الداكنة والرسوم الجريئة والرموز المصرية القديمة القوية مثل عين حورس، تحمل كل قطعة طابعها الخاص.",
+  "Designed for the streets. Made for every move. Built for those who refuse to blend in.": "مصمَّمة للشوارع. مصنوعة لكل حركة. صُنعت لمن يرفضون أن يكونوا مثل الجميع.",
+  "We don’t recreate the past. We give it a new form.": "نحن لا نعيد إنتاج الماضي، بل نمنحه شكلاً جديداً.",
+  "NFRWEAR — ANCIENT ROOTS. MODERN ATTITUDE.": "NFRWEAR — جذور فرعونية عريقة. روح عصرية جريئة.",
   // ---------- Announcement / header / nav ----------
   "FREE SHIPPING ON ORDERS OVER EGP 3,500 · NEW DROP: SHADOW COMBAT":
     "شحن مجاني للطلبات فوق 3,500 ج.م · إصدار جديد: SHADOW COMBAT",

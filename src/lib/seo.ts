@@ -142,6 +142,8 @@ export type PageMetadataInput = {
   robots?: Metadata["robots"];
   /** Use absolute title without appending the layout template. */
   absoluteTitle?: boolean;
+  /** Append the site-wide CORE_KEYWORDS to the page keywords (default true). */
+  appendCoreKeywords?: boolean;
 };
 
 export function buildPageMetadata({
@@ -153,6 +155,7 @@ export function buildPageMetadata({
   type = "website",
   robots,
   absoluteTitle = false,
+  appendCoreKeywords = true,
 }: PageMetadataInput): Metadata {
   const canonical = absoluteUrl(path);
   const ogImage = image
@@ -169,7 +172,9 @@ export function buildPageMetadata({
   return {
     title: absoluteTitle ? { absolute: title } : title,
     description,
-    keywords: keywords ? Array.from(new Set([...keywords, ...CORE_KEYWORDS.slice(0, 10)])) : undefined,
+    keywords: keywords
+      ? Array.from(new Set(appendCoreKeywords ? [...keywords, ...CORE_KEYWORDS.slice(0, 10)] : keywords))
+      : undefined,
     alternates: {
       canonical,
     },

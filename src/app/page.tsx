@@ -27,8 +27,8 @@ import { NewsletterBand } from "@/components/home/NewsletterBand";
 
 const editorialBlocks = [
   {
-    title: "The NFR Code",
-    body: "More than clothing — a mindset for the relentless.",
+    title: "FROM KEMET TO THE STREETS.",
+    body: "Our roots are ancient. Our style is timeless.",
     href: "/journal",
     cta: "Read the journal →",
     image: assets.photos.fabric1,

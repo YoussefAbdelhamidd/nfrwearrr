@@ -1,155 +1,110 @@
-"use client";
-
 import Image from "next/image";
-import Link from "next/link";
-import { useMemo, useState } from "react";
-import type { JournalArticle } from "@/lib/catalog";
+import { assets } from "@/data/assets";
+import { journalManifesto as m } from "@/data/journal";
 import { Button } from "@/components/ui/Button";
-import { ContentHero } from "@/components/content/ContentHero";
-import { cn } from "@/lib/cn";
+import { HeroEye } from "@/components/ui/HeroEye";
 
-const PAGE = 6;
-
-export function JournalClient({ articles }: { articles: JournalArticle[] }) {
-  const filters = ["ALL", ...new Set(articles.map((a) => a.category))];
-  const [filter, setFilter] = useState("ALL");
-  const [visible, setVisible] = useState(PAGE);
-
-  const filtered = useMemo(
-    () => articles.filter((a) => filter === "ALL" || a.category === filter),
-    [articles, filter],
-  );
-
-  const featured = articles.find((a) => a.featured) ?? articles[0];
-  const latest = filtered.filter((a) => a.slug !== featured?.slug);
-  const shown = latest.slice(0, visible);
-
+/**
+ * /journal — NFRWEAR brand manifesto, laid out as a dark-luxury editorial
+ * feature. The English copy comes verbatim from `journalManifesto`; Arabic
+ * visitors get the translation through the site-wide dictionary in
+ * `src/lib/translations.ts`.
+ */
+export function JournalClient() {
   return (
-    <>
-      <ContentHero
-        title="The journal"
-        eyebrow="Culture · Drops · Discipline"
-      />
-
-      <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-20">
-        <div className="mt-8 flex gap-2 overflow-x-auto pb-1">
-          {filters.map((f) => (
-            <button
-              key={f}
-              type="button"
-              onClick={() => {
-                setFilter(f);
-                setVisible(PAGE);
-              }}
-              className={cn(
-                "nfr-label shrink-0 border px-4 py-2",
-                filter === f
-                  ? "border-white bg-white text-black"
-                  : "border-line-strong text-fg-2 hover:text-fg-1",
-              )}
-            >
-              {f}
-            </button>
-          ))}
+    <article className="pb-20 md:pb-28">
+      {/* Editorial hero */}
+      <header className="relative overflow-hidden border-b border-line">
+        <div className="absolute inset-0" aria-hidden>
+          <Image
+            src={assets.photos.fabric2}
+            alt=""
+            fill
+            priority
+            quality={88}
+            className="object-cover opacity-[0.22] grayscale"
+            sizes="100vw"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-ink-1000/40 via-ink-1000/70 to-ink-1000" />
         </div>
+        <HeroEye placement="page" priority className="opacity-[0.32] md:opacity-[0.4]" />
 
-        {featured ? (
-          <article className="mt-10 grid gap-8 border border-line lg:grid-cols-2">
-            <Link
-              href={`/journal/${featured.slug}`}
-              className="relative aspect-[4/3] overflow-hidden bg-ink-900 lg:aspect-auto lg:min-h-[420px]"
-            >
-              <Image
-                src={featured.image.src}
-                alt={featured.image.alt}
-                fill
-                priority
-                className="object-cover grayscale"
-                sizes="(max-width:1024px) 100vw, 50vw"
-              />
-            </Link>
-            <div className="flex flex-col justify-center p-6 md:p-10">
-              <p className="nfr-label text-fg-3">
-                Featured · {featured.category} · 6 min read
-              </p>
-              <h2 className="font-display nfr-display-s mt-4 text-glow">
-                <Link href={`/journal/${featured.slug}`}>{featured.title}</Link>
-              </h2>
-              {featured.summary ? (
-                <p className="mt-4 max-w-md text-sm leading-relaxed text-fg-2">
-                  {featured.summary}
-                </p>
-              ) : null}
-              <Link
-                href={`/journal/${featured.slug}`}
-                className="mt-6 nfr-label text-fg-1 underline underline-offset-4"
-              >
-                Read article →
-              </Link>
-            </div>
-          </article>
-        ) : null}
-
-        <div className="mt-14 flex items-center gap-4">
-          <h2 className="nfr-label shrink-0 text-fg-1">Latest</h2>
-          <div className="h-px flex-1 bg-line" />
-        </div>
-
-        <div className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {shown.map((article) => (
-            <article key={article.slug}>
-              <Link
-                href={`/journal/${article.slug}`}
-                className="relative block aspect-[4/3] overflow-hidden border border-line bg-ink-900"
-              >
-                <Image
-                  src={article.image.src}
-                  alt={article.image.alt}
-                  fill
-                  className="object-cover grayscale transition-transform duration-[var(--dur-base)] group-hover:scale-[1.03]"
-                  sizes="(max-width:768px) 100vw, 33vw"
-                />
-              </Link>
-              <p className="nfr-label mt-4 text-fg-3">
-                {article.category} · {article.dateLabel} · 4 min
-              </p>
-              <h3 className="mt-2 font-display text-[22px] leading-tight text-fg-1">
-                <Link href={`/journal/${article.slug}`}>{article.title}</Link>
-              </h3>
-            </article>
-          ))}
-        </div>
-
-        {filtered.length === 0 ? (
-          <p className="mt-10 border border-line p-8 text-sm text-fg-3">
-            No stories in this category yet.
-          </p>
-        ) : null}
-
-        {latest.length > visible ? (
-          <div className="mt-12 text-center">
-            <p className="nfr-label text-fg-3">
-              Showing {Math.min(visible + (featured ? 1 : 0), articles.length)} of{" "}
-              {articles.length}
-            </p>
-            <div className="mx-auto mt-3 h-px max-w-xs bg-line">
-              <div
-                className="h-px bg-fg-1"
-                style={{
-                  width: `${Math.min(100, ((visible + 1) / Math.max(articles.length, 1)) * 100)}%`,
-                }}
-              />
-            </div>
-            <Button
-              variant="secondary"
-              className="mt-6"
-              onClick={() => setVisible((v) => v + PAGE)}
-            >
-              Load more
-            </Button>
+        <div className="relative z-10 mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-14 pt-14 md:pb-24 md:pt-24">
+          <div className="flex items-center gap-4">
+            <span className="nfr-label text-fg-1">{m.brand}</span>
+            <span className="h-px w-12 bg-line-strong md:w-20" aria-hidden />
+            <span className="nfr-label text-fg-3">The journal</span>
           </div>
-        ) : null}
+
+          <h1 className="font-display mt-8 max-w-[12ch] text-[clamp(52px,15vw,76px)] leading-[0.92] text-glow md:mt-10 md:text-[clamp(88px,10.5vw,156px)]">
+            {m.headline}
+          </h1>
+
+          <p className="mt-8 max-w-2xl text-[18px] leading-relaxed text-fg-1 md:mt-10 md:text-[24px]">
+            {m.lead}
+          </p>
+        </div>
+      </header>
+
+      {/* Story */}
+      <div className="mx-auto max-w-[760px] px-[var(--gutter)] pt-14 md:pt-20">
+        <div className="space-y-8 md:space-y-10">
+          {m.paragraphs.map((paragraph, index) => (
+            <p
+              key={paragraph}
+              className={
+                index === 0
+                  ? "text-[18px] leading-[1.75] text-fg-1 md:text-[21px]"
+                  : "text-[16px] leading-[1.8] text-fg-2 md:text-[18px]"
+              }
+            >
+              {paragraph}
+            </p>
+          ))}
+        </div>
+
+        {/* Statements */}
+        <div className="mt-14 border-y border-line py-10 text-center md:mt-20 md:py-14">
+          {m.statements.map((line) => (
+            <p
+              key={line}
+              className="font-display mx-auto max-w-[22ch] text-[30px] leading-[1.08] text-glow md:text-[46px]"
+            >
+              {line}
+            </p>
+          ))}
+        </div>
+
+        <p className="mt-14 text-center text-[19px] leading-relaxed text-fg-1 md:mt-20 md:text-[24px]">
+          {m.closing}
+        </p>
       </div>
-    </>
+
+      {/* Closing signature */}
+      <footer className="relative mx-auto mt-16 max-w-[var(--content-max)] px-[var(--gutter)] md:mt-24">
+        <div className="relative overflow-hidden border border-line px-6 py-14 text-center md:py-20">
+          <HeroEye
+            placement="page"
+            className="!start-1/2 !end-auto !top-1/2 !w-[min(80vw,520px)] -translate-x-1/2 -translate-y-1/2 opacity-[0.14] rtl:translate-x-1/2"
+          />
+          <div className="relative z-10">
+            <p className="font-display text-[clamp(40px,11vw,64px)] leading-[0.94] text-glow md:text-[clamp(64px,7.5vw,112px)]">
+              {m.refrain}
+            </p>
+            <div className="mx-auto mt-8 h-px w-16 bg-line-strong" aria-hidden />
+            <p className="nfr-label mt-8 text-fg-1 md:text-[14px]">{m.signature}</p>
+
+            <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row md:mt-12">
+              <Button href="/collections/shadow-combat" variant="primary">
+                Explore the collection →
+              </Button>
+              <Button href="/shop" variant="secondary">
+                Shop all →
+              </Button>
+            </div>
+          </div>
+        </div>
+      </footer>
+    </article>
   );
 }
