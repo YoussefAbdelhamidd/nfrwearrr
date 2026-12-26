@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FREE_SHIPPING_THRESHOLD } from "@/data/navigation";
 import { formatPrice } from "@/lib/catalog";
-import { money, PROMO_CODE, totals } from "@/lib/checkout";
+import { isPercentPromo, money, totals } from "@/lib/checkout";
 import { useCart } from "@/components/cart/CartProvider";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Button } from "@/components/ui/Button";
@@ -186,7 +186,7 @@ export function CartPageClient({ featured, catalog }: { featured: Product[]; cat
             onSubmit={(e) => {
               e.preventDefault();
               const next = code.trim().toUpperCase();
-              setPromo(next === PROMO_CODE ? next : null);
+              setPromo(isPercentPromo(next) ? next : null);
             }}
           >
             <input

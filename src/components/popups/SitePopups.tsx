@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { CookieBanner } from "./CookieBanner";
 import { CookiePrefsModal } from "./CookiePrefsModal";
-import { NewsletterModal } from "./NewsletterModal";
+import { SignupOfferModal } from "./SignupOfferModal";
+import { PromoRevealModal } from "./PromoRevealModal";
 
-export function SitePopups() {
+export function SitePopups({ signedIn = false }: { signedIn?: boolean }) {
   const [prefsOpen, setPrefsOpen] = useState(false);
 
   useEffect(() => {
@@ -18,7 +19,8 @@ export function SitePopups() {
     <>
       <CookieBanner onPreferences={() => setPrefsOpen(true)} />
       <CookiePrefsModal open={prefsOpen} onClose={() => setPrefsOpen(false)} />
-      <NewsletterModal />
+      <SignupOfferModal signedIn={signedIn} />
+      <PromoRevealModal />
     </>
   );
 }

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { AccountShell } from "@/components/account/AccountShell";
+import { MemberPromoCard } from "@/components/account/MemberPromoCard";
 import { OrderStatusBadge } from "@/components/account/OrderStatusBadge";
 import { OrderTracker } from "@/components/account/OrderTracker";
 import { Badge } from "@/components/ui/Badge";
@@ -52,6 +53,7 @@ async function Dashboard() {
       ]}
     >
       <div className="grid gap-4 lg:grid-cols-2">
+        <MemberPromoCard />
         <section className="border border-line p-5 lg:col-span-1">
           {latest ? (
             <>

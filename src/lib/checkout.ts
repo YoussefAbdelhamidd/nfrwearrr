@@ -3,6 +3,14 @@ import { formatPrice } from "@/lib/catalog";
 
 export const COD_FEE = 30;
 export const PROMO_CODE = "NFR10";
+/** Member promo code revealed after login / sign-up (10% off, live on the backend). */
+export const MEMBER_PROMO_CODE = "MEGA10";
+
+/** True when a code gives the 10% discount in the storefront totals. */
+export function isPercentPromo(promo: string | null | undefined) {
+  const code = (promo ?? "").trim().toUpperCase();
+  return code === PROMO_CODE || code === MEMBER_PROMO_CODE;
+}
 export const PROMO_PERCENT = 10;
 
 export type ShippingMethodId = "normal" | "same_day";
@@ -189,7 +197,7 @@ export function shippingPriceForZone(
   subtotal: number,
   promo: string | null,
 ): number {
-  const discount = promo === PROMO_CODE ? (subtotal * PROMO_PERCENT) / 100 : 0;
+  const discount = isPercentPromo(promo) ? (subtotal * PROMO_PERCENT) / 100 : 0;
   const afterDiscount = Math.max(0, subtotal - discount);
   if (method === "same_day" && zone.same_day_enabled) {
     return zone.same_day_fee ?? zone.normal_fee;
@@ -213,7 +221,7 @@ export function totals(input: {
   zone?: EgyptShippingZone;
 }) {
   const discount =
-    input.promo === PROMO_CODE ? (input.subtotal * PROMO_PERCENT) / 100 : 0;
+    isPercentPromo(input.promo) ? (input.subtotal * PROMO_PERCENT) / 100 : 0;
   const shipping = input.zone
     ? shippingPriceForZone(input.zone, input.shippingMethod, input.subtotal, input.promo)
     : shippingPrice(input.shippingMethod, input.subtotal, input.promo);

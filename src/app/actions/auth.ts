@@ -12,6 +12,7 @@ import {
 } from "@/lib/auth";
 import { readToken, tokenCookieOptions } from "@/lib/session";
 import { DEMO_TOKEN, UI_ONLY } from "@/lib/ui-mode";
+import { PROMO_REVEAL_COOKIE } from "@/components/popups/promo";
 
 function failure(error: unknown): AuthFormState {
   if (error instanceof ApiError) {
@@ -44,6 +45,19 @@ async function establishDemoSession(requireAdmin: boolean) {
     requireAdmin ? `${DEMO_TOKEN}-admin` : DEMO_TOKEN,
     tokenCookieOptions,
   );
+}
+
+
+/** Flags the client to reveal the MEGA10 member promo code after login / sign-up. */
+async function flagPromoReveal(kind: "login" | "signup") {
+  const jar = await cookies();
+  jar.set(PROMO_REVEAL_COOKIE, kind, {
+    httpOnly: false,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    maxAge: 60 * 10,
+  });
 }
 
 export async function signIn(
@@ -96,6 +110,10 @@ export async function signIn(
     !next.startsWith("/login")
       ? next
       : "";
+  if (mode !== "admin") {
+    await flagPromoReveal("login");
+  }
+
   const destination =
     mode === "admin"
       ? safeNext.startsWith("/admin")
@@ -139,6 +157,7 @@ export async function signUp(
 
   if (UI_ONLY) {
     await establishDemoSession(false);
+    await flagPromoReveal("signup");
     redirect("/account");
   }
 
@@ -159,6 +178,7 @@ export async function signUp(
     return failure(error);
   }
 
+  await flagPromoReveal("signup");
   redirect("/account");
 }
 
