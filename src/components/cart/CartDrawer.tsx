@@ -11,6 +11,12 @@ import { Input } from "@/components/ui/Field";
 import { placeOrder, type CheckoutAddress } from "@/app/actions/checkout";
 import { readAttribution, track } from "@/lib/analytics";
 import { useCart } from "./CartProvider";
+import { getCartRecommendationCatalog } from "@/app/actions/catalog";
+import {
+  pickCartRecommendations,
+  type CartRecommendationProduct,
+} from "@/lib/cart-recommendations";
+import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/cn";
 
 const emptyAddress: CheckoutAddress = {
@@ -36,13 +42,6 @@ const governorates = [
   "Luxor",
   "Aswan",
 ];
-
-const UPSELL = {
-  name: "Core Sweatpants — Black",
-  priceLabel: "EGP 2,150",
-  href: "/shop",
-  image: "/images/p-pants-black.webp",
-} as const;
 
 export function CartDrawer() {
   const {
@@ -71,6 +70,26 @@ export function CartDrawer() {
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const progress = Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100);
   const currency = items[0]?.currency ?? "EGP";
+  const { t } = useI18n();
+  const [catalog, setCatalog] = useState<CartRecommendationProduct[]>([]);
+
+  // "Pairs well with" comes from the live NFR catalog, never from hardcoded demo items.
+  useEffect(() => {
+    if (!isOpen || catalog.length > 0) return;
+    let cancelled = false;
+    getCartRecommendationCatalog()
+      .then((list) => {
+        if (!cancelled) setCatalog(list);
+      })
+      .catch(() => {
+        /* recommendations are optional; keep the bag usable */
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen, catalog.length]);
+
+  const recommendations = pickCartRecommendations(catalog, items, 3);
 
   async function checkout() {
     setBusy(true);
@@ -360,34 +379,53 @@ export function CartDrawer() {
                 })}
               </ul>
 
-              <div className="mt-8 border-t border-line pt-6">
-                <p className="nfr-label text-fg-3">Pairs well with</p>
-                <div className="mt-4 flex gap-4">
-                  <div className="relative h-20 w-16 shrink-0 bg-white/[0.04]">
-                    <Image
-                      src={UPSELL.image}
-                      alt={UPSELL.name}
-                      fill
-                      className="object-cover"
-                      sizes="64px"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1" data-no-translate>
-                      {UPSELL.name}
-                    </p>
-                    <p className="mt-1 text-sm text-fg-2">{UPSELL.priceLabel}</p>
-                    <Button
-                      href={UPSELL.href}
-                      variant="secondary"
-                      className="mt-3 min-h-10 px-4 text-[11px]"
-                      onClick={dismiss}
-                    >
-                      Add
-                    </Button>
-                  </div>
+              {recommendations.length > 0 ? (
+                <div className="mt-8 border-t border-line pt-6">
+                  <p className="nfr-label text-fg-3">Pairs well with</p>
+                  <ul className="mt-4 space-y-4">
+                    {recommendations.map((product) => (
+                      <li key={product.id} className="flex gap-4">
+                        <Link
+                          href={`/product/${product.slug}`}
+                          onClick={dismiss}
+                          className="relative h-20 w-16 shrink-0 bg-white/[0.04]"
+                          aria-label={product.name}
+                        >
+                          {product.image ? (
+                            <Image
+                              src={product.image}
+                              alt={product.name}
+                              fill
+                              className="object-contain p-1"
+                              sizes="64px"
+                            />
+                          ) : null}
+                        </Link>
+                        <div className="min-w-0 flex-1">
+                          <Link
+                            href={`/product/${product.slug}`}
+                            onClick={dismiss}
+                            className="block text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1 hover:text-fg-2"
+                          >
+                            {t(product.name)}
+                          </Link>
+                          <p className="mt-1 text-sm text-fg-2">
+                            {formatPrice(product.price, product.currency)}
+                          </p>
+                          <Button
+                            href={`/product/${product.slug}`}
+                            variant="secondary"
+                            className="mt-3 min-h-10 px-4 text-[11px]"
+                            onClick={dismiss}
+                          >
+                            View
+                          </Button>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
+              ) : null}
             </>
           )}
         </div>

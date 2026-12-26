@@ -14,10 +14,20 @@ import type { Product } from "@/lib/catalog";
 import { cn } from "@/lib/cn";
 import { useHydrated } from "@/lib/use-hydrated";
 import { CartSkeleton } from "@/components/ui/Skeletons";
+import {
+  pickCartRecommendations,
+  toCartRecommendationProducts,
+} from "@/lib/cart-recommendations";
 
-export function CartPageClient({ featured }: { featured: Product[] }) {
+export function CartPageClient({ featured, catalog }: { featured: Product[]; catalog?: Product[] }) {
   const { items, subtotal, updateQuantity, removeItem, itemKey, count } = useCart();
   const hydrated = useHydrated();
+  const recommended = useMemo(() => {
+    const source = catalog && catalog.length > 0 ? catalog : featured;
+    return pickCartRecommendations(toCartRecommendationProducts(source), items, 4)
+      .map((rec) => source.find((p) => p.slug === rec.slug))
+      .filter((p): p is Product => Boolean(p));
+  }, [catalog, featured, items]);
   const [promo, setPromo] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const currency = items[0]?.currency ?? "EGP";
@@ -231,7 +241,7 @@ export function CartPageClient({ featured }: { featured: Product[] }) {
         </aside>
       </div>
 
-      {featured.length > 0 ? (
+      {recommended.length > 0 ? (
         <section className="mt-16">
           <div className="mb-8 flex items-end justify-between border-b border-line pb-4">
             <h2 className="nfr-label text-fg-1">You may also like</h2>
@@ -240,7 +250,7 @@ export function CartPageClient({ featured }: { featured: Product[] }) {
             </Link>
           </div>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4 md:gap-5">
-            {featured.slice(0, 4).map((product) => (
+            {recommended.slice(0, 4).map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>

@@ -29,5 +29,5 @@ async function CartData() {
   const products = await getProducts().catch(() => []);
   const featured = products.filter((p) => p.featured).slice(0, 4);
   const list = featured.length > 0 ? featured : products.slice(0, 4);
-  return <CartPageClient featured={list} />;
+  return <CartPageClient featured={list} catalog={products} />;
 }
