@@ -2,15 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { shopMegaLinks } from "@/data/navigation";
+import { buildShopMenuLinks, shopMegaLinks } from "@/data/navigation";
+import type { ShopCategoryLink } from "@/lib/shop-categories";
 import { cn } from "@/lib/cn";
 
 type Props = {
   open: boolean;
   onNavigate?: () => void;
+  categories?: ShopCategoryLink[];
 };
 
-export function ShopMegaMenu({ open, onNavigate }: Props) {
+export function ShopMegaMenu({ open, onNavigate, categories = [] }: Props) {
+  const shopLinks = buildShopMenuLinks(categories);
   return (
     <div
       className={cn(
@@ -27,7 +30,7 @@ export function ShopMegaMenu({ open, onNavigate }: Props) {
         <div>
           <p className="nfr-label text-fg-3">Shop</p>
           <ul className="mt-5 space-y-3">
-            {shopMegaLinks.shop.map((item) => (
+            {shopLinks.map((item) => (
               <li key={item.label}>
                 <Link
                   href={item.href}

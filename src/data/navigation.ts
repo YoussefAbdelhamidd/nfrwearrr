@@ -19,10 +19,6 @@ export const shopMegaLinks = {
   shop: [
     { label: "New arrivals", href: "/shop" },
     { label: "Mix & Match Bundles", href: "/bundles" },
-    { label: "Hoodies", href: "/shop?category=hoodies" },
-    { label: "Sweatpants", href: "/shop?category=sweatpants" },
-    { label: "Tees", href: "/shop?category=tees" },
-    { label: "Accessories", href: "/shop?category=accessories" },
     { label: "Shop all →", href: "/shop" },
   ],
   collections: [
@@ -52,9 +48,6 @@ export const footerColumns = [
     links: [
       { label: "New Arrivals", href: "/shop" },
       { label: "Mix & Match Bundles", href: "/bundles" },
-      { label: "Hoodies", href: "/shop?category=hoodies" },
-      { label: "Sweatpants", href: "/shop?category=sweatpants" },
-      { label: "Tees", href: "/shop?category=tees" },
       { label: "All Collections", href: "/collections" },
     ],
   },
@@ -97,3 +90,40 @@ export const footerLegal = [
   { label: "Shipping & Returns", href: "/shipping" },
   { label: "Contact", href: "/contact" },
 ] as const;
+
+export type NavLink = { label: string; href: string };
+
+/**
+ * Shop menu links: fixed entries plus only the categories that have products
+ * (computed from the live catalog), then "Shop all".
+ */
+export function buildShopMenuLinks(
+  categories: { label: string; href: string }[],
+): NavLink[] {
+  const [first, second, ...rest] = shopMegaLinks.shop;
+  return [
+    first,
+    second,
+    ...categories.map((c) => ({ label: c.label, href: c.href })),
+    ...rest,
+  ];
+}
+
+/** Footer SHOP column links with only stocked categories inserted. */
+export function buildFooterColumns(
+  categories: { label: string; href: string }[],
+) {
+  return footerColumns.map((col) => {
+    if (col.id !== "shop") return { ...col, links: col.links.map((l) => ({ ...l })) };
+    const [first, second, ...rest] = col.links;
+    return {
+      ...col,
+      links: [
+        { ...first },
+        { ...second },
+        ...categories.map((c) => ({ label: c.label, href: c.href })),
+        ...rest.map((l) => ({ ...l })),
+      ],
+    };
+  });
+}

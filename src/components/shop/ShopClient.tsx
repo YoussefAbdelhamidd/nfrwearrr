@@ -9,6 +9,7 @@ import { HeroEye } from "@/components/ui/HeroEye";
 import { Icon } from "@/components/ui/Icon";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { cn } from "@/lib/cn";
+import { categoriesWithProducts } from "@/lib/shop-categories";
 
 type SortKey = "featured" | "newest" | "price-asc" | "price-desc" | "best";
 
@@ -16,7 +17,6 @@ const PAGE_SIZE = 12;
 const COLLECTION_PAGE_SIZE = 8;
 /** Interlude banner sits after this many products in collection mode. */
 const INTERLUDE_AFTER = 4;
-const QUICK_CATEGORIES = ["all", "hoodies", "sweatpants", "tees", "accessories"] as const;
 
 type Props = {
   products: Product[];
@@ -108,9 +108,19 @@ export function ShopClient({
   const priceActive =
     price !== null && (price[0] > priceBounds.min || price[1] < priceBounds.max);
 
+  // Only categories that actually contain products (empty ones like Tees /
+  // Accessories are never listed); new categories appear once stocked.
+  const stockedCategories = useMemo(() => categoriesWithProducts(products), [products]);
   const categories = useMemo(
-    () => [...new Set(products.map((p) => p.category).filter(Boolean))].sort(),
-    [products],
+    () => stockedCategories.map((c) => c.label),
+    [stockedCategories],
+  );
+  const quickCategories = useMemo(
+    () => [
+      { key: "all", label: "All" },
+      ...stockedCategories.map((c) => ({ key: c.slug, label: c.slug })),
+    ],
+    [stockedCategories],
   );
   const colorOptions = useMemo(() => {
     const map = new Map<string, { hex: string; count: number }>();
@@ -380,8 +390,7 @@ export function ShopClient({
 
             {mode === "shop" ? (
               <div className="mt-8 flex flex-wrap gap-2">
-                {QUICK_CATEGORIES.map((key) => {
-                  const label = key === "all" ? "All" : key;
+                {quickCategories.map(({ key, label }) => {
                   const active =
                     key === "all" ? cats.length === 0 : cats.length === 1 && cats[0] === key;
                   return (

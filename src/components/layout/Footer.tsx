@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { footerColumns } from "@/data/navigation";
+import { buildFooterColumns } from "@/data/navigation";
+import type { ShopCategoryLink } from "@/lib/shop-categories";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { Icon } from "@/components/ui/Icon";
 import { openCookiePreferences } from "@/components/popups/SitePopups";
@@ -48,8 +49,9 @@ function FooterLink({
   );
 }
 
-export function Footer() {
+export function Footer({ categories = [] }: { categories?: ShopCategoryLink[] }) {
   const [openId, setOpenId] = useState<string | null>(null);
+  const footerColumns = buildFooterColumns(categories);
 
   return (
     <footer className="relative mt-auto overflow-hidden border-t border-line">

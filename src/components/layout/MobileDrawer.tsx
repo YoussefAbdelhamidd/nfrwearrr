@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { mobileSecondaryNav, primaryNav, shopMegaLinks } from "@/data/navigation";
+import { buildShopMenuLinks, mobileSecondaryNav, primaryNav, shopMegaLinks } from "@/data/navigation";
+import type { ShopCategoryLink } from "@/lib/shop-categories";
 import { BrandMark } from "@/components/ui/BrandMark";
 import { Icon } from "@/components/ui/Icon";
 import { useCart } from "@/components/cart/CartProvider";
@@ -15,9 +16,11 @@ type Props = {
   open: boolean;
   onClose: () => void;
   user: AuthUser | null;
+  categories?: ShopCategoryLink[];
 };
 
-export function MobileDrawer({ open, onClose, user }: Props) {
+export function MobileDrawer({ open, onClose, user, categories = [] }: Props) {
+  const shopLinks = buildShopMenuLinks(categories);
   const pathname = usePathname();
   const { openSearch } = useCart();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -176,7 +179,7 @@ export function MobileDrawer({ open, onClose, user }: Props) {
               {panel === "shop" ? "SHOP" : "COLLECTIONS"}
             </p>
             <ul className="mt-4">
-              {(panel === "shop" ? shopMegaLinks.shop : shopMegaLinks.collections).map(
+              {(panel === "shop" ? shopLinks : shopMegaLinks.collections).map(
                 (item) => (
                   <li key={item.label}>
                     <Link

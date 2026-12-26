@@ -8,6 +8,7 @@ import { BrandMark } from "@/components/ui/BrandMark";
 import { Icon } from "@/components/ui/Icon";
 import { useCart } from "@/components/cart/CartProvider";
 import type { AuthUser } from "@/lib/auth";
+import type { ShopCategoryLink } from "@/lib/shop-categories";
 import { cn } from "@/lib/cn";
 import { isAuthRoute } from "@/lib/chrome";
 import { AnnouncementBar } from "./AnnouncementBar";
@@ -15,7 +16,14 @@ import { LanguageToggle } from "./LanguageToggle";
 import { MobileDrawer } from "./MobileDrawer";
 import { ShopMegaMenu } from "./ShopMegaMenu";
 
-export function Header({ user = null }: { user?: AuthUser | null }) {
+export function Header({
+  user = null,
+  categories = [],
+}: {
+  user?: AuthUser | null;
+  /** Categories that have at least one product in the live catalog. */
+  categories?: ShopCategoryLink[];
+}) {
   const pathname = usePathname();
   const { count, openCart, openSearch } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
@@ -194,7 +202,7 @@ export function Header({ user = null }: { user?: AuthUser | null }) {
         </div>
 
         <div className="hidden lg:block" onMouseEnter={openShop}>
-          <ShopMegaMenu open={shopOpen} onNavigate={() => setShopOpen(false)} />
+          <ShopMegaMenu open={shopOpen} onNavigate={() => setShopOpen(false)} categories={categories} />
         </div>
       </header>
 
@@ -207,7 +215,7 @@ export function Header({ user = null }: { user?: AuthUser | null }) {
         />
       ) : null}
 
-      <MobileDrawer open={menuOpen} onClose={() => setMenuOpen(false)} user={user} />
+      <MobileDrawer open={menuOpen} onClose={() => setMenuOpen(false)} user={user} categories={categories} />
     </>
   );
 }

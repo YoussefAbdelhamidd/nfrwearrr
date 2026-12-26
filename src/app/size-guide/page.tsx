@@ -5,6 +5,8 @@ import { connection } from "next/server";
 import { ContentHero } from "@/components/content/ContentHero";
 import { SizeGuideClient } from "@/components/content/SizeGuideClient";
 import { getSizeCharts } from "@/lib/content-data";
+import { getProducts } from "@/lib/catalog-data";
+import { categoriesWithProducts } from "@/lib/shop-categories";
 import { ContentSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = buildPageMetadata({
@@ -30,7 +32,14 @@ export default function SizeGuidePage() {
 
 async function SizeGuide() {
   await connection();
-  const charts = await getSizeCharts();
+  const [allCharts, products] = await Promise.all([getSizeCharts(), getProducts().catch(() => [])]);
+  // Hide size charts for categories with no products (e.g. Tees). If the catalog
+  // can't be loaded, fall back to showing every chart.
+  const stocked = new Set(categoriesWithProducts(products).map((c) => c.slug));
+  const entries = Object.entries(allCharts).filter(
+    ([key]) => stocked.size === 0 || stocked.has(key.toLowerCase()),
+  );
+  const charts = (entries.length > 0 ? Object.fromEntries(entries) : allCharts) as typeof allCharts;
 
   return (
     <>

@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 import { getCurrentUser } from "@/lib/session";
+import { getProducts } from "@/lib/catalog-data";
+import { categoriesWithProducts, type ShopCategoryLink } from "@/lib/shop-categories";
 import { Atmosphere } from "@/components/ui/Atmosphere";
 import { ChromeGate } from "./ChromeGate";
 import { Header } from "./Header";
@@ -28,7 +30,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
           <main className="flex-1">{children}</main>
           <Suspense fallback={null}>
             <ChromeGate hideOnAuth>
-              <Footer />
+              <StockedFooter />
             </ChromeGate>
           </Suspense>
         </div>
@@ -40,7 +42,17 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
   );
 }
 
+async function stockedCategories(): Promise<ShopCategoryLink[]> {
+  const products = await getProducts().catch(() => []);
+  return categoriesWithProducts(products);
+}
+
 async function AuthedHeader() {
-  const user = await getCurrentUser();
-  return <Header user={user} />;
+  const [user, categories] = await Promise.all([getCurrentUser(), stockedCategories()]);
+  return <Header user={user} categories={categories} />;
+}
+
+async function StockedFooter() {
+  const categories = await stockedCategories();
+  return <Footer categories={categories} />;
 }
