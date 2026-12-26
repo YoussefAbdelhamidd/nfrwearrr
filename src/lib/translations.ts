@@ -341,9 +341,8 @@ export const arDictionary: Record<string, string> = {
   "Hang dry": "يُجفف معلقاً",
   "Cash on delivery available across Egypt. Free shipping over":
     "الدفع عند الاستلام متاح في جميع أنحاء مصر. شحن مجاني للطلبات فوق",
-  ". Size exchanges within 15": ". استبدال المقاس خلال 15",
-  "days of delivery on unworn items with tags. Returns and refunds only for": "يوماً من تاريخ الاستلام للقطع غير المستخدمة ومعها البطاقات. الاسترجاع واسترداد المبلغ فقط في حالة",
-  "manufacturing defects or order mistakes.": "عيوب الصناعة أو الأخطاء في الطلب.",
+  ". Size exchanges within 15 days of delivery on unworn items with tags. Returns and refunds only for manufacturing defects or order mistakes.":
+    ". استبدال المقاس خلال 15 يوماً من تاريخ الاستلام للقطع غير المستخدمة ومعها البطاقات. الاسترجاع واسترداد المبلغ فقط في حالة عيوب الصناعة أو الأخطاء في الطلب.",
   "unworn items with tags.": "غير المستخدمة مع البطاقات.",
   "Sold out —": "نفدت الكمية —",
   Chest: "الصدر",
