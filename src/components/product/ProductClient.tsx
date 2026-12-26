@@ -21,6 +21,30 @@ import { cn } from "@/lib/cn";
 import { addToWishlist } from "@/app/actions/wishlist";
 import { track } from "@/lib/analytics";
 
+// NFR Wear's full size run. The backend only lists sizes that are in stock,
+// so any size missing from a product's variants is shown as "Out of stock".
+const STANDARD_SIZES = ["M", "L", "XL", "2XL"];
+const SIZE_ORDER = ["XS", "S", "M", "L", "XL", "2XL", "XXL", "3XL"];
+
+function normalizeSize(s: string) {
+  const upper = s.trim().toUpperCase();
+  return upper === "XXL" ? "2XL" : upper;
+}
+
+/** Every standard size, in order, plus any extra size the product itself lists. */
+function allSizesFor(productSizes: string[]) {
+  const result = [...STANDARD_SIZES];
+  for (const s of productSizes) {
+    const n = normalizeSize(s);
+    if (n && !result.includes(n)) result.push(n);
+  }
+  return result.sort((a, b) => {
+    const ia = SIZE_ORDER.indexOf(a);
+    const ib = SIZE_ORDER.indexOf(b);
+    return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib);
+  });
+}
+
 export function ProductClient({
   product,
   related,
@@ -58,7 +82,6 @@ export function ProductClient({
   const inStock = variant ? variant.inStock : product.variants.some((v) => v.inStock);
   const sizeSoldOut = Boolean(
     size &&
-      product.variants.some((v) => v.sizeName === size) &&
       !product.variants.some(
         (v) =>
           v.sizeName === size &&
@@ -98,7 +121,21 @@ export function ProductClient({
     return () => io.disconnect();
   }, []);
 
+  const displaySizes = allSizesFor(product.sizes);
+
+  function sizeAvailable(s: string) {
+    const target = normalizeSize(s);
+    return product.variants.some(
+      (v) =>
+        normalizeSize(v.sizeName) === target &&
+        (!color || v.colorName === color.label) &&
+        v.inStock,
+    );
+  }
+
   function chooseSize(s: string) {
+    // Out-of-stock sizes are shown but can never be selected.
+    if (!sizeAvailable(s)) return;
     setSize(s);
     setSizeError(false);
   }
@@ -141,15 +178,6 @@ export function ProductClient({
     }
     setWishSaved(true);
     void track("add_to_wishlist", { slug: product.slug });
-  }
-
-  function sizeAvailable(s: string) {
-    return product.variants.some(
-      (v) =>
-        v.sizeName === s &&
-        (!color || v.colorName === color.label) &&
-        v.inStock,
-    );
   }
 
   return (
@@ -462,32 +490,41 @@ export function ProductClient({
               </div>
             </div>
             <div
-              className="grid grid-cols-6 gap-1.5 sm:gap-2"
+              className="grid grid-cols-4 gap-1.5 sm:gap-2"
               role="group"
               aria-labelledby="pdp-size-label"
               aria-describedby={sizeError ? "pdp-size-error" : undefined}
             >
-              {product.sizes.map((s) => {
+              {displaySizes.map((s) => {
                 const available = sizeAvailable(s);
                 return (
                   <button
                     key={s}
                     type="button"
                     onClick={() => chooseSize(s)}
-                    aria-pressed={size === s}
-                    aria-label={available ? s : `${s}, sold out`}
+                    disabled={!available}
+                    aria-disabled={!available}
+                    aria-pressed={available ? size === s : undefined}
+                    aria-label={available ? s : `${s}, Out of stock`}
                     className={cn(
-                      "relative min-h-12 min-w-0 border text-sm font-semibold uppercase tracking-wider transition-[box-shadow,background-color]",
-                      size === s
+                      "relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-0.5 border px-1 py-2 text-sm font-semibold uppercase tracking-wider transition-[box-shadow,background-color]",
+                      size === s && available
                         ? "border-white bg-white text-black shadow-[var(--glow-sm)]"
                         : sizeError
                           ? "border-fg-1 text-fg-1"
                           : "border-line-strong text-fg-1 hover:shadow-[var(--glow-outline)]",
-                      !available && "nfr-size-soldout",
-                      !available && size !== s && "text-fg-3",
+                      !available &&
+                        "cursor-not-allowed border-line bg-ink-900/40 text-fg-3 hover:shadow-none",
                     )}
                   >
-                    {s}
+                    <span className={cn(!available && "line-through decoration-fg-3/70")}>
+                      {s}
+                    </span>
+                    {!available ? (
+                      <span className="max-w-full whitespace-nowrap text-[9px] font-medium normal-case leading-none tracking-normal text-fg-3 sm:text-[10px]">
+                        Out of stock
+                      </span>
+                    ) : null}
                   </button>
                 );
               })}
