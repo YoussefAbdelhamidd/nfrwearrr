@@ -8,7 +8,7 @@ import { getLegalContent } from "@/lib/content-data";
 import { ContentSkeleton } from "@/components/ui/Skeletons";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Terms of Service | الشروط والأحكام",
+  title: "Terms & Conditions | الشروط والأحكام",
   description:
     "NFR Wear terms of service and conditions for shopping on nfrwear.com in Egypt. الشروط والأحكام لموقع نفر وير.",
   path: "/terms",
@@ -24,22 +24,18 @@ export default function TermsPage() {
 
 async function Terms() {
   await connection();
-  const [privacy, terms, cookies] = await Promise.all([
-    getLegalContent("privacy"),
-    getLegalContent("terms"),
-    getLegalContent("cookies"),
-  ]);
+  const terms = await getLegalContent("terms");
 
   return (
     <>
       <ContentHero
-        title="Privacy & terms"
+        title="Terms & Conditions"
         crumbs={[
           { label: "Home", href: "/" },
           { label: "Legal" },
         ]}
       />
-      <LegalClient initial="terms" docs={{ privacy, terms, cookies }} />
+      <LegalClient initial="terms" docs={{ terms }} />
     </>
   );
 }

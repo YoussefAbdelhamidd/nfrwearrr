@@ -71,8 +71,13 @@ export async function getFaqContent(): Promise<{
 export async function getLegalContent(doc: LegalDoc): Promise<{
   title: string;
   updated: string;
+  intro?: string;
   sections: LegalSection[];
 }> {
+  // The Terms & Conditions are maintained in code (src/data/legal.ts). An older
+  // CMS revision on the backend still holds short draft terms, so the code copy
+  // is the source of truth for /terms.
+  if (doc === "terms") return legalDocs.terms;
   const page = await getCmsPage(doc).catch(() => null);
   const config = sectionConfig(page, "legal");
   if (!config) return legalDocs[doc];
@@ -80,6 +85,7 @@ export async function getLegalContent(doc: LegalDoc): Promise<{
   return {
     title: page?.title || legalDocs[doc].title,
     updated: typeof config.updated === "string" ? config.updated : legalDocs[doc].updated,
+    intro: typeof config.intro === "string" ? config.intro : legalDocs[doc].intro,
     sections: Array.isArray(config.sections)
       ? (config.sections as LegalSection[])
       : legalDocs[doc].sections,
