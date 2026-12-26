@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const primaryImage = product.images[0] ?? product.cardImage;
   const baseDesc =
     product.description?.trim() ||
-    `Shop ${product.name} by NFR Wear — heavyweight Egyptian streetwear built for oversized comfort.`;
+    `Shop ${product.name} by NFR Wear — heavyweight Egyptian streetwear built for relaxed comfort.`;
 
   return buildPageMetadata({
     title: `${product.name} — ${priceText}`,

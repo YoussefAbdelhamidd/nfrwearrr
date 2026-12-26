@@ -83,7 +83,7 @@ export const faqItems: FaqItem[] = [
     category: "sizing",
     question: "How do NFR pieces fit?",
     answer:
-      "Every NFR piece is cut oversized. Size down for a regular fit, or use the Fit Finder on product pages and the Size Guide.",
+      "Every NFR piece is cut relaxed. Use the Fit Finder on product pages and the Size Guide to pick your size.",
   },
   {
     id: "account-guest",

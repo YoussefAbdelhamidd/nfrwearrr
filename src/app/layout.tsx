@@ -67,7 +67,7 @@ export const metadata: Metadata = {
     template: "%s · NFR Wear",
   },
   description:
-    "NFR Wear — Egyptian black-and-white heavyweight streetwear. Shop oversized double zip-up hoodies, crewnecks, baggy balloon sweatpants & mix-and-match bundles with Egypt-wide shipping and cash on delivery. نفر وير للملابس الستريت وير المصرية.",
+    "NFR Wear — Egyptian black-and-white heavyweight streetwear. Shop heavyweight double zip-up hoodies, crewnecks, baggy balloon sweatpants & mix-and-match bundles with Egypt-wide shipping and cash on delivery. نفر وير للملابس الستريت وير المصرية.",
   keywords: CORE_KEYWORDS,
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
@@ -84,14 +84,14 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: "NFR Wear — Egyptian Heavyweight Streetwear | نفر وير",
     description:
-      "Oversized hoodies, double zip-up hoodies, crewnecks, baggy balloon sweatpants & mix-and-match bundles built in Egypt. Cash on delivery available across Egypt.",
+      "Heavyweight hoodies, double zip-up hoodies, crewnecks, baggy balloon sweatpants & mix-and-match bundles built in Egypt. Cash on delivery available across Egypt.",
     images: [DEFAULT_OG_IMAGE],
   },
   twitter: {
     card: "summary_large_image",
     title: "NFR Wear — Egyptian Heavyweight Streetwear | نفر وير",
     description:
-      "Oversized hoodies, double zip-up hoodies, crewnecks, baggy balloon sweatpants & mix-and-match bundles built in Egypt.",
+      "Heavyweight hoodies, double zip-up hoodies, crewnecks, baggy balloon sweatpants & mix-and-match bundles built in Egypt.",
     images: [DEFAULT_OG_IMAGE.url],
   },
   robots: {

@@ -11,7 +11,7 @@ import { ContentSkeleton } from "@/components/ui/Skeletons";
 export const metadata: Metadata = buildPageMetadata({
   title: "FAQ — Orders, Shipping, COD & Sizing | الأسئلة الشائعة",
   description:
-    "Answers to frequently asked questions about NFR Wear orders, Egypt-wide delivery, cash on delivery (COD), oversized sizing, and returns. الأسئلة الشائعة عن الطلبات والشحن والدفع عند الاستلام والمقاسات في مصر.",
+    "Answers to frequently asked questions about NFR Wear orders, Egypt-wide delivery, cash on delivery (COD), sizing, and returns. الأسئلة الشائعة عن الطلبات والشحن والدفع عند الاستلام والمقاسات في مصر.",
   path: "/faq",
   keywords: [
     "NFR Wear FAQ",

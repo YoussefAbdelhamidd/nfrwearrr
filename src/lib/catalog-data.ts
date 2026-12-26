@@ -83,9 +83,18 @@ async function cachedCollections() {
   cacheLife("minutes");
   cacheTag("collections");
   const { data } = await apiRequest<ListResponse>(catalogBase(), "/collections");
-  return listOf(data)
+  const collections = listOf(data)
     .map(mapCollection)
     .filter((collection): collection is CollectionSummary => collection != null);
+  // The site carries only our real collection, Shadow Combat.
+  const shadow = collections.filter((c) => c.slug === "shadow-combat");
+  return shadow.length > 0
+    ? shadow
+    : fallbackCollections.map((c) => ({
+        slug: c.slug,
+        name: c.name,
+        description: c.description,
+      }));
 }
 
 async function cachedCollectionProducts(slug: string) {
@@ -172,6 +181,15 @@ export async function getCollectionProducts(slug: string): Promise<Product[]> {
   try {
     return await cachedCollectionProducts(slug);
   } catch {
+    // Shadow Combat is our real NFR collection: if the collection endpoint
+    // hiccups, show the real catalog instead of an empty/demo collection.
+    if (slug.toLowerCase() === "shadow-combat") {
+      try {
+        return await cachedProducts({});
+      } catch {
+        return [];
+      }
+    }
     return filterStaticProducts({ collection: slug });
   }
 }

@@ -1,3 +1,4 @@
+import { withoutOversized } from "@/lib/fit-wording";
 export type ProductColor = {
   id: string;
   label: string;
@@ -193,7 +194,7 @@ export function mapProduct(raw: unknown): Product | null {
   const category = asRecord(record.category);
   const categoryName = asString(category?.name || record.category);
   const categorySlug = asString(category?.slug);
-  const description = asString(record.description);
+  const description = withoutOversized(asString(record.description));
   const details = splitLines(record.care_instructions ?? record.details);
 
   let badge: Product["badge"];

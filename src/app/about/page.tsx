@@ -10,7 +10,7 @@ import { HeroEye } from "@/components/ui/HeroEye";
 export const metadata: Metadata = buildPageMetadata({
   title: "About NFR Wear — Egyptian Streetwear Brand | عن نفر وير",
   description:
-    "NFR Wear is an Egyptian monochrome heavyweight streetwear brand built on discipline, power, and control — oversized hoodies, crewnecks, and baggy sweatpants. عن براند نفر وير للستريت وير المصري.",
+    "NFR Wear is an Egyptian monochrome heavyweight streetwear brand built on discipline, power, and control — heavyweight hoodies, crewnecks, and baggy sweatpants. عن براند نفر وير للستريت وير المصري.",
   path: "/about",
   keywords: [
     "About NFR Wear",
@@ -35,7 +35,7 @@ const craft: { title: string; copy: string; image: { src: string; alt: string };
     image: assets.photos.fabric1,
   },
   {
-    title: "Oversized",
+    title: "Relaxed fit",
     copy: "Dropped shoulders, boxy body.",
     image: assets.photos.hoodieBlack,
   },

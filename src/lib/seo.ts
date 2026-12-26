@@ -22,7 +22,7 @@ export const CORE_KEYWORDS: string[] = [
   "streetwear Egypt",
   "Cairo streetwear",
   "Alexandria streetwear",
-  "oversized hoodie Egypt",
+  "heavyweight hoodie Egypt",
   "double zip-up hoodie Egypt",
   "baggy balloon sweatpants Egypt",
   "heavyweight crewneck Egypt",
@@ -35,11 +35,11 @@ export const CORE_KEYWORDS: string[] = [
   "نفر وير",
   "ملابس ستريت وير مصر",
   "ستريت وير مصري",
-  "هودي اوفر سايز مصر",
+  "هودي تقيل مصر",
   "هودي بسوستة مزدوجة",
   "بنطلون سويت بانتس باجي",
   "بنطلون بالون فيت",
-  "كرو نك اوفر سايز",
+  "كرو نك تقيل",
   "باندلز ستريت وير",
   "ملابس شبابي مصر",
   "دفع عند الاستلام مصر",
@@ -76,14 +76,14 @@ export function productBilingualTerms(product: Pick<Product, "slug" | "name" | "
   const s = `${product.slug} ${product.name}`.toLowerCase();
   if (s.includes("zip")) {
     return {
-      arLabel: "هودي بسوستة مزدوجة اوفر سايز",
+      arLabel: "هودي بسوستة مزدوجة تقيل",
       keywords: [
         product.name,
         "double zip-up hoodie Egypt",
-        "oversized zip hoodie Egypt",
+        "heavyweight zip hoodie Egypt",
         "heavyweight hoodie Egypt",
         "هودي بسوستة مزدوجة",
-        "هودي اوفر سايز مصر",
+        "هودي تقيل مصر",
         "ستريت وير مصري",
         "دفع عند الاستلام مصر",
       ],
@@ -91,14 +91,14 @@ export function productBilingualTerms(product: Pick<Product, "slug" | "name" | "
   }
   if (s.includes("crewneck")) {
     return {
-      arLabel: "كرو نك اوفر سايز تقيل",
+      arLabel: "كرو نك تقيل",
       keywords: [
         product.name,
         "heavyweight crewneck Egypt",
-        "oversized crewneck Egypt",
+        "heavyweight crewneck Egypt",
         "black crewneck streetwear Egypt",
-        "كرو نك اوفر سايز",
-        "سويت شيرت اوفر سايز مصر",
+        "كرو نك تقيل",
+        "سويت شيرت تقيل مصر",
         "ملابس ستريت وير مصر",
         "دفع عند الاستلام مصر",
       ],
@@ -114,17 +114,17 @@ export function productBilingualTerms(product: Pick<Product, "slug" | "name" | "
         "heavyweight fleece sweatpants Egypt",
         "بنطلون سويت بانتس باجي",
         "بنطلون بالون فيت",
-        "سويت بانتس اوفر سايز مصر",
+        "سويت بانتس تقيل مصر",
         "دفع عند الاستلام مصر",
       ],
     };
   }
   return {
-    arLabel: "ملابس ستريت وير مصري اوفر سايز",
+    arLabel: "ملابس ستريت وير مصري تقيل",
     keywords: [
       product.name,
       "Egyptian streetwear",
-      "oversized streetwear Egypt",
+      "heavyweight streetwear Egypt",
       "ملابس ستريت وير مصر",
       "ستريت وير مصري",
       "دفع عند الاستلام مصر",
@@ -239,7 +239,7 @@ export function organizationJsonLd() {
     logo: `${SITE_URL}/icon.png`,
     image: DEFAULT_OG_IMAGE.url,
     description:
-      "Egyptian black-and-white heavyweight streetwear brand. Oversized hoodies, double zip-up hoodies, crewnecks, baggy balloon-fit sweatpants, and mix-and-match bundles with Egypt-wide shipping and cash on delivery. براند ستريت وير مصري للملابس الأوفر سايز والهوديز والبنطلونات الباجي.",
+      "Egyptian black-and-white heavyweight streetwear brand. Heavyweight hoodies, double zip-up hoodies, crewnecks, baggy balloon-fit sweatpants, and mix-and-match bundles with Egypt-wide shipping and cash on delivery. براند ستريت وير مصري للملابس التقيلة والهوديز والبنطلونات الباجي.",
     email: BRAND_EMAIL,
     currenciesAccepted: "EGP",
     paymentAccepted: "Cash on Delivery, InstaPay",

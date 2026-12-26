@@ -31,7 +31,7 @@ export const assets = {
     },
     bannerBottoms: {
       src: "/images/catalog/banner-bottoms.webp",
-      alt: "NFR heavyweight oversized sweatpants in pitch black, light gray, and midnight blue",
+      alt: "NFR heavyweight sweatpants in pitch black, light gray, and midnight blue",
       width: 1280,
       height: 720,
     },
@@ -67,13 +67,13 @@ export const assets = {
     },
     hoodieBlack: {
       src: "/images/p-hoodie-black.webp",
-      alt: "Black oversized NFR hoodie on black",
+      alt: "Black NFR hoodie on black",
       width: 819,
       height: 1024,
     },
     hoodieGrey: {
       src: "/images/p-hoodie-grey.webp",
-      alt: "Charcoal grey oversized NFR hoodie on black",
+      alt: "Charcoal grey NFR hoodie on black",
       width: 655,
       height: 819,
     },
@@ -91,7 +91,7 @@ export const assets = {
     },
     teeBlack: {
       src: "/images/p-tee-black.jpg",
-      alt: "Black oversized tee floating in smoke",
+      alt: "Black tee floating in smoke",
       width: 864,
       height: 1152,
     },

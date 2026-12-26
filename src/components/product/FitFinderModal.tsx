@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 
-type FitPref = "regular" | "oversized" | "extra";
+type FitPref = "regular" | "relaxed" | "extra";
 
 type Props = {
   open: boolean;
@@ -23,7 +23,7 @@ function recommend(heightCm: number, weightKg: number, fit: FitPref, sizes: stri
   else if (heightCm >= 168 || weightKg >= 66) index = 1;
   else index = 0;
 
-  if (fit === "oversized") index += 1;
+  if (fit === "relaxed") index += 1;
   if (fit === "extra") index += 2;
   if (fit === "regular" && weightKg < 70) index = Math.max(0, index - 1);
 
@@ -39,7 +39,7 @@ export function FitFinderModal({ open, onClose, sizes, onUseSize }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [height, setHeight] = useState("178");
   const [weight, setWeight] = useState("76");
-  const [fit, setFit] = useState<FitPref>("oversized");
+  const [fit, setFit] = useState<FitPref>("relaxed");
   const [result, setResult] = useState<string | null>(null);
   const [alt, setAlt] = useState<string | null>(null);
 
@@ -132,7 +132,7 @@ export function FitFinderModal({ open, onClose, sizes, onUseSize }: Props) {
             {(
               [
                 ["regular", "Regular"],
-                ["oversized", "Oversized"],
+                ["relaxed", "Relaxed"],
                 ["extra", "Extra"],
               ] as const
             ).map(([key, label]) => (

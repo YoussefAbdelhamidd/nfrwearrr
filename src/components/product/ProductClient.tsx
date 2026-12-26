@@ -503,7 +503,7 @@ export function ProductClient({
               </p>
             ) : null}
             <p className="mt-3 text-[12px] text-fg-3">
-              Oversized fit — model is 185 cm wearing L. (placeholder)
+              Relaxed fit — model is 185 cm wearing L.
             </p>
           </div>
 

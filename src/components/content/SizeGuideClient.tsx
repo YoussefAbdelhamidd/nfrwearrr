@@ -9,7 +9,7 @@ import { cn } from "@/lib/cn";
 
 type Charts = typeof fallbackCharts;
 type Cat = keyof Charts;
-type Fit = "regular" | "oversized" | "extra";
+type Fit = "regular" | "relaxed" | "extra";
 
 export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }) {
   const keys = Object.keys(charts) as Cat[];
@@ -17,7 +17,7 @@ export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }
   const [unit, setUnit] = useState<"cm" | "in">("cm");
   const [height, setHeight] = useState("178");
   const [weight, setWeight] = useState("76");
-  const [fit, setFit] = useState<Fit>("oversized");
+  const [fit, setFit] = useState<Fit>("relaxed");
   const [result, setResult] = useState<string | null>(null);
 
   const chart = charts[cat] ?? charts[keys[0]];
@@ -142,7 +142,7 @@ export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }
         </div>
         <p className="nfr-label mt-5 text-fg-3">Preferred fit</p>
         <div className="mt-2 grid grid-cols-3 gap-2">
-          {(["regular", "oversized", "extra"] as const).map((f) => (
+          {(["regular", "relaxed", "extra"] as const).map((f) => (
             <button
               key={f}
               type="button"

@@ -12,7 +12,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useCart } from "@/components/cart/CartProvider";
 import { SearchResultsSkeleton } from "@/components/ui/Skeletons";
 
-const TRENDING = ["SHADOW COMBAT", "HOODIES", "OVERSIZED", "GREY"] as const;
+const TRENDING = ["SHADOW COMBAT", "HOODIES", "SWEATPANTS", "BLACK"] as const;
 const RECENT_KEY = "nfr-recent-searches";
 
 function readRecent(): string[] {

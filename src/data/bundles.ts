@@ -105,7 +105,7 @@ export const BUNDLES: BundleDefinition[] = [
       "Both pieces added directly to your bag with live stock verification",
     ],
     materials: ["Heavyweight brushed cotton-blend fleece", "Embroidered NFR chest & thigh marks"],
-    fit: ["Oversized boxy crewneck", "Wide-leg baggy open-hem sweatpants with clean elastic waist"],
+    fit: ["Boxy heavyweight crewneck", "Wide-leg baggy open-hem sweatpants with clean elastic waist"],
   },
   {
     slug: "double-zip-hoodie-sweatpants",

@@ -15,6 +15,14 @@ const nextConfig: NextConfig = {
       { protocol: "http", hostname: "localhost", pathname: "/storage/**" },
     ],
   },
+  async redirects() {
+    return [
+      // Old placeholder collections now point at our real collection.
+      { source: "/collections/core", destination: "/collections/shadow-combat", permanent: true },
+      { source: "/collections/horus", destination: "/collections/shadow-combat", permanent: true },
+      { source: "/collections/essentials", destination: "/collections/shadow-combat", permanent: true },
+    ];
+  },
   turbopack: {
     rules: {
       "*.css": {

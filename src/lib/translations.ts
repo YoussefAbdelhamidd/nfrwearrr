@@ -151,8 +151,8 @@ export const arDictionary: Record<string, string> = {
   "More than clothing — a mindset for the relentless.": "أكثر من مجرد ملابس — عقلية لمن لا يتوقف.",
   "Read the journal →": "اقرأ المدونة ←",
   "Built Different": "مصنوعون بشكل مختلف",
-  "Oversized fits. Heavyweight premiums. Made to endure.":
-    "قصّات واسعة. خامات ثقيلة فاخرة. صُنعت لتدوم.",
+  "Relaxed fits. Heavyweight premiums. Made to endure.":
+    "قصّات مريحة. خامات ثقيلة فاخرة. صُنعت لتدوم.",
   "Learn more →": "اعرف المزيد ←",
   "480 GSM Fleece": "فليس 480 جرام",
   "Brushed interior, double-needle seams.": "بطانة ناعمة، وخياطة مزدوجة متينة.",
@@ -226,7 +226,7 @@ export const arDictionary: Record<string, string> = {
   "Select a size": "اختر المقاس",
   "Select Size": "اختر المقاس",
   "Select size": "اختر المقاس",
-  "Oversized fit — model is 185 cm wearing L. (placeholder)": "قصّة واسعة — طول العارض 185 سم ويرتدي مقاس L.",
+  "Relaxed fit — model is 185 cm wearing L.": "قصّة مريحة — طول العارض 185 سم ويرتدي مقاس L.",
   "Select a size to check stock": "اختر المقاس لمعرفة التوفر",
   "Only 3 left": "باقي 3 فقط",
   "In stock — ships in 24h": "متوفر — يُشحن خلال 24 ساعة",
@@ -272,7 +272,7 @@ export const arDictionary: Record<string, string> = {
   Weight: "الوزن",
   "Preferred fit": "القصّة المفضلة",
   Regular: "عادي",
-  Oversized: "واسع",
+  "Relaxed fit": "قصّة مريحة",
   Extra: "واسع جداً",
   "Recommended size": "المقاس المقترح",
   "Result is a suggestion — rules and ranges are a placeholder until the size chart is final.":
@@ -712,8 +712,8 @@ export const arDictionary: Record<string, string> = {
   "Start a return from your account or with your order number.": "ابدأ الإرجاع من حسابك أو باستخدام رقم طلبك.",
   "Refunded to your original payment — or by bank transfer for COD orders — within 5–7 days of arrival.":
     "يُسترد المبلغ إلى وسيلة الدفع الأصلية — أو بتحويل بنكي لطلبات الدفع عند الاستلام — خلال 5–7 أيام من وصول المرتجع.",
-  "Every NFR piece is cut oversized. Size down for a regular fit — or let the fit finder decide.":
-    "كل قطع NFR بقصّة واسعة. اختر مقاساً أصغر لقصّة عادية — أو دع محدد المقاس يقرر.",
+  "Every NFR piece is cut relaxed. Size down for a closer fit — or let the fit finder decide.":
+    "كل قطع NFR بقصّة مريحة. اختر مقاساً أصغر لقصّة أضيق — أو دع محدد المقاس يقرر.",
   "Recommended size:": "المقاس المقترح:",
   "fit as designed.": "بالقصّة المصممة.",
 
@@ -794,8 +794,8 @@ export const arDictionary: Record<string, string> = {
     "تفاصيل الشحن الدولي السريع موجودة في صفحة الشحن والإرجاع.",
   "How long do I have to return?": "كم المدة المتاحة للإرجاع؟",
   "How do NFR pieces fit?": "كيف تكون قصّة قطع NFR؟",
-  "Every NFR piece is cut oversized. Size down for a regular fit, or use the Fit Finder on product pages and the Size Guide.":
-    "كل قطع NFR بقصّة واسعة. اختر مقاساً أصغر لقصّة عادية، أو استخدم محدد المقاس في صفحة المنتج ودليل المقاسات.",
+  "Every NFR piece is cut relaxed. Use the Fit Finder on product pages and the Size Guide to pick your size.":
+    "كل قطع NFR بقصّة مريحة. اختر مقاساً أصغر لقصّة أضيق، أو استخدم محدد المقاس في صفحة المنتج ودليل المقاسات.",
   "Do I need an account to order?": "هل أحتاج إلى حساب للطلب؟",
   "No — guest checkout works. Create an account anytime to track orders and save addresses faster.":
     "لا — يمكنك الشراء كزائر. وأنشئ حساباً في أي وقت لتتبع الطلبات وحفظ العناوين بسهولة.",
@@ -834,11 +834,11 @@ export const arDictionary: Record<string, string> = {
   "Man looking over his shoulder in a black hoodie with Eye of Horus on the hood":
     "رجل ينظر من فوق كتفه مرتدياً هودي أسود عليه عين حورس",
   "Silhouette in hoodie and sweatpants backlit by smoke": "ظل شخص يرتدي هودي وبنطالاً رياضياً مع إضاءة خلفية",
-  "Black oversized NFR hoodie on black": "هودي NFR أسود واسع على خلفية سوداء",
-  "Charcoal grey oversized NFR hoodie on black": "هودي NFR رمادي واسع على خلفية سوداء",
+  "Black NFR hoodie on black": "هودي NFR أسود على خلفية سوداء",
+  "Charcoal grey NFR hoodie on black": "هودي NFR رمادي على خلفية سوداء",
   "Black NFR sweatpants on black": "بنطال رياضي NFR أسود على خلفية سوداء",
   "Grey NFR sweatpants on black": "بنطال رياضي NFR رمادي على خلفية سوداء",
-  "Black oversized tee floating in smoke": "تيشيرت أسود واسع",
+  "Black tee floating in smoke": "تيشيرت أسود",
   "Close-up of NFR sleeve cuff and heavyweight fleece": "لقطة مقربة لأسورة كم NFR والفليس الثقيل",
   "Embroidered NFR patch on heavyweight black fleece": "شعار NFR مطرز على فليس أسود ثقيل",
   "Macro of grey ribbed knit cuff and jersey in fog": "لقطة مقربة لأسورة رمادية محبوكة",
@@ -895,7 +895,7 @@ export const arDictionary: Record<string, string> = {
   in: "بوصة",
   kg: "كجم",
   regular: "عادي",
-  oversized: "واسع",
+  relaxed: "مريح",
   extra: "واسع جداً",
   "178 cm": "178 سم",
   "76 kg": "76 كجم",

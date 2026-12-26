@@ -1,3 +1,4 @@
+import { withoutOversizedDeep } from "@/lib/fit-wording";
 import { cacheLife, cacheTag } from "next/cache";
 import { ApiError, apiRequest, catalogBase } from "@/lib/api";
 import { faqCategories, faqItems, type FaqCategory, type FaqItem } from "@/data/faq";
@@ -64,7 +65,7 @@ export async function getFaqContent(): Promise<{
     ? (config.categories as { id: FaqCategory; label: string }[])
     : faqCategories;
   const items = Array.isArray(config.items) ? (config.items as FaqItem[]) : faqItems;
-  return { categories, items };
+  return withoutOversizedDeep({ categories, items });
 }
 
 export async function getLegalContent(doc: LegalDoc): Promise<{

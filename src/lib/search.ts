@@ -38,5 +38,5 @@ export const POPULAR_SEARCHES = [
   "Sweatpants",
   "Shadow Combat",
   "Black",
-  "Oversized",
+  "Crewneck",
 ] as const;

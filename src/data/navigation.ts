@@ -27,8 +27,6 @@ export const shopMegaLinks = {
   ],
   collections: [
     { label: "Shadow Combat", href: "/collections/shadow-combat" },
-    { label: "Core", href: "/collections/core" },
-    { label: "Horus", href: "/collections/horus" },
     { label: "All collections →", href: "/collections" },
   ],
   features: [
@@ -36,11 +34,6 @@ export const shopMegaLinks = {
       label: "NEW: SHADOW COMBAT →",
       href: "/collections/shadow-combat",
       image: "/images/model-1.webp",
-    },
-    {
-      label: "CORE ESSENTIALS →",
-      href: "/collections/core",
-      image: "/images/p-hoodie-black.webp",
     },
   ],
 } as const;

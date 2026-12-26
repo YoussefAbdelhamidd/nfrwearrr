@@ -17,18 +17,18 @@ import {
 export const metadata: Metadata = buildPageMetadata({
   title: "Shop Streetwear — Hoodies, Crewnecks & Baggy Sweatpants | تسوق",
   description:
-    "Shop NFR Wear Egyptian heavyweight streetwear: oversized double zip-up hoodies, black crewnecks, and baggy balloon-fit sweatpants in EGP with Egypt-wide delivery & cash on delivery. تسوق هوديز اوفر سايز، كرو نك، وبنطلونات سويت بانتس باجي في مصر.",
+    "Shop NFR Wear Egyptian heavyweight streetwear: heavyweight double zip-up hoodies, black crewnecks, and baggy balloon-fit sweatpants in EGP with Egypt-wide delivery & cash on delivery. تسوق هوديز تقيلة، كرو نك، وبنطلونات سويت بانتس باجي في مصر.",
   path: "/shop",
   keywords: [
     "shop streetwear Egypt",
-    "oversized hoodie Egypt",
+    "heavyweight hoodie Egypt",
     "double zip-up hoodie Egypt",
     "baggy balloon sweatpants Egypt",
     "heavyweight crewneck Egypt",
     "تسوق ملابس ستريت وير مصر",
-    "هودي اوفر سايز مصر",
+    "هودي تقيل مصر",
     "بنطلون سويت بانتس باجي",
-    "كرو نك اوفر سايز",
+    "كرو نك تقيل",
   ],
 });
 
@@ -75,7 +75,7 @@ async function ShopData({
           collectionPageJsonLd({
             name: "NFR Wear Shop — Egyptian Heavyweight Streetwear",
             description:
-              "Heavyweight oversized hoodies, double zip-up hoodies, crewnecks, and baggy balloon sweatpants in Egypt.",
+              "Heavyweight hoodies, double zip-up hoodies, crewnecks, and baggy balloon sweatpants in Egypt.",
             path: "/shop",
             items: products.map((p) => ({
               name: p.name,

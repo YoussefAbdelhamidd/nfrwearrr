@@ -5,7 +5,7 @@ export const metadata: Metadata = buildPageMetadata({
   title: "NFR Wear — Egyptian Heavyweight Streetwear | نفر وير",
   absoluteTitle: true,
   description:
-    "NFR Wear — Egyptian black-and-white heavyweight streetwear. Shop oversized double zip-up hoodies, crewnecks, baggy balloon sweatpants & mix-and-match bundles with Egypt-wide shipping and cash on delivery. ملابس ستريت وير مصري أوفر سايز.",
+    "NFR Wear — Egyptian black-and-white heavyweight streetwear. Shop heavyweight double zip-up hoodies, crewnecks, baggy balloon sweatpants & mix-and-match bundles with Egypt-wide shipping and cash on delivery. ملابس ستريت وير مصري تقيلة.",
   path: "/",
   keywords: CORE_KEYWORDS,
 });
@@ -36,7 +36,7 @@ const editorialBlocks = [
   },
   {
     title: "Built Different",
-    body: "Oversized fits. Heavyweight premiums. Made to endure.",
+    body: "Relaxed fits. Heavyweight premiums. Made to endure.",
     href: "/about",
     cta: "Learn more →",
     image: assets.photos.fabric2,

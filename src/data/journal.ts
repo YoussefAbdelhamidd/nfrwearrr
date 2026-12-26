@@ -13,7 +13,7 @@ export const staticArticles: JournalArticle[] = [
     },
     body: `Built for the relentless.
 
-NFR is a monochrome code: discipline, power, control. We cut oversized so the silhouette holds — and we keep the palette strict so the work does the talking.
+NFR is a monochrome code: discipline, power, control. We cut relaxed so the silhouette holds — and we keep the palette strict so the work does the talking.
 
 Short paragraphs, 16 px body on 1.7 line-height, 680 px max measure. This is placeholder copy for UI review until the journal CMS is live.
 

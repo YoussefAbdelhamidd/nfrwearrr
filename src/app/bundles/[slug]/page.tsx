@@ -34,7 +34,7 @@ export async function generateMetadata({
   const priceText = `EGP ${pricing.finalPrice.toLocaleString("en-US")}`;
   const arBundleName =
     bundle.slug === "crewneck-sweatpants"
-      ? "باندل كرو نك اوفر سايز + بنطلون سويت بانتس باجي"
+      ? "باندل كرو نك تقيل + بنطلون سويت بانتس باجي"
       : "باندل هودي بسوستة مزدوجة + بنطلون سويت بانتس باجي";
 
   return buildPageMetadata({

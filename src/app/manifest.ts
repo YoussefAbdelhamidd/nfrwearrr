@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "NFR Wear — Egyptian Heavyweight Streetwear | نفر وير",
     short_name: "NFR Wear",
     description:
-      "Egyptian black-and-white heavyweight streetwear. Oversized hoodies, double zip-up hoodies, crewnecks, baggy balloon sweatpants, and mix-and-match bundles.",
+      "Egyptian black-and-white heavyweight streetwear. Heavyweight hoodies, double zip-up hoodies, crewnecks, baggy balloon sweatpants, and mix-and-match bundles.",
     start_url: "/",
     display: "standalone",
     background_color: "#050505",

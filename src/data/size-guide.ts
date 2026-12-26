@@ -54,7 +54,7 @@ export function cmToIn(cm: number) {
 export function recommendSize(
   heightCm: number,
   weightKg: number,
-  fit: "regular" | "oversized" | "extra",
+  fit: "regular" | "relaxed" | "extra",
 ) {
   let index = 2;
   if (heightCm >= 188 || weightKg >= 90) index = 4;
@@ -63,7 +63,7 @@ export function recommendSize(
   else if (heightCm >= 168 || weightKg >= 66) index = 1;
   else index = 0;
 
-  if (fit === "oversized") index += 1;
+  if (fit === "relaxed") index += 1;
   if (fit === "extra") index += 2;
   if (fit === "regular" && weightKg < 70) index = Math.max(0, index - 1);
 
