@@ -259,6 +259,7 @@ export function ProductClient({
                     alt={img.alt}
                     fill
                     priority={i === 0}
+                    quality={95}
                     className="object-contain object-center drop-shadow-[0_18px_32px_rgba(0,0,0,0.55)]"
                     sizes="100vw"
                   />
@@ -380,8 +381,9 @@ export function ProductClient({
                   alt={image.alt}
                   fill
                   priority
+                  quality={95}
                   className="z-[2] object-contain object-center drop-shadow-[0_20px_36px_rgba(0,0,0,0.55)]"
-                  sizes="(max-width:1024px) 100vw, 55vw"
+                  sizes="(max-width:1024px) 100vw, 60vw"
                 />
                 <button
                   type="button"

@@ -74,7 +74,7 @@ export function ProductZoom({ open, onClose, images, index, onIndexChange }: Pro
 
       <div className="relative flex h-full items-center justify-center px-4 pb-28 pt-16">
         <div className="relative h-full w-full max-w-4xl">
-          <Image src={image.src} alt={image.alt} fill className="object-contain" sizes="90vw" priority />
+          <Image src={image.src} alt={image.alt} fill className="object-contain" sizes="100vw" quality={95} priority />
         </div>
       </div>
 
