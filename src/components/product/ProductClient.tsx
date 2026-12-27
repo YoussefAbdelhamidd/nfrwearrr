@@ -15,7 +15,6 @@ import { ProductCard } from "@/components/shop/ProductCard";
 import { Accordion } from "@/components/ui/Accordion";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { HeroEye } from "@/components/ui/HeroEye";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 import { addToWishlist } from "@/app/actions/wishlist";
@@ -220,8 +219,7 @@ export function ProductClient({
 
       <div className="mx-auto grid max-w-[var(--content-max)] grid-cols-[minmax(0,1fr)] gap-6 px-[var(--gutter)] pb-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-10">
         {/* Gallery */}
-        <div className="relative -mx-[var(--gutter)] min-w-0 overflow-hidden bg-transparent [background-image:radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.08)_0%,rgba(255,255,255,0.02)_45%,transparent_72%)] lg:hidden">
-          <HeroEye placement="product" priority />
+        <div className="relative -mx-[var(--gutter)] min-w-0 overflow-hidden bg-[#0b0b0d] lg:hidden">
           {show3d && product.glbSrc ? (
             <div className="relative z-[2] aspect-[4/5]">
               <ProductViewer3D
@@ -329,9 +327,8 @@ export function ProductClient({
             ))}
           </div>
 
-          <div className="relative order-1 aspect-[4/5] overflow-hidden border border-line/60 bg-transparent [background-image:radial-gradient(ellipse_at_50%_45%,rgba(255,255,255,0.08)_0%,rgba(255,255,255,0.02)_45%,transparent_72%)] lg:order-2 lg:aspect-auto lg:min-h-[640px]">
-            <HeroEye placement="product" priority />
-            {product.badge === "NEW" ? (
+          <div className="relative order-1 aspect-[4/5] overflow-hidden border border-line/60 bg-[#0b0b0d] lg:order-2 lg:aspect-auto lg:min-h-[640px]">
+              {product.badge === "NEW" ? (
               <span className="absolute start-4 top-4 z-10">
                 <Badge>New</Badge>
               </span>
