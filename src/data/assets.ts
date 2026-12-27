@@ -36,7 +36,7 @@ export const assets = {
       height: 720,
     },
     bannerSets: {
-      src: "/images/catalog/banner-sets.webp",
+      src: "/images/catalog/ai-banner-sets.webp",
       alt: "NFR full sets and studio editorial lookbook",
       width: 1280,
       height: 720,

@@ -134,6 +134,41 @@ export function mapVariant(raw: unknown): CatalogVariant | null {
   };
 }
 
+
+/** Photorealistic AI model studio galleries. Replaces API real-human photos on product pages. */
+const AI_MODEL_GALLERIES: Record<string, string[]> = {
+  "nfr-black-crewneck": [
+    "/images/catalog/ai-nfr-black-crewneck-01.webp",
+    "/images/catalog/ai-nfr-black-crewneck-02.webp",
+    "/images/catalog/ai-nfr-black-crewneck-03.webp",
+  ],
+  "nfr-black-sweatpants": [
+    "/images/catalog/ai-nfr-black-sweatpants-01.webp",
+    "/images/catalog/ai-nfr-black-sweatpants-02.webp",
+    "/images/catalog/ai-nfr-black-sweatpants-03.webp",
+  ],
+  "nfr-light-gray-sweatpants": [
+    "/images/catalog/ai-nfr-light-gray-sweatpants-01.webp",
+    "/images/catalog/ai-nfr-light-gray-sweatpants-02.webp",
+    "/images/catalog/ai-nfr-light-gray-sweatpants-03.webp",
+  ],
+  "nfr-midnight-blue-sweatpants": [
+    "/images/catalog/ai-nfr-midnight-blue-sweatpants-01.webp",
+    "/images/catalog/ai-nfr-midnight-blue-sweatpants-02.webp",
+    "/images/catalog/ai-nfr-midnight-blue-sweatpants-03.webp",
+  ],
+  "nfr-black-double-zip-up-hoodie": [
+    "/images/catalog/ai-nfr-black-double-zip-up-hoodie-01.webp",
+    "/images/catalog/ai-nfr-black-double-zip-up-hoodie-02.webp",
+    "/images/catalog/ai-nfr-black-double-zip-up-hoodie-03.webp",
+  ],
+  "nfr-burgundy-double-zip-up-hoodie": [
+    "/images/catalog/ai-nfr-burgundy-double-zip-up-hoodie-01.webp",
+    "/images/catalog/ai-nfr-burgundy-double-zip-up-hoodie-02.webp",
+    "/images/catalog/ai-nfr-burgundy-double-zip-up-hoodie-03.webp",
+  ],
+};
+
 export function mapProduct(raw: unknown): Product | null {
   const record = asRecord(raw);
   if (!record || !asString(record.slug)) return null;
@@ -189,6 +224,14 @@ export function mapProduct(raw: unknown): Product | null {
       ...FALLBACK_PRODUCT_IMAGE,
       alt: asString(record.name) || FALLBACK_PRODUCT_IMAGE.alt,
     });
+  }
+
+  const aiGallery = AI_MODEL_GALLERIES[asString(record.slug)];
+  if (aiGallery) {
+    images.length = 0;
+    for (const src of aiGallery) {
+      images.push({ src, alt: asString(record.name) });
+    }
   }
 
   const category = asRecord(record.category);

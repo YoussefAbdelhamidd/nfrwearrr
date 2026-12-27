@@ -71,31 +71,31 @@ export const BUNDLES: BundleDefinition[] = [
     },
     images: [
       {
-        src: "/images/catalog/bundle-crewneck-pants-01.webp",
+        src: "/images/catalog/ai-nfr-black-crewneck-01.webp",
         alt: "NFR Crewneck and Sweatpants bundle — full black set look 1",
       },
       {
-        src: "/images/catalog/bundle-crewneck-pants-02.webp",
+        src: "/images/catalog/ai-nfr-black-crewneck-02.webp",
         alt: "NFR Crewneck and Sweatpants bundle — full set look 2",
       },
       {
-        src: "/images/catalog/bundle-crewneck-pants-03.webp",
+        src: "/images/catalog/ai-nfr-black-crewneck-03.webp",
         alt: "NFR Crewneck and Sweatpants bundle — full set look 3",
       },
       {
-        src: "/images/catalog/bundle-crewneck-pants-04.webp",
+        src: "/images/catalog/ai-nfr-black-sweatpants-01.webp",
         alt: "NFR Crewneck and Sweatpants bundle — full set look 4",
       },
       {
-        src: "/images/catalog/bundle-crewneck-pants-05.webp",
+        src: "/images/catalog/ai-nfr-black-sweatpants-02.webp",
         alt: "NFR Crewneck and Sweatpants bundle — full set look 5",
       },
       {
-        src: "/images/catalog/bundle-crewneck-pants-06.webp",
+        src: "/images/catalog/ai-nfr-midnight-blue-sweatpants-01.webp",
         alt: "NFR Crewneck and Sweatpants bundle — full set look 6",
       },
       {
-        src: "/images/catalog/bundle-crewneck-pants-07.webp",
+        src: "/images/catalog/ai-nfr-light-gray-sweatpants-01.webp",
         alt: "NFR Crewneck and Sweatpants bundle — navy sweatpants mix look 7",
       },
     ],
@@ -139,27 +139,27 @@ export const BUNDLES: BundleDefinition[] = [
     },
     images: [
       {
-        src: "/images/catalog/bundle-zip-hoodie-pants-01.webp",
+        src: "/images/catalog/ai-nfr-burgundy-double-zip-up-hoodie-01.webp",
         alt: "NFR Double Zip-Up Hoodie and Sweatpants bundle — burgundy & light gray look 1",
       },
       {
-        src: "/images/catalog/bundle-zip-hoodie-pants-02.webp",
+        src: "/images/catalog/ai-nfr-burgundy-double-zip-up-hoodie-02.webp",
         alt: "NFR Double Zip-Up Hoodie and Sweatpants bundle — burgundy & black mix look 2",
       },
       {
-        src: "/images/catalog/bundle-zip-hoodie-pants-03.webp",
+        src: "/images/catalog/ai-nfr-burgundy-double-zip-up-hoodie-03.webp",
         alt: "NFR Double Zip-Up Hoodie and Sweatpants bundle — black zip-up & light gray look 3",
       },
       {
-        src: "/images/catalog/bundle-zip-hoodie-pants-04.webp",
+        src: "/images/catalog/ai-nfr-black-double-zip-up-hoodie-01.webp",
         alt: "NFR Double Zip-Up Hoodie and Sweatpants bundle — duo styling look 4",
       },
       {
-        src: "/images/catalog/bundle-zip-hoodie-pants-05.webp",
+        src: "/images/catalog/ai-nfr-black-double-zip-up-hoodie-02.webp",
         alt: "NFR Double Zip-Up Hoodie and Sweatpants bundle — black zip-up studio look 5",
       },
       {
-        src: "/images/catalog/bundle-zip-hoodie-pants-06.webp",
+        src: "/images/catalog/ai-nfr-black-double-zip-up-hoodie-03.webp",
         alt: "NFR Double Zip-Up Hoodie and Sweatpants bundle — close detail look 6",
       },
     ],
