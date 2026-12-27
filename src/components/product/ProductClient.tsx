@@ -723,6 +723,11 @@ export function ProductClient({
         onClose={() => setSizeGuideOpen(false)}
         productName={product.name}
         highlightSize={size}
+        isSweatpants={
+          /sweatpants|pants/i.test(product.categorySlug || "") ||
+          /sweatpants|pants/i.test(product.category || "") ||
+          /sweatpants/i.test(product.slug || "")
+        }
         onFindSize={() => {
           setSizeGuideOpen(false);
           setFitOpen(true);

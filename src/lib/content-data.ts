@@ -3,7 +3,7 @@ import { cacheLife, cacheTag } from "next/cache";
 import { ApiError, apiRequest, catalogBase } from "@/lib/api";
 import { faqCategories, faqItems, type FaqCategory, type FaqItem } from "@/data/faq";
 import { legalDocs, type LegalDoc, type LegalSection } from "@/data/legal";
-import { sizeCharts } from "@/data/size-guide";
+import { sizeCharts, sweatpantsChart } from "@/data/size-guide";
 import { UI_ONLY } from "@/lib/ui-mode";
 
 export type CmsSection = {
@@ -95,8 +95,10 @@ export async function getLegalContent(doc: LegalDoc): Promise<{
 export async function getSizeCharts() {
   const page = await getCmsPage("size-guide").catch(() => null);
   const config = sectionConfig(page, "size_charts");
-  if (!config || !config.charts || typeof config.charts !== "object") {
-    return sizeCharts;
-  }
-  return config.charts as typeof sizeCharts;
+  const charts =
+    !config || !config.charts || typeof config.charts !== "object"
+      ? sizeCharts
+      : (config.charts as typeof sizeCharts);
+  // The sweatpants chart always comes from the official NFR size chart in code.
+  return { ...charts, sweatpants: sweatpantsChart };
 }

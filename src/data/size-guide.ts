@@ -5,10 +5,36 @@ export type SizeRow = {
   sleeve: number;
 };
 
-export const sizeCharts: Record<
-  "hoodies" | "sweatpants" | "tees",
-  { label: string; headers: [string, string, string]; rows: SizeRow[] }
-> = {
+/** Sweatpants chart: garment length & width in cm plus the recommended body weight range. */
+export type PantsSizeRow = {
+  size: string;
+  length: number;
+  width: number;
+  weight: string;
+};
+
+export type SizeChart = {
+  label: string;
+  headers: [string, string, string];
+  rows: SizeRow[];
+  /** Present only for the sweatpants chart (Length / Width / Weight). */
+  pantsRows?: PantsSizeRow[];
+};
+
+/** Official NFR Sweatpants size chart (M, L, XL, 2XL). */
+export const sweatpantsChart: SizeChart = {
+  label: "Sweatpants",
+  headers: ["Length", "Width", "Weight"],
+  rows: [],
+  pantsRows: [
+    { size: "M", length: 107, width: 52, weight: "55–70kg" },
+    { size: "L", length: 109, width: 52, weight: "70–85kg" },
+    { size: "XL", length: 110, width: 56, weight: "85–100kg" },
+    { size: "2XL", length: 111, width: 56, weight: "100–120kg" },
+  ],
+};
+
+export const sizeCharts: Record<"hoodies" | "sweatpants" | "tees", SizeChart> = {
   hoodies: {
     label: "Hoodies",
     headers: ["Chest", "Length", "Sleeve"],
@@ -21,18 +47,7 @@ export const sizeCharts: Record<
       { size: "XXL", chest: 138, length: 78, sleeve: 70 },
     ],
   },
-  sweatpants: {
-    label: "Sweatpants",
-    headers: ["Waist", "Inseam", "Leg opening"],
-    rows: [
-      { size: "XS", chest: 70, length: 74, sleeve: 22 },
-      { size: "S", chest: 74, length: 76, sleeve: 23 },
-      { size: "M", chest: 78, length: 78, sleeve: 24 },
-      { size: "L", chest: 84, length: 80, sleeve: 25 },
-      { size: "XL", chest: 90, length: 82, sleeve: 26 },
-      { size: "XXL", chest: 96, length: 84, sleeve: 27 },
-    ],
-  },
+  sweatpants: sweatpantsChart,
   tees: {
     label: "Tees",
     headers: ["Chest", "Length", "Sleeve"],

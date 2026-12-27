@@ -113,6 +113,7 @@ export const arDictionary: Record<string, string> = {
   "NFR Sets": "أطقم NFR",
   "Available Sets": "الأطقم المتاحة",
   "All bundles →": "كل الباندلز ←",
+  "View all bundles →": "عرض كل الباندلز ←",
   "Build your set →": "كوّن طقمك ←",
   "Crewneck + Sweatpants Bundle": "باندل الكرونيك + البنطلون",
   "Crewneck + Pants Set": "باندل كرونيك + بنطلون",
@@ -347,6 +348,7 @@ export const arDictionary: Record<string, string> = {
   "Sold out —": "نفدت الكمية —",
   Chest: "الصدر",
   Length: "الطول",
+  Width: "العرض",
   Sleeve: "الكم",
   "How to measure": "طريقة القياس",
   "A Chest, pit to pit ×2 · B Length, high shoulder to hem · C Sleeve, shoulder seam to cuff.":
@@ -992,6 +994,11 @@ export const arDictionary: Record<string, string> = {
   "free over": "مجاني فوق",
   "Unworn, tags on, original bag. We arrange the pickup.": "غير مستخدمة، مع البطاقات والحقيبة الأصلية. ونحن نرتب الاستلام.",
   cm: "سم",
+  "Lay the sweatpants flat. Length is from the waistband to the hem. Width is measured across the waist. Weight is the recommended body weight range for each size.":
+    "افرد البنطلون بشكل مسطح. الطول من حزام الوسط حتى الحافة السفلية. العرض يُقاس عند الوسط. الوزن هو نطاق وزن الجسم الموصى به لكل مقاس.",
+  "Length, waistband to hem · Width, across the waist · Weight, recommended body weight range.":
+    "الطول من حزام الوسط حتى الحافة السفلية · العرض عند الوسط · الوزن هو نطاق وزن الجسم الموصى به.",
+  "Between sizes? Choose by your weight range.": "متردد بين مقاسين؟ اختر حسب نطاق وزنك.",
   in: "بوصة",
   kg: "كجم",
   regular: "عادي",
@@ -1038,6 +1045,7 @@ const patterns: Pattern[] = [
   [/^With photos \((\d+)\)$/, (n) => `مع صور (${n})`],
   [/^Size (.+)$/, (x) => `المقاس ${x}`],
   [/^(\d+) stars?$/, (n) => `${n} نجوم`],
+  [/^(\d+(?:[.–-]\d+)?)kg$/, (x) => `${x} كجم`],
   [/^Use size (.+)$/, (x) => `استخدم مقاس ${x}`],
   [/^Place order — (COD|INSTAPAY)$/, (x) => `تأكيد الطلب — ${x === "COD" ? "الدفع عند الاستلام" : "InstaPay"}`],
   [/^Place order — pay on delivery · (.+)$/, (x) => `تأكيد الطلب — الدفع عند الاستلام · ${x.replace(/\bEGP\b/, "ج.م")}`],

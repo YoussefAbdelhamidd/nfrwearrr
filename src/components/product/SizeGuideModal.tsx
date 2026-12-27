@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
+import { sweatpantsChart } from "@/data/size-guide";
 
 const ROWS_CM = [
   { size: "XS", chest: 104, length: 68, sleeve: 60 },
@@ -13,12 +14,19 @@ const ROWS_CM = [
   { size: "XXL", chest: 134, length: 78, sleeve: 65 },
 ] as const;
 
+function normalizeSize(size?: string) {
+  const s = size?.toUpperCase() ?? "";
+  return s === "XXL" ? "2XL" : s;
+}
+
 type Props = {
   open: boolean;
   onClose: () => void;
   productName: string;
   highlightSize?: string;
   onFindSize?: () => void;
+  /** When true, shows the official sweatpants chart (Length / Width / Weight). */
+  isSweatpants?: boolean;
 };
 
 export function SizeGuideModal({
@@ -27,6 +35,7 @@ export function SizeGuideModal({
   productName,
   highlightSize,
   onFindSize,
+  isSweatpants = false,
 }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [unit, setUnit] = useState<"cm" | "in">("cm");
@@ -47,6 +56,16 @@ export function SizeGuideModal({
   }, [open, onClose]);
 
   if (!open) return null;
+
+  const pantsRows = (sweatpantsChart.pantsRows ?? []).map((row) =>
+    unit === "cm"
+      ? { ...row, lengthText: `${row.length}cm`, widthText: `${row.width}cm` }
+      : {
+          ...row,
+          lengthText: `${Math.round((row.length / 2.54) * 10) / 10}in`,
+          widthText: `${Math.round((row.width / 2.54) * 10) / 10}in`,
+        },
+  );
 
   const rows = ROWS_CM.map((row) =>
     unit === "cm"
@@ -115,26 +134,51 @@ export function SizeGuideModal({
               <thead>
                 <tr className="nfr-label text-fg-3">
                   <th className="pb-3 font-semibold">Size</th>
-                  <th className="pb-3 font-semibold">Chest</th>
-                  <th className="pb-3 font-semibold">Length</th>
-                  <th className="pb-3 font-semibold">Sleeve</th>
+                  {isSweatpants ? (
+                    <>
+                      <th className="pb-3 font-semibold">Length</th>
+                      <th className="pb-3 font-semibold">Width</th>
+                      <th className="pb-3 font-semibold">Weight</th>
+                    </>
+                  ) : (
+                    <>
+                      <th className="pb-3 font-semibold">Chest</th>
+                      <th className="pb-3 font-semibold">Length</th>
+                      <th className="pb-3 font-semibold">Sleeve</th>
+                    </>
+                  )}
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
-                  <tr
-                    key={row.size}
-                    className={cn(
-                      "border-t border-line",
-                      highlightSize?.toUpperCase() === row.size && "bg-ink-900",
-                    )}
-                  >
-                    <td className="py-3 font-semibold text-fg-1">{row.size}</td>
-                    <td className="py-3 text-fg-2">{row.chest}</td>
-                    <td className="py-3 text-fg-2">{row.length}</td>
-                    <td className="py-3 text-fg-2">{row.sleeve}</td>
-                  </tr>
-                ))}
+                {isSweatpants
+                  ? pantsRows.map((row) => (
+                      <tr
+                        key={row.size}
+                        className={cn(
+                          "border-t border-line",
+                          normalizeSize(highlightSize) === row.size && "bg-ink-900",
+                        )}
+                      >
+                        <td className="py-3 font-semibold text-fg-1">{row.size}</td>
+                        <td className="py-3 text-fg-2">{row.lengthText}</td>
+                        <td className="py-3 text-fg-2">{row.widthText}</td>
+                        <td className="py-3 text-fg-2">{row.weight}</td>
+                      </tr>
+                    ))
+                  : rows.map((row) => (
+                      <tr
+                        key={row.size}
+                        className={cn(
+                          "border-t border-line",
+                          highlightSize?.toUpperCase() === row.size && "bg-ink-900",
+                        )}
+                      >
+                        <td className="py-3 font-semibold text-fg-1">{row.size}</td>
+                        <td className="py-3 text-fg-2">{row.chest}</td>
+                        <td className="py-3 text-fg-2">{row.length}</td>
+                        <td className="py-3 text-fg-2">{row.sleeve}</td>
+                      </tr>
+                    ))}
               </tbody>
             </table>
           </div>
@@ -142,18 +186,22 @@ export function SizeGuideModal({
           <div className="border border-line p-5">
             <p className="nfr-label text-fg-1">How to measure</p>
             <p className="mt-3 text-sm leading-relaxed text-fg-3">
-              A Chest, pit to pit ×2 · B Length, high shoulder to hem · C Sleeve,
-              shoulder seam to cuff.
+              {isSweatpants
+                ? "Length, waistband to hem · Width, across the waist · Weight, recommended body weight range."
+                : "A Chest, pit to pit ×2 · B Length, high shoulder to hem · C Sleeve, shoulder seam to cuff."}
             </p>
+            {isSweatpants ? null : (
             <div className="mt-6 flex min-h-40 items-center justify-center border border-dashed border-line-strong text-center text-[11px] uppercase tracking-[0.16em] text-fg-disabled">
               Diagram placeholder — final line art to follow
             </div>
+          )}
           </div>
         </div>
 
         <p className="mt-8 text-center text-[12px] text-fg-3">
-          Between sizes? Size down for a regular fit. Measurements are placeholders
-          until the tech pack is final.
+          {isSweatpants
+            ? "Between sizes? Choose by your weight range."
+            : "Between sizes? Size down for a regular fit. Measurements are placeholders until the tech pack is final."}
         </p>
       </div>
     </div>

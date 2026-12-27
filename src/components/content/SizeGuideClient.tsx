@@ -8,6 +8,10 @@ import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
 
 type Charts = typeof fallbackCharts;
+
+function withUnit(value: number, unit: "cm" | "in") {
+  return `${value}${unit}`;
+}
 type Cat = keyof Charts;
 type Fit = "regular" | "relaxed" | "extra";
 
@@ -21,16 +25,23 @@ export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }
   const [result, setResult] = useState<string | null>(null);
 
   const chart = charts[cat] ?? charts[keys[0]];
-  const display = useMemo(
-    () =>
-      chart.rows.map((row) => ({
+  const pantsRows = chart.pantsRows;
+  const display = useMemo(() => {
+    if (pantsRows) {
+      return pantsRows.map((row) => ({
         size: row.size,
-        a: unit === "cm" ? row.chest : cmToIn(row.chest),
-        b: unit === "cm" ? row.length : cmToIn(row.length),
-        c: unit === "cm" ? row.sleeve : cmToIn(row.sleeve),
-      })),
-    [chart, unit],
-  );
+        a: withUnit(unit === "cm" ? row.length : cmToIn(row.length), unit),
+        b: withUnit(unit === "cm" ? row.width : cmToIn(row.width), unit),
+        c: row.weight,
+      }));
+    }
+    return chart.rows.map((row) => ({
+      size: row.size,
+      a: String(unit === "cm" ? row.chest : cmToIn(row.chest)),
+      b: String(unit === "cm" ? row.length : cmToIn(row.length)),
+      c: String(unit === "cm" ? row.sleeve : cmToIn(row.sleeve)),
+    }));
+  }, [chart, pantsRows, unit]);
 
   function find() {
     const h = Number(height);
@@ -107,11 +118,19 @@ export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }
 
         <div className="mt-6 border border-line p-5">
           <p className="nfr-label text-fg-1">How to measure</p>
-          <p className="mt-3 text-sm leading-relaxed text-fg-2">
-            Lay the garment flat. Chest is pit-to-pit × 2. Length is from high point
-            shoulder to hem. Sleeve is from shoulder seam to cuff. Numbers are
-            garment measurements, not body.
-          </p>
+          {pantsRows ? (
+            <p className="mt-3 text-sm leading-relaxed text-fg-2">
+              Lay the sweatpants flat. Length is from the waistband to the hem.
+              Width is measured across the waist. Weight is the recommended body
+              weight range for each size.
+            </p>
+          ) : (
+            <p className="mt-3 text-sm leading-relaxed text-fg-2">
+              Lay the garment flat. Chest is pit-to-pit × 2. Length is from high point
+              shoulder to hem. Sleeve is from shoulder seam to cuff. Numbers are
+              garment measurements, not body.
+            </p>
+          )}
         </div>
       </div>
 

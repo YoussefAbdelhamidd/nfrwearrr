@@ -124,6 +124,23 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Bundles — directly under the featured products */}
+      <section>
+        <div className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)] pb-12 pt-2 md:pb-16 md:pt-4">
+          <SectionHeader title="Bundles" href="/bundles" linkLabel="View all bundles →" />
+          <Suspense
+            fallback={
+              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+                <div className="aspect-[3/4] animate-pulse border border-line bg-ink-900" />
+                <div className="aspect-[3/4] animate-pulse border border-line bg-ink-900" />
+              </div>
+            }
+          >
+            <FeaturedBundles />
+          </Suspense>
+        </div>
+      </section>
+
       {/* Shadow Combat banner: bordered card inside the gutter */}
       <section className="mx-auto max-w-[var(--content-max)] px-[var(--gutter)]">
         <div className="relative min-h-[560px] overflow-hidden border border-line md:min-h-[600px]">
