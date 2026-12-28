@@ -1,7 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { cmToIn, recommendSize, sizeCharts as fallbackCharts } from "@/data/size-guide";
+import {
+  cmToIn,
+  recommendGarmentSize,
+  sizeCharts as fallbackCharts,
+  type FitPref,
+  type SizeRecommendation,
+} from "@/data/size-guide";
 import { Button } from "@/components/ui/Button";
 import { Field, Input } from "@/components/ui/Field";
 import { Icon } from "@/components/ui/Icon";
@@ -10,10 +16,9 @@ import { cn } from "@/lib/cn";
 type Charts = typeof fallbackCharts;
 
 function withUnit(value: number, unit: "cm" | "in") {
-  return `${value}${unit}`;
+  return `${unit === "cm" ? value : cmToIn(value)}${unit}`;
 }
 type Cat = keyof Charts;
-type Fit = "regular" | "relaxed" | "extra";
 
 export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }) {
   const keys = Object.keys(charts) as Cat[];
@@ -21,41 +26,43 @@ export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }
   const [unit, setUnit] = useState<"cm" | "in">("cm");
   const [height, setHeight] = useState("178");
   const [weight, setWeight] = useState("76");
-  const [fit, setFit] = useState<Fit>("relaxed");
-  const [result, setResult] = useState<string | null>(null);
+  const [fit, setFit] = useState<FitPref>("relaxed");
+  const [result, setResult] = useState<SizeRecommendation | null>(null);
 
   const chart = charts[cat] ?? charts[keys[0]];
-  const pantsRows = chart.pantsRows;
-  const display = useMemo(() => {
-    if (pantsRows) {
-      return pantsRows.map((row) => ({
+  const isPants = chart.kind === "sweatpants";
+  const display = useMemo(
+    () =>
+      chart.rows.map((row) => ({
         size: row.size,
-        a: withUnit(unit === "cm" ? row.length : cmToIn(row.length), unit),
-        b: withUnit(unit === "cm" ? row.width : cmToIn(row.width), unit),
-        c: row.weight,
-      }));
-    }
-    return chart.rows.map((row) => ({
-      size: row.size,
-      a: String(unit === "cm" ? row.chest : cmToIn(row.chest)),
-      b: String(unit === "cm" ? row.length : cmToIn(row.length)),
-      c: String(unit === "cm" ? row.sleeve : cmToIn(row.sleeve)),
-    }));
-  }, [chart, pantsRows, unit]);
+        cells: [
+          withUnit(row.length, unit),
+          withUnit(row.width, unit),
+          ...(isPants ? [row.weight ?? ""] : []),
+        ],
+      })),
+    [chart, isPants, unit],
+  );
 
   function find() {
     const h = Number(height);
     const w = Number(weight);
     if (!h || !w) return;
-    setResult(recommendSize(h, w, fit));
+    setResult(recommendGarmentSize({ kind: chart.kind, heightCm: h, weightKg: w, fit }));
   }
 
-  const alt =
-    result && fit !== "regular"
-      ? ["XS", "S", "M", "L", "XL", "XXL"][
-          Math.max(0, ["XS", "S", "M", "L", "XL", "XXL"].indexOf(result) - 1)
-        ]
-      : null;
+  // Keep the recommendation in sync with the selected garment tab.
+  const shown =
+    result && result.kind !== chart.kind
+      ? recommendGarmentSize({
+          kind: chart.kind,
+          heightCm: Number(height),
+          weightKg: Number(weight),
+          fit,
+        })
+      : result;
+  const alt = shown?.alternative ?? null;
+  const altRow = alt ? chart.rows.find((r) => r.size === alt) : null;
 
   return (
     <div className="mx-auto grid max-w-[var(--content-max)] grid-cols-[minmax(0,1fr)] gap-10 px-[var(--gutter)] pb-20 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-12">
@@ -94,22 +101,32 @@ export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }
         </div>
 
         <div className="mt-6 overflow-x-auto border border-line">
-          <table className="w-full min-w-[420px] text-start">
+          <table className="w-full min-w-[320px] text-start" data-size-chart={chart.kind}>
             <thead>
               <tr className="border-b border-line nfr-label text-fg-3">
                 <th className="px-4 py-3 font-normal">Size</th>
-                <th className="px-4 py-3 font-normal">{chart.headers[0]}</th>
-                <th className="px-4 py-3 font-normal">{chart.headers[1]}</th>
-                <th className="px-4 py-3 font-normal">{chart.headers[2]}</th>
+                {chart.headers.map((h) => (
+                  <th key={h} className="px-4 py-3 font-normal">
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
               {display.map((row) => (
-                <tr key={row.size} className="border-b border-line text-sm last:border-0">
+                <tr
+                  key={row.size}
+                  className={cn(
+                    "border-b border-line text-sm last:border-0",
+                    shown?.size === row.size && "bg-ink-900",
+                  )}
+                >
                   <td className="px-4 py-3 font-semibold text-fg-1">{row.size}</td>
-                  <td className="px-4 py-3 text-fg-2">{row.a}</td>
-                  <td className="px-4 py-3 text-fg-2">{row.b}</td>
-                  <td className="px-4 py-3 text-fg-2">{row.c}</td>
+                  {row.cells.map((c, i) => (
+                    <td key={i} className="px-4 py-3 text-fg-2">
+                      {c}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
@@ -118,7 +135,7 @@ export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }
 
         <div className="mt-6 border border-line p-5">
           <p className="nfr-label text-fg-1">How to measure</p>
-          {pantsRows ? (
+          {isPants ? (
             <p className="mt-3 text-sm leading-relaxed text-fg-2">
               Lay the sweatpants flat. Length is from the waistband to the hem.
               Width is measured across the waist. Weight is the recommended body
@@ -126,9 +143,9 @@ export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }
             </p>
           ) : (
             <p className="mt-3 text-sm leading-relaxed text-fg-2">
-              Lay the garment flat. Chest is pit-to-pit × 2. Length is from high point
-              shoulder to hem. Sleeve is from shoulder seam to cuff. Numbers are
-              garment measurements, not body.
+              Lay the garment flat. Length is measured from the top of the garment
+              to the hem. Width is measured across the chest. Numbers are garment
+              measurements, not body.
             </p>
           )}
         </div>
@@ -138,6 +155,9 @@ export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }
         <p className="inline-flex items-center gap-2 nfr-label text-fg-1">
           <Icon name="expand" size={14} />
           Fit finder
+        </p>
+        <p className="mt-2 text-sm text-fg-3">
+          Calculated for: <span className="text-fg-1">{chart.label}</span>
         </p>
         <div className="mt-5 grid grid-cols-2 gap-3">
           <Field label="Height" htmlFor="height">
@@ -181,26 +201,43 @@ export function SizeGuideClient({ charts = fallbackCharts }: { charts?: Charts }
           Find my size
         </Button>
 
-        {result ? (
-          <div className="mt-6 border-t border-line pt-6">
-            <p className="font-display text-[64px] leading-none text-glow">{result}</p>
+        {shown ? (
+          <div className="mt-6 border-t border-line pt-6" data-fit-result={shown.kind}>
+            <p className="font-display text-[64px] leading-none text-glow">{shown.size}</p>
             <p className="mt-3 text-sm text-fg-2">
               Recommended size: {fit} fit as designed.
               {alt ? ` Choose ${alt} for a regular fit.` : null}
             </p>
+            <p className="mt-3 text-sm text-fg-2" data-fit-measurements>
+              <span>{chart.label}</span> <span>{shown.size}</span>
+              {" · "}
+              <span>Length</span> <span>{withUnit(shown.length, unit)}</span>
+              {" · "}
+              <span>Width</span> <span>{withUnit(shown.width, unit)}</span>
+              {shown.weight ? (
+                <>
+                  {" · "}
+                  <span>Weight</span> <span>{shown.weight}</span>
+                </>
+              ) : null}
+            </p>
             <div className="mt-4 flex flex-wrap gap-2">
               <span className="nfr-label border border-white bg-white px-3 py-2 text-black">
-                {result} · {fit}
+                {shown.size} · {fit}
               </span>
               {alt ? (
                 <span className="nfr-label border border-line-strong px-3 py-2 text-fg-2">
                   {alt} · regular
+                  {altRow ? ` · ${withUnit(altRow.length, unit)} / ${withUnit(altRow.width, unit)}` : ""}
                 </span>
               ) : null}
             </div>
             <Button href={`/shop`} className="mt-4 w-full" variant="secondary">
-              Use size {result}
+              Use size {shown.size}
             </Button>
+            <p className="mt-4 text-center text-[11px] uppercase tracking-[0.14em] text-fg-disabled">
+              Result is a suggestion based on the official NFR size chart.
+            </p>
           </div>
         ) : null}
       </aside>

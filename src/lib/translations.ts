@@ -999,6 +999,20 @@ export const arDictionary: Record<string, string> = {
   "Length, waistband to hem · Width, across the waist · Weight, recommended body weight range.":
     "الطول من حزام الوسط حتى الحافة السفلية · العرض عند الوسط · الوزن هو نطاق وزن الجسم الموصى به.",
   "Between sizes? Choose by your weight range.": "متردد بين مقاسين؟ اختر حسب نطاق وزنك.",
+  "Zip-Up Hoodies": "هوديز بسوستة",
+  Crewnecks: "سويتشيرت كرونيك",
+  "Calculated for:": "محسوب لـ:",
+  "Lay the garment flat. Length is measured from the top of the garment to the hem. Width is measured across the chest. Numbers are garment measurements, not body.":
+    "افرد القطعة بشكل مسطح. الطول يُقاس من أعلى القطعة حتى الحافة السفلية. العرض يُقاس عند الصدر. الأرقام هي مقاسات القطعة وليست الجسم.",
+  "Length, top of the garment to hem · Width, across the chest.":
+    "الطول من أعلى القطعة حتى الحافة السفلية · العرض عند الصدر.",
+  "Between sizes? Size down for a regular fit.": "متردد بين مقاسين؟ اختر المقاس الأصغر لقصّة عادية.",
+  "Result is a suggestion based on the official NFR size chart.":
+    "النتيجة اقتراح مبني على جدول مقاسات NFR الرسمي.",
+  "True-to-size suggestion.": "اقتراح بالمقاس المطابق.",
+  "Relaxed fit as designed.": "قصّة مريحة كما هي مصممة.",
+  "Extra fit as designed.": "قصّة واسعة جداً كما هي مصممة.",
+  "Regular fit as designed.": "قصّة عادية كما هي مصممة.",
   in: "بوصة",
   kg: "كجم",
   regular: "عادي",

@@ -3,21 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
-import { sweatpantsChart } from "@/data/size-guide";
-
-const ROWS_CM = [
-  { size: "XS", chest: 104, length: 68, sleeve: 60 },
-  { size: "S", chest: 110, length: 70, sleeve: 61 },
-  { size: "M", chest: 116, length: 72, sleeve: 62 },
-  { size: "L", chest: 122, length: 74, sleeve: 63 },
-  { size: "XL", chest: 128, length: 76, sleeve: 64 },
-  { size: "XXL", chest: 134, length: 78, sleeve: 65 },
-] as const;
-
-function normalizeSize(size?: string) {
-  const s = size?.toUpperCase() ?? "";
-  return s === "XXL" ? "2XL" : s;
-}
+import {
+  chartForGarment,
+  cmToIn,
+  normalizeSize,
+  sizeCharts,
+  type GarmentKind,
+} from "@/data/size-guide";
 
 type Props = {
   open: boolean;
@@ -25,9 +17,13 @@ type Props = {
   productName: string;
   highlightSize?: string;
   onFindSize?: () => void;
-  /** When true, shows the official sweatpants chart (Length / Width / Weight). */
+  /** Which official chart to show first (the product's own garment). */
+  garment?: GarmentKind;
+  /** @deprecated Use garment="sweatpants". */
   isSweatpants?: boolean;
 };
+
+const TABS = [sizeCharts.hoodies, sizeCharts.crewnecks, sizeCharts.sweatpants];
 
 export function SizeGuideModal({
   open,
@@ -35,10 +31,20 @@ export function SizeGuideModal({
   productName,
   highlightSize,
   onFindSize,
+  garment,
   isSweatpants = false,
 }: Props) {
+  const initial: GarmentKind = garment ?? (isSweatpants ? "sweatpants" : "zipup");
   const closeRef = useRef<HTMLButtonElement>(null);
   const [unit, setUnit] = useState<"cm" | "in">("cm");
+  const [kind, setKind] = useState<GarmentKind>(initial);
+
+  // Re-open on the product's own chart (adjust state during render, no effect).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setKind(initial);
+  }
 
   useEffect(() => {
     if (!open) return;
@@ -57,26 +63,10 @@ export function SizeGuideModal({
 
   if (!open) return null;
 
-  const pantsRows = (sweatpantsChart.pantsRows ?? []).map((row) =>
-    unit === "cm"
-      ? { ...row, lengthText: `${row.length}cm`, widthText: `${row.width}cm` }
-      : {
-          ...row,
-          lengthText: `${Math.round((row.length / 2.54) * 10) / 10}in`,
-          widthText: `${Math.round((row.width / 2.54) * 10) / 10}in`,
-        },
-  );
-
-  const rows = ROWS_CM.map((row) =>
-    unit === "cm"
-      ? row
-      : {
-          size: row.size,
-          chest: Math.round(row.chest / 2.54),
-          length: Math.round(row.length / 2.54),
-          sleeve: Math.round(row.sleeve / 2.54),
-        },
-  );
+  const chart = chartForGarment(kind);
+  const isPants = kind === "sweatpants";
+  const fmt = (cm: number) => (unit === "cm" ? `${cm}cm` : `${cmToIn(cm)}in`);
+  const highlight = normalizeSize(highlightSize);
 
   return (
     <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Size guide">
@@ -100,7 +90,26 @@ export function SizeGuideModal({
           </button>
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+        <div className="mt-6 flex gap-1 overflow-x-auto" role="tablist" aria-label="Size guide">
+          {TABS.map((tab) => (
+            <button
+              key={tab.kind}
+              type="button"
+              role="tab"
+              aria-selected={kind === tab.kind}
+              onClick={() => setKind(tab.kind)}
+              className={cn(
+                "nfr-label whitespace-nowrap px-3 py-2 text-fg-3",
+                kind === tab.kind && "border-b-2 border-fg-1 text-fg-1",
+              )}
+            >
+              {tab.label}
+              {tab.kind === initial ? " •" : ""}
+            </button>
+          ))}
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
           <div className="inline-flex border border-line-strong">
             {(["cm", "in"] as const).map((u) => (
               <button
@@ -130,55 +139,32 @@ export function SizeGuideModal({
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[320px] text-start text-sm">
+            <table className="w-full min-w-[320px] text-start text-sm" data-size-chart={kind}>
               <thead>
                 <tr className="nfr-label text-fg-3">
                   <th className="pb-3 font-semibold">Size</th>
-                  {isSweatpants ? (
-                    <>
-                      <th className="pb-3 font-semibold">Length</th>
-                      <th className="pb-3 font-semibold">Width</th>
-                      <th className="pb-3 font-semibold">Weight</th>
-                    </>
-                  ) : (
-                    <>
-                      <th className="pb-3 font-semibold">Chest</th>
-                      <th className="pb-3 font-semibold">Length</th>
-                      <th className="pb-3 font-semibold">Sleeve</th>
-                    </>
-                  )}
+                  {chart.headers.map((h) => (
+                    <th key={h} className="pb-3 font-semibold">
+                      {h}
+                    </th>
+                  ))}
                 </tr>
               </thead>
               <tbody>
-                {isSweatpants
-                  ? pantsRows.map((row) => (
-                      <tr
-                        key={row.size}
-                        className={cn(
-                          "border-t border-line",
-                          normalizeSize(highlightSize) === row.size && "bg-ink-900",
-                        )}
-                      >
-                        <td className="py-3 font-semibold text-fg-1">{row.size}</td>
-                        <td className="py-3 text-fg-2">{row.lengthText}</td>
-                        <td className="py-3 text-fg-2">{row.widthText}</td>
-                        <td className="py-3 text-fg-2">{row.weight}</td>
-                      </tr>
-                    ))
-                  : rows.map((row) => (
-                      <tr
-                        key={row.size}
-                        className={cn(
-                          "border-t border-line",
-                          highlightSize?.toUpperCase() === row.size && "bg-ink-900",
-                        )}
-                      >
-                        <td className="py-3 font-semibold text-fg-1">{row.size}</td>
-                        <td className="py-3 text-fg-2">{row.chest}</td>
-                        <td className="py-3 text-fg-2">{row.length}</td>
-                        <td className="py-3 text-fg-2">{row.sleeve}</td>
-                      </tr>
-                    ))}
+                {chart.rows.map((row) => (
+                  <tr
+                    key={row.size}
+                    className={cn(
+                      "border-t border-line",
+                      kind === initial && highlight === row.size && "bg-ink-900",
+                    )}
+                  >
+                    <td className="py-3 font-semibold text-fg-1">{row.size}</td>
+                    <td className="py-3 text-fg-2">{fmt(row.length)}</td>
+                    <td className="py-3 text-fg-2">{fmt(row.width)}</td>
+                    {isPants ? <td className="py-3 text-fg-2">{row.weight}</td> : null}
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>
@@ -186,22 +172,17 @@ export function SizeGuideModal({
           <div className="border border-line p-5">
             <p className="nfr-label text-fg-1">How to measure</p>
             <p className="mt-3 text-sm leading-relaxed text-fg-3">
-              {isSweatpants
+              {isPants
                 ? "Length, waistband to hem · Width, across the waist · Weight, recommended body weight range."
-                : "A Chest, pit to pit ×2 · B Length, high shoulder to hem · C Sleeve, shoulder seam to cuff."}
+                : "Length, top of the garment to hem · Width, across the chest."}
             </p>
-            {isSweatpants ? null : (
-            <div className="mt-6 flex min-h-40 items-center justify-center border border-dashed border-line-strong text-center text-[11px] uppercase tracking-[0.16em] text-fg-disabled">
-              Diagram placeholder — final line art to follow
-            </div>
-          )}
           </div>
         </div>
 
         <p className="mt-8 text-center text-[12px] text-fg-3">
-          {isSweatpants
+          {isPants
             ? "Between sizes? Choose by your weight range."
-            : "Between sizes? Size down for a regular fit. Measurements are placeholders until the tech pack is final."}
+            : "Between sizes? Size down for a regular fit."}
         </p>
       </div>
     </div>

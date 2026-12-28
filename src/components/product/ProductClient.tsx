@@ -11,6 +11,7 @@ import { FitFinderModal } from "@/components/product/FitFinderModal";
 import { ProductReviews } from "@/components/product/ProductReviews";
 import { ProductZoom } from "@/components/product/ProductZoom";
 import { SizeGuideModal } from "@/components/product/SizeGuideModal";
+import { garmentKindForProduct } from "@/data/size-guide";
 import { ProductCard } from "@/components/shop/ProductCard";
 import { Accordion } from "@/components/ui/Accordion";
 import { Badge } from "@/components/ui/Badge";
@@ -743,11 +744,7 @@ export function ProductClient({
         onClose={() => setSizeGuideOpen(false)}
         productName={product.name}
         highlightSize={size}
-        isSweatpants={
-          /sweatpants|pants/i.test(product.categorySlug || "") ||
-          /sweatpants|pants/i.test(product.category || "") ||
-          /sweatpants/i.test(product.slug || "")
-        }
+        garment={garmentKindForProduct(product)}
         onFindSize={() => {
           setSizeGuideOpen(false);
           setFitOpen(true);
@@ -757,6 +754,7 @@ export function ProductClient({
         open={fitOpen}
         onClose={() => setFitOpen(false)}
         sizes={product.sizes}
+        garment={garmentKindForProduct(product)}
         onUseSize={(s) => chooseSize(s)}
       />
     </>

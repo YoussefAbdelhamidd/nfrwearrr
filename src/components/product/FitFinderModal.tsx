@@ -4,44 +4,29 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { cn } from "@/lib/cn";
-
-type FitPref = "regular" | "relaxed" | "extra";
+import {
+  chartForGarment,
+  recommendGarmentSize,
+  type FitPref,
+  type GarmentKind,
+  type SizeRecommendation,
+} from "@/data/size-guide";
 
 type Props = {
   open: boolean;
   onClose: () => void;
-  sizes: string[];
+  sizes?: string[];
   onUseSize: (size: string) => void;
+  /** Which official chart the calculation uses (the product's own garment). */
+  garment?: GarmentKind;
 };
 
-function recommend(heightCm: number, weightKg: number, fit: FitPref, sizes: string[]) {
-  // Placeholder rules until size chart is final
-  let index = 2; // default toward M
-  if (heightCm >= 188 || weightKg >= 90) index = 4;
-  else if (heightCm >= 182 || weightKg >= 82) index = 3;
-  else if (heightCm >= 175 || weightKg >= 74) index = 2;
-  else if (heightCm >= 168 || weightKg >= 66) index = 1;
-  else index = 0;
-
-  if (fit === "relaxed") index += 1;
-  if (fit === "extra") index += 2;
-  if (fit === "regular" && weightKg < 70) index = Math.max(0, index - 1);
-
-  const ordered = ["XS", "S", "M", "L", "XL", "XXL"].filter((s) =>
-    sizes.map((x) => x.toUpperCase()).includes(s),
-  );
-  const fallback = sizes.length ? sizes : ["M"];
-  const pool = ordered.length ? ordered : fallback;
-  return pool[Math.min(index, pool.length - 1)] ?? pool[0];
-}
-
-export function FitFinderModal({ open, onClose, sizes, onUseSize }: Props) {
+export function FitFinderModal({ open, onClose, onUseSize, garment = "zipup" }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [height, setHeight] = useState("178");
   const [weight, setWeight] = useState("76");
   const [fit, setFit] = useState<FitPref>("relaxed");
-  const [result, setResult] = useState<string | null>(null);
-  const [alt, setAlt] = useState<string | null>(null);
+  const [result, setResult] = useState<SizeRecommendation | null>(null);
 
   useEffect(() => {
     if (!open) return;
@@ -60,17 +45,19 @@ export function FitFinderModal({ open, onClose, sizes, onUseSize }: Props) {
 
   if (!open) return null;
 
+  const chart = chartForGarment(garment);
+
   function run() {
     const h = Number(height);
     const w = Number(weight);
     if (!h || !w) return;
-    const size = recommend(h, w, fit, sizes);
-    setResult(size);
-    const ordered = ["XS", "S", "M", "L", "XL", "XXL"];
-    const i = ordered.indexOf(size.toUpperCase());
-    const down = i > 0 ? ordered[i - 1] : null;
-    setAlt(fit !== "regular" && down && sizes.map((s) => s.toUpperCase()).includes(down) ? down : null);
+    setResult(
+      recommendGarmentSize({ kind: garment, heightCm: h, weightKg: w, fit }),
+    );
   }
+
+  const alt = result?.alternative ?? null;
+  const altRow = alt ? chart.rows.find((r) => r.size === alt) : null;
 
   return (
     <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Fit finder">
@@ -84,6 +71,9 @@ export function FitFinderModal({ open, onClose, sizes, onUseSize }: Props) {
             </p>
             <p className="mt-2 text-sm text-fg-3">
               Three answers, one size. Based on garment measurements, not guesses.
+            </p>
+            <p className="mt-1 text-sm text-fg-3">
+              Calculated for: <span className="text-fg-1">{chart.label}</span>
             </p>
           </div>
           <button
@@ -158,9 +148,9 @@ export function FitFinderModal({ open, onClose, sizes, onUseSize }: Props) {
         </Button>
 
         {result ? (
-          <div className="mt-8 border border-line p-5">
+          <div className="mt-8 border border-line p-5" data-fit-result={result.kind}>
             <div className="flex items-start gap-4">
-              <span className="font-display text-[72px] leading-none text-glow">{result}</span>
+              <span className="font-display text-[72px] leading-none text-glow">{result.size}</span>
               <div>
                 <p className="nfr-label text-fg-1">Recommended size</p>
                 <p className="mt-2 text-sm text-fg-3">
@@ -170,15 +160,38 @@ export function FitFinderModal({ open, onClose, sizes, onUseSize }: Props) {
                         alt ? ` Choose ${alt} for a regular fit.` : ""
                       }`}
                 </p>
+                <p className="mt-2 text-sm text-fg-2" data-fit-measurements>
+                  <span>{chart.label}</span> <span>{result.size}</span>
+                  {" · "}
+                  <span>Length</span> <span>{result.length}cm</span>
+                  {" · "}
+                  <span>Width</span> <span>{result.width}cm</span>
+                  {result.weight ? (
+                    <>
+                      {" · "}
+                      <span>Weight</span> <span>{result.weight}</span>
+                    </>
+                  ) : null}
+                </p>
                 <div className="mt-4 flex flex-wrap gap-2">
                   <span className="border border-fg-1 bg-white px-3 py-1.5 nfr-label text-black shadow-[var(--glow-sm)]">
-                    {result} — {fit}
+                    {result.size} — {fit}
                   </span>
                   {alt ? (
                     <button
                       type="button"
                       className="border border-line-strong px-3 py-1.5 nfr-label text-fg-1"
-                      onClick={() => setResult(alt)}
+                      onClick={() =>
+                        altRow &&
+                        setResult({
+                          ...result,
+                          size: alt,
+                          length: altRow.length,
+                          width: altRow.width,
+                          weight: altRow.weight,
+                          alternative: null,
+                        })
+                      }
                     >
                       {alt} — Regular
                     </button>
@@ -191,15 +204,14 @@ export function FitFinderModal({ open, onClose, sizes, onUseSize }: Props) {
               variant="secondary"
               className="mt-6 w-full"
               onClick={() => {
-                onUseSize(result);
+                onUseSize(result.size);
                 onClose();
               }}
             >
-              Use size {result}
+              Use size {result.size}
             </Button>
             <p className="mt-4 text-center text-[11px] uppercase tracking-[0.14em] text-fg-disabled">
-              Result is a suggestion — rules and ranges are a placeholder until the size
-              chart is final.
+              Result is a suggestion based on the official NFR size chart.
             </p>
           </div>
         ) : null}

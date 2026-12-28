@@ -36,9 +36,14 @@ async function SizeGuide() {
   // Hide size charts for categories with no products (e.g. Tees). If the catalog
   // can't be loaded, fall back to showing every chart.
   const stocked = new Set(categoriesWithProducts(products).map((c) => c.slug));
-  const entries = Object.entries(allCharts).filter(
-    ([key]) => stocked.size === 0 || stocked.has(key.toLowerCase()),
-  );
+  // The crewneck lives in the Hoodies category, so its chart follows the hoodies.
+  const hasCrewneck = products.some((p) => /crew\s*-?\s*neck/i.test(`${p.slug} ${p.name}`));
+  const entries = Object.entries(allCharts).filter(([key]) => {
+    if (stocked.size === 0) return true;
+    const k = key.toLowerCase();
+    if (k === "crewnecks") return hasCrewneck || stocked.has("crewnecks") || stocked.has("hoodies");
+    return stocked.has(k);
+  });
   const charts = (entries.length > 0 ? Object.fromEntries(entries) : allCharts) as typeof allCharts;
 
   return (
