@@ -1,6 +1,8 @@
 "use client";
 
-import { FormEvent, Suspense, useEffect, useMemo, useState } from "react";
+import { FormEvent, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { OrderItemImages } from "@/components/account/OrderItemImages";
 import { useSearchParams } from "next/navigation";
 import { lookupOrder } from "@/app/actions/orders";
 import { OrderStatusBadge } from "@/components/account/OrderStatusBadge";
@@ -22,19 +24,23 @@ function TrackForm() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [raw, setRaw] = useState<Record<string, unknown> | null>(null);
+  const requestId = useRef(0);
 
   async function lookup(nextToken = token) {
+    const current = ++requestId.current;
     setBusy(true);
     setError(null);
     setRaw(null);
     try {
-      const res = await lookupOrder(nextToken.trim());
+      const res = await lookupOrder(extractTrackingToken(nextToken));
       if (!res.ok) throw new Error(res.message);
-      setRaw(res.order as Record<string, unknown>);
+      if (current === requestId.current) setRaw(res.order as Record<string, unknown>);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Unable to track order");
+      if (current === requestId.current) {
+        setError(err instanceof Error ? err.message : "Unable to track order");
+      }
     } finally {
-      setBusy(false);
+      if (current === requestId.current) setBusy(false);
     }
   }
 
@@ -45,11 +51,22 @@ function TrackForm() {
 
   useEffect(() => {
     const fromUrl = params.get("token") ?? params.get("order");
-    if (!fromUrl) return;
+    const requests = requestId;
     const timer = window.setTimeout(() => {
-      void lookup(fromUrl);
+      setToken(fromUrl ?? "");
+      if (fromUrl) {
+        void lookup(fromUrl);
+      } else {
+        requestId.current++;
+        setRaw(null);
+        setError(null);
+        setBusy(false);
+      }
     }, 0);
-    return () => window.clearTimeout(timer);
+    return () => {
+      window.clearTimeout(timer);
+      requests.current++;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params]);
 
@@ -60,7 +77,11 @@ function TrackForm() {
 
   const payment = raw?.payment as Record<string, unknown> | undefined;
   const shipment = raw?.shipment as Record<string, unknown> | undefined;
-  const needsProof = payment?.method === "instapay" && payment?.status !== "paid";
+  const needsProof =
+    order?.paymentMethod === "instapay" &&
+    !["paid", "refunded"].includes(String(payment?.status ?? "").toLowerCase()) &&
+    order?.status !== "cancelled" &&
+    order?.status !== "returned";
   const orderNumber = order?.number ?? "";
 
   return (
@@ -116,6 +137,30 @@ function TrackForm() {
   );
 }
 
+function extractTrackingToken(value: string) {
+  const trimmed = value.trim();
+  if (/^https?:\/\//i.test(trimmed)) {
+    try {
+      const url = new URL(trimmed);
+      return (url.searchParams.get("token") ?? url.searchParams.get("order") ?? trimmed).trim();
+    } catch {
+      return trimmed;
+    }
+  }
+  return trimmed;
+}
+
+const paymentStatuses: Record<string, string> = {
+  unpaid: "Unpaid",
+  pending: "Pending",
+  paid: "Paid",
+  failed: "Failed",
+  refunded: "Refunded",
+  partially_refunded: "Partially refunded",
+  cancelled: "Cancelled",
+  canceled: "Cancelled",
+};
+
 function TrackResult({
   order,
   shipment,
@@ -140,12 +185,23 @@ function TrackResult({
                 {order.number}
               </p>
               <p className="mt-3 text-sm text-fg-3">
-                Placed {order.placedAt}
-                {order.itemCount ? ` · ${order.itemCount} items` : null}
+                <span>Placed</span>{" "}
+                <span dir="ltr">{order.placedAtTime || order.placedAt}</span>
+                {order.placedAtTime && order.placedAtTime !== "—" ? (
+                  <> <span>(Cairo time)</span></>
+                ) : null}
+                {" · "}
+                <span>{order.itemsSummary}</span>
               </p>
+              {order.updatedAt && order.updatedAt !== "—" && order.updatedAt !== order.placedAtTime ? (
+                <p className="mt-1 text-xs text-fg-3">
+                  <span>Last updated</span> <span dir="ltr">{order.updatedAt}</span>{" "}
+                  <span>(Cairo time)</span>
+                </p>
+              ) : null}
             </div>
             <div className="flex flex-wrap gap-2">
-              <OrderStatusBadge status={order.status} />
+              <OrderStatusBadge status={order.status} label={order.statusLabel} />
               <Badge tone="outline" className="gap-1.5">
                 <Icon name="layers" size={11} />
                 {order.paymentLabel}
@@ -189,20 +245,31 @@ function TrackResult({
             <ul className="divide-y divide-line">
               {order.items.map((item) => (
                 <li key={item.id} className="flex gap-4 px-5 py-4">
-                  <div className="relative h-20 w-16 shrink-0 bg-ink-900">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={item.image} alt="" className="h-full w-full object-cover" />
-                  </div>
+                  <Link href={item.href} className="shrink-0" aria-label={item.name}>
+                    <OrderItemImages visuals={item.visuals} />
+                  </Link>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1" data-no-translate>
+                    <Link
+                      href={item.href}
+                      className="text-[12px] font-semibold uppercase tracking-[0.08em] text-fg-1 hover:underline"
+                      data-no-translate
+                    >
                       {item.name}
+                    </Link>
+                    <p className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-xs uppercase tracking-wider text-fg-3">
+                      {item.color ? (
+                        <span><span>Color</span>: <span>{item.color}</span></span>
+                      ) : null}
+                      <span><span>Size</span>: <span>{item.size}</span></span>
+                      <span><span>Qty</span>: <span>{item.qty}</span></span>
                     </p>
-                    <p className="mt-1 text-xs uppercase tracking-wider text-fg-3">
-                      Size {item.size} · Qty {item.qty}
+                    <p className="mt-1 text-xs text-fg-3">
+                      <span dir="ltr">{formatPrice(item.unitPrice, order.currency)}</span>{" "}
+                      <span>each</span>
                     </p>
                   </div>
-                  <p className="text-sm text-fg-1">
-                    {formatPrice(item.unitPrice * item.qty, order.currency)}
+                  <p className="shrink-0 text-sm text-fg-1" dir="ltr">
+                    {formatPrice(item.lineTotal ?? item.unitPrice * item.qty, order.currency)}
                   </p>
                 </li>
               ))}
@@ -218,13 +285,15 @@ function TrackResult({
             <p className="nfr-label text-fg-1">Shipping address</p>
           </div>
           <p className="mt-4 text-sm font-semibold text-fg-1" data-no-translate>{order.shippingAddress.name}</p>
-          {order.shippingAddress.lines.map((line) => (
-            <p key={line} className="mt-1 text-sm text-fg-2">
+          {order.shippingAddress.lines.map((line, index) => (
+            <p key={index} className="mt-1 break-words text-sm text-fg-2" dir="auto">
               {line}
             </p>
           ))}
           {order.shippingAddress.phone && order.shippingAddress.phone !== "—" ? (
-            <p className="mt-3 text-sm text-fg-3">{order.shippingAddress.phone}</p>
+            <p className="mt-3 text-sm text-fg-3">
+              <span dir="ltr">{order.shippingAddress.phone}</span>
+            </p>
           ) : null}
         </div>
 
@@ -232,13 +301,51 @@ function TrackResult({
           <p className="nfr-label text-fg-1">Payment</p>
           <p className="mt-3 text-sm text-fg-1">{order.paymentLabel}</p>
           {payment?.status ? (
-            <p className="mt-1 text-sm capitalize text-fg-3">
-              Status: {String(payment.status).replaceAll("_", " ")}
+            <p className="mt-1 text-sm text-fg-3">
+              <span>Status</span>:{" "}
+              <span>
+                {paymentStatuses[String(payment.status).toLowerCase()] ??
+                  String(payment.status).replaceAll("_", " ")}
+              </span>
             </p>
           ) : null}
-          <p className="mt-4 font-display text-[28px] leading-none text-glow">
-            {formatPrice(order.total, order.currency)}
-          </p>
+          <dl className="mt-4 space-y-3 border-t border-line pt-4 text-sm">
+            <div className="flex justify-between gap-4 text-fg-2">
+              <dt>Subtotal</dt>
+              <dd dir="ltr">{formatPrice(order.subtotal, order.currency)}</dd>
+            </div>
+            {order.discount > 0 ? (
+              <div className="flex justify-between gap-4 text-fg-2">
+                <dt>
+                  <span>Discount</span>
+                  {order.discountCode ? <span data-no-translate> ({order.discountCode})</span> : null}
+                </dt>
+                <dd dir="ltr">−{formatPrice(order.discount, order.currency)}</dd>
+              </div>
+            ) : null}
+            <div className="flex justify-between gap-4 text-fg-2">
+              <dt>Shipping</dt>
+              <dd>{order.shipping === 0 ? "Free" : formatPrice(order.shipping, order.currency)}</dd>
+            </div>
+            {order.codFee > 0 ? (
+              <div className="flex justify-between gap-4 text-fg-2">
+                <dt>Cash on delivery fee</dt>
+                <dd dir="ltr">{formatPrice(order.codFee, order.currency)}</dd>
+              </div>
+            ) : null}
+            {order.tax ? (
+              <div className="flex justify-between gap-4 text-fg-2">
+                <dt>Tax</dt>
+                <dd dir="ltr">{formatPrice(order.tax, order.currency)}</dd>
+              </div>
+            ) : null}
+            <div className="flex items-center justify-between gap-4 border-t border-line pt-4">
+              <dt className="nfr-label text-fg-1">Total</dt>
+              <dd className="font-display text-[28px] leading-none text-glow" dir="ltr">
+                {formatPrice(order.total, order.currency)}
+              </dd>
+            </div>
+          </dl>
         </div>
 
         {needsProof ? (

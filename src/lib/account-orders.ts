@@ -4,16 +4,28 @@ import type {
   OrderStatus,
   TrackerStep,
 } from "@/data/account";
+import {
+  resolveOrderImages,
+  type OrderCatalogProduct,
+  type OrderImageItem,
+} from "@/lib/order-images";
 
-type ApiOrder = {
+type Amount = string | number | null | undefined;
+
+export type ApiOrder = {
   id?: number | string;
   order_number?: string;
   status?: string;
   currency?: string;
-  grand_total?: string | number;
+  grand_total?: Amount;
   placed_at?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
   item_count?: number | null;
-  payment?: { method?: string; status?: string; amount?: string | number } | null;
+  customer_name_snapshot?: string | null;
+  customer_phone_snapshot?: string | null;
+  payment_method?: string | null;
+  payment?: { method?: string; status?: string; amount?: Amount } | null;
   shipping_address?: {
     full_name?: string;
     phone?: string;
@@ -23,43 +35,63 @@ type ApiOrder = {
     governorate?: string;
     area?: string | null;
     postal_code?: string | null;
+    country_code?: string | null;
   } | null;
   totals?: {
-    subtotal?: string | number;
-    discount_total?: string | number;
-    shipping_total?: string | number;
-    tax_total?: string | number;
-    grand_total?: string | number;
+    subtotal?: Amount;
+    discount_total?: Amount;
+    shipping_total?: Amount;
+    tax_total?: Amount;
+    cod_fee?: Amount;
+    grand_total?: Amount;
   };
-  items?: Array<{
-    id?: number | string;
-    sku?: string;
-    name?: string;
-    color?: string;
-    size?: string;
-    quantity?: number;
-    unit_price?: string | number;
-  }>;
+  promo_code?: string | null;
+  items?: Array<
+    OrderImageItem & {
+      id?: number | string;
+      size?: string | null;
+      quantity?: number | string;
+      unit_price?: Amount;
+      line_total?: Amount;
+    }
+  >;
   shipment?: { status?: string; tracking_number?: string | null } | null;
   status_events?: Array<{ status?: string; occurred_at?: string | null; note?: string | null }>;
+  catalog?: OrderCatalogProduct[];
 };
 
-function money(value: string | number | undefined | null) {
+function money(value: Amount) {
   const n = Number(value ?? 0);
   return Number.isFinite(n) ? n : 0;
 }
 
+function normalize(value: string | null | undefined) {
+  return (value ?? "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+}
+
+function normalizePayment(method: string | null | undefined) {
+  const m = normalize(method).replace(/_/g, "");
+  if (m === "cod" || m === "cashondelivery" || m === "cash") return "cod";
+  return m;
+}
+
 function mapStatus(raw: string | undefined): OrderStatus {
-  const status = (raw ?? "processing").toLowerCase();
-  if (status === "shipped" || status === "out_for_delivery") return "shipped";
+  const status = normalize(raw);
+  if (status === "shipped" || status === "out_for_delivery" || status === "failed_delivery") return "shipped";
   if (status === "delivered") return "delivered";
   if (status === "returned" || status === "refunded") return "returned";
   if (status === "cancelled" || status === "canceled") return "cancelled";
-  return "processing";
+  if (status === "pending_confirmation" || status === "pending") return "pending_confirmation";
+  if (status === "confirmed") return "confirmed";
+  if (status === "packed") return "packed";
+  if (status === "processing") return "processing";
+  return "unknown";
 }
 
-function paymentLabel(method: string | undefined) {
-  switch ((method ?? "").toLowerCase()) {
+function paymentLabel(method: string) {
+  switch (method) {
+    case "cod":
+      return "Pay on delivery";
     case "instapay":
       return "InstaPay";
     case "card":
@@ -67,131 +99,269 @@ function paymentLabel(method: string | undefined) {
     case "wallet":
       return "Wallet";
     default:
-      return "Pay on delivery";
+      return "Not specified";
   }
 }
 
-function paymentMethod(
-  method: string | undefined,
-): AccountOrder["paymentMethod"] {
-  switch ((method ?? "").toLowerCase()) {
-    case "instapay":
-      return "instapay";
-    case "card":
-      return "card";
-    case "wallet":
-      return "wallet";
-    default:
-      return "cod";
+function paymentMethod(method: string): AccountOrder["paymentMethod"] {
+  if (method === "instapay" || method === "card" || method === "wallet" || method === "cod") {
+    return method;
   }
+  return "unknown";
+}
+
+function parseDate(iso: string | null | undefined): Date | null {
+  if (!iso) return null;
+  let value = iso.trim();
+  // Laravel stores naive database timestamps in UTC.
+  if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(value)) {
+    value = value.replace(" ", "T") + "Z";
+  }
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date;
 }
 
 function formatDate(iso: string | null | undefined) {
-  if (!iso) return "—";
-  try {
-    return new Intl.DateTimeFormat("en-GB", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(new Date(iso));
-  } catch {
-    return iso;
-  }
+  const date = parseDate(iso);
+  if (!date) return "—";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "Africa/Cairo",
+  }).format(date);
+}
+
+export function formatOrderDateTime(iso: string | null | undefined) {
+  const date = parseDate(iso);
+  if (!date) return "—";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+    timeZone: "Africa/Cairo",
+  }).format(date);
 }
 
 function buildTracker(order: ApiOrder): TrackerStep[] {
-  const status = mapStatus(order.status);
-  const placed = formatDate(order.placed_at).replace(/,.*/, "");
+  const raw = normalize(order.status);
   const events = order.status_events ?? [];
-  const labelFor = (key: string) =>
-    events.find((e) => (e.status ?? "").toLowerCase().includes(key))?.occurred_at;
+  const eventDate = (...keys: string[]) => {
+    for (let i = events.length - 1; i >= 0; i--) {
+      if (keys.includes(normalize(events[i].status)) && parseDate(events[i].occurred_at)) {
+        return formatDate(events[i].occurred_at);
+      }
+    }
+    return "—";
+  };
 
-  const steps: TrackerStep[] = [
-    { id: "ordered", label: "Ordered", date: placed, state: "done" },
-    {
-      id: "packed",
-      label: "Packed",
-      date: formatDate(labelFor("pack")).replace(/,.*/, "") || "—",
-      state: status === "processing" ? "current" : "done",
-    },
-    {
-      id: "shipped",
-      label: "Shipped",
-      date: formatDate(labelFor("ship")).replace(/,.*/, "") || "—",
-      state:
-        status === "shipped" ? "current" : status === "delivered" || status === "returned" ? "done" : "todo",
-    },
-    {
-      id: "ofd",
-      label: "Out for delivery",
-      date: "—",
-      state: status === "shipped" ? "todo" : status === "delivered" ? "done" : "todo",
-    },
-    {
-      id: "delivered",
-      label: "Delivered",
-      date: status === "delivered" ? formatDate(order.placed_at).replace(/,.*/, "") : "—",
-      state: status === "delivered" ? "done" : "todo",
-    },
+  const ordered: TrackerStep = {
+    id: "ordered",
+    label: "Ordered",
+    date: formatDate(order.placed_at || order.created_at),
+    state: "done",
+  };
+
+  const flow = [
+    { id: "confirmed", label: "Confirmed", keys: ["confirmed"] },
+    { id: "processing", label: "Processing", keys: ["processing"] },
+    { id: "packed", label: "Packed", keys: ["packed"] },
+    { id: "shipped", label: "Shipped", keys: ["shipped"] },
+    { id: "delivered", label: "Delivered", keys: ["delivered"] },
   ];
 
-  if (status === "cancelled") {
+  if (raw === "cancelled" || raw === "canceled") {
     return [
-      { id: "ordered", label: "Ordered", date: placed, state: "done" },
-      { id: "cancelled", label: "Cancelled", date: placed, state: "current" },
+      ordered,
+      { id: "cancelled", label: "Cancelled", date: eventDate("cancelled", "canceled"), state: "current" },
     ];
   }
 
+  if (raw === "returned" || raw === "refunded") {
+    return [
+      ordered,
+      { id: "returned", label: raw === "refunded" ? "Refunded" : "Returned", date: eventDate(raw), state: "current" },
+    ];
+  }
+
+  if (raw === "failed_delivery") {
+    return [
+      ordered,
+      { id: "shipped", label: "Shipped", date: eventDate("shipped"), state: "done" },
+      { id: "failed", label: "Delivery failed", date: eventDate("failed_delivery"), state: "current" },
+      { id: "delivered", label: "Delivered", date: "—", state: "todo" },
+    ];
+  }
+
+  const pending = raw === "pending_confirmation" || raw === "pending";
+  const current = raw === "out_for_delivery" ? "shipped" : raw;
+  const index = flow.findIndex((step) => step.id === current);
+
+  if (!pending && index < 0) {
+    return [ordered, ...flow.map((step): TrackerStep => ({
+      id: step.id, label: step.label, date: "—", state: "todo",
+    }))];
+  }
+
+  const steps: TrackerStep[] = [ordered];
+  if (pending) {
+    steps.push({
+      id: "pending",
+      label: "Pending confirmation",
+      date: "—",
+      state: "current",
+    });
+  }
+
+  flow.forEach((step, i) => {
+    let state: TrackerStep["state"] = "todo";
+    if (index >= 0) {
+      if (i < index || raw === "delivered") state = "done";
+      else if (i === index) state = "current";
+    }
+    steps.push({
+      id: step.id,
+      label: step.label,
+      date: state === "todo" ? "—" : eventDate(...step.keys),
+      state,
+    });
+    if (step.id === "shipped" && (raw === "out_for_delivery" || eventDate("out_for_delivery") !== "—")) {
+      if (raw === "out_for_delivery") steps[steps.length - 1].state = "done";
+      steps.push({
+        id: "ofd",
+        label: "Out for delivery",
+        date: eventDate("out_for_delivery"),
+        state: raw === "out_for_delivery" ? "current" : raw === "delivered" ? "done" : "todo",
+      });
+    }
+  });
   return steps;
 }
 
 function mapItems(order: ApiOrder): AccountOrderItem[] {
-  return (order.items ?? []).map((item, index) => ({
-    id: String(item.id ?? `${order.id ?? "order"}-${index}`),
-    name: item.name || item.sku || "Item",
-    size: item.size || "—",
-    qty: Number(item.quantity ?? 1),
-    unitPrice: money(item.unit_price),
-    image: "/images/p-hoodie-black.webp",
-    href: "/shop",
-  }));
+  return (order.items ?? []).map((item, index) => {
+    const resolved = resolveOrderImages(item, order.catalog ?? []);
+    const qty = Number(item.quantity ?? 1);
+    const unitPrice = money(item.unit_price);
+    return {
+      id: String(item.id ?? `${order.id ?? "order"}-${index}`),
+      name: item.name || item.title || item.sku || "Item",
+      sku: item.sku || "",
+      color: item.color || "",
+      size: item.size || "—",
+      qty: Number.isFinite(qty) ? qty : 0,
+      unitPrice,
+      lineTotal:
+        item.line_total != null
+          ? money(item.line_total)
+          : Math.round(unitPrice * (Number.isFinite(qty) ? qty : 0) * 100) / 100,
+      image: resolved.visuals[0]?.src || "",
+      visuals: resolved.visuals,
+      href: resolved.href,
+    };
+  });
+}
+
+function text(value: unknown) {
+  return value == null ? "" : String(value).trim();
 }
 
 export function mapApiOrder(raw: ApiOrder, detailed = false): AccountOrder {
   const items = detailed ? mapItems(raw) : [];
-  const itemCount = raw.item_count ?? items.reduce((n, i) => n + i.qty, 0);
+  const itemCount =
+    detailed && Array.isArray(raw.items)
+      ? items.reduce((n, i) => n + i.qty, 0)
+      : Number(raw.item_count ?? 0);
   const address = raw.shipping_address;
-  const lines = address
-    ? [
-        address.line1,
-        address.line2,
-        [address.area, address.city, address.governorate, address.postal_code]
-          .filter(Boolean)
-          .join(", "),
-      ].filter((line): line is string => Boolean(line && String(line).trim()))
-    : [];
+
+  const street: string[] = [];
+  for (const value of [address?.line1, address?.line2]) {
+    const line = text(value);
+    if (line && !street.some((s) => s.toLowerCase() === line.toLowerCase())) street.push(line);
+  }
+
+  const locality: string[] = [];
+  for (const value of [address?.area, address?.city, address?.governorate, address?.postal_code]) {
+    const part = text(value);
+    if (!part) continue;
+    const duplicate = [...street, ...locality].some(
+      (existing) => existing.toLowerCase() === part.toLowerCase(),
+    );
+    if (!duplicate) locality.push(part);
+  }
+  const lines = [...street, ...(locality.length ? [locality.join(", ")] : [])];
+
+  const method = normalizePayment(raw.payment?.method || raw.payment_method);
+  const subtotal =
+    raw.totals?.subtotal != null
+      ? money(raw.totals.subtotal)
+      : items.length
+        ? items.reduce((sum, item) => sum + (item.lineTotal ?? item.unitPrice * item.qty), 0)
+        : money(raw.grand_total);
+  const discount = Math.abs(money(raw.totals?.discount_total));
+  const shipping = money(raw.totals?.shipping_total);
+  const tax = money(raw.totals?.tax_total);
+  const total = money(raw.totals?.grand_total ?? raw.grand_total);
+
+  // The backend does not currently charge a separate COD fee. Only show a fee
+  // that is explicitly recorded or actually included in the stored grand total.
+  let codFee = 0;
+  if (raw.totals?.cod_fee != null) {
+    codFee = Math.max(0, money(raw.totals.cod_fee));
+  } else if (method === "cod" && raw.totals) {
+    const difference = Math.round((total - (subtotal - discount + shipping + tax)) * 100) / 100;
+    if (difference > 0) codFee = difference;
+  }
+
+  const placed = raw.placed_at || raw.created_at;
+  const updateCandidates = [
+    raw.updated_at,
+    ...(raw.status_events ?? []).map((event) => event.occurred_at),
+  ]
+    .map((value) => ({ value, date: parseDate(value) }))
+    .filter((entry): entry is { value: string; date: Date } => Boolean(entry.value && entry.date))
+    .sort((a, b) => b.date.getTime() - a.date.getTime());
+  const latest = updateCandidates[0]?.value || placed;
+
+  const status = mapStatus(raw.status);
+  const rawStatus = normalize(raw.status);
 
   return {
     id: String(raw.id ?? raw.order_number ?? ""),
     number: String(raw.order_number ?? raw.id ?? ""),
-    dateLabel: formatDate(raw.placed_at),
-    placedAt: formatDate(raw.placed_at),
-    status: mapStatus(raw.status),
-    paymentLabel: paymentLabel(raw.payment?.method),
-    paymentMethod: paymentMethod(raw.payment?.method),
+    dateLabel: formatDate(placed),
+    placedAt: formatDate(placed),
+    placedAtTime: formatOrderDateTime(placed),
+    updatedAt: formatOrderDateTime(latest),
+    status,
+    statusLabel:
+      rawStatus === "out_for_delivery"
+        ? "Out for delivery"
+        : rawStatus === "failed_delivery"
+          ? "Delivery failed"
+          : rawStatus === "refunded"
+            ? "Refunded"
+            : undefined,
+    paymentLabel: paymentLabel(method),
+    paymentMethod: paymentMethod(method),
     itemCount,
     itemsSummary: `${itemCount} item${itemCount === 1 ? "" : "s"}`,
-    total: money(raw.totals?.grand_total ?? raw.grand_total),
+    total,
     currency: raw.currency || "EGP",
-    subtotal: money(raw.totals?.subtotal ?? raw.grand_total),
-    discount: money(raw.totals?.discount_total),
-    shipping: money(raw.totals?.shipping_total),
-    codFee: raw.payment?.method === "cod" ? 30 : 0,
+    subtotal,
+    discount,
+    discountCode: raw.promo_code || undefined,
+    shipping,
+    tax,
+    codFee,
     tracker: buildTracker(raw),
     shippingAddress: {
-      name: address?.full_name || "—",
+      name: text(address?.full_name) || text(raw.customer_name_snapshot) || "—",
       lines: lines.length ? lines : ["—"],
-      phone: address?.phone || "—",
+      phone: text(address?.phone) || text(raw.customer_phone_snapshot) || "—",
     },
     items,
   };

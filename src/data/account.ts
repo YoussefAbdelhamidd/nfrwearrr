@@ -1,5 +1,9 @@
 export type OrderStatus =
+  | "pending_confirmation"
+  | "confirmed"
   | "processing"
+  | "packed"
+  | "unknown"
   | "shipped"
   | "delivered"
   | "returned"
@@ -16,9 +20,13 @@ export type AccountOrderItem = {
   id: string;
   name: string;
   size: string;
+  sku?: string;
+  color?: string;
   qty: number;
   unitPrice: number;
+  lineTotal?: number;
   image: string;
+  visuals?: import("@/lib/order-images").OrderVisual[];
   href: string;
 };
 
@@ -27,9 +35,12 @@ export type AccountOrder = {
   number: string;
   dateLabel: string;
   placedAt: string;
+  placedAtTime?: string;
+  updatedAt?: string;
   status: OrderStatus;
+  statusLabel?: string;
   paymentLabel: string;
-  paymentMethod: "cod" | "wallet" | "card" | "instapay";
+  paymentMethod: "cod" | "wallet" | "card" | "instapay" | "unknown";
   itemCount: number;
   itemsSummary: string;
   total: number;
@@ -38,6 +49,7 @@ export type AccountOrder = {
   discount: number;
   discountCode?: string;
   shipping: number;
+  tax?: number;
   codFee: number;
   tracker: TrackerStep[];
   shippingAddress: {

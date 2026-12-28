@@ -1012,6 +1012,38 @@ export const arDictionary: Record<string, string> = {
 
   // ---------- Page titles ----------
   "NFR — Streetwear ": "NFR — أزياء الشارع",
+  // ---------- Order tracking ----------
+  "Placed": "تاريخ الطلب",
+  "(Cairo time)": "(بتوقيت القاهرة)",
+  "Pending confirmation": "في انتظار التأكيد",
+  "Confirmed": "تم التأكيد",
+  "Refunded": "تم رد المبلغ",
+  "Delivery failed": "تعذر التوصيل",
+  "Status unavailable": "الحالة غير متاحة",
+  "Qty": "الكمية",
+  "each": "للقطعة",
+  "Light Gray": "رمادي فاتح",
+  "Midnight Blue": "أزرق داكن",
+  "Burgundy": "عنابي",
+  "Unpaid": "غير مدفوع",
+  "Pending": "قيد الانتظار",
+  "Paid": "مدفوع",
+  "Failed": "فشل",
+  "Partially refunded": "تم رد جزء من المبلغ",
+  "Not specified": "غير محدد",
+  "Discount": "الخصم",
+  "Tax": "الضريبة",
+  "Image unavailable": "الصورة غير متاحة",
+  "Order not found.": "لم يتم العثور على الطلب.",
+  "Enter a tracking token.": "أدخل رمز التتبع.",
+  "Wallet": "محفظة",
+  "Courier status:": "حالة الشحن:",
+  "Tracking no.": "رقم التتبع",
+  "dispatched": "تم الإرسال",
+  "packed": "تم التغليف",
+  "delivered": "تم التوصيل",
+  "pending": "قيد الانتظار",
+
 };
 
 type Pattern = [RegExp, (...m: string[]) => string];

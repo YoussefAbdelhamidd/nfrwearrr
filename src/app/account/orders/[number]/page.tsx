@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { OrderItemImages } from "@/components/account/OrderItemImages";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -48,7 +48,7 @@ async function OrderDetail({ params }: Props) {
       ]}
     >
       <div className="flex flex-wrap items-center gap-3">
-        <OrderStatusBadge status={order.status} />
+        <OrderStatusBadge status={order.status} label={order.statusLabel} />
         <Badge tone="outline" className="gap-1.5">
           <Icon name="layers" size={11} />
           {order.paymentLabel}
@@ -74,7 +74,7 @@ async function OrderDetail({ params }: Props) {
               href={item.href}
               className="relative size-24 shrink-0 overflow-hidden border border-line bg-ink-900 sm:size-28"
             >
-              <Image src={item.image} alt={item.name} fill className="object-cover" sizes="112px" />
+              <OrderItemImages visuals={item.visuals} size="account" />
             </Link>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -82,7 +82,7 @@ async function OrderDetail({ params }: Props) {
                   <p className="text-sm font-semibold uppercase tracking-[0.06em] text-fg-1" data-no-translate>
                     {item.name}
                   </p>
-                  <p className="mt-1 text-sm text-fg-3">Size {item.size}</p>
+                  <p className="mt-1 text-sm text-fg-3">{item.color ? <><span>Color</span>: <span>{item.color}</span>{" · "}</> : null}<span>Size</span> {item.size}</p>
                 </div>
                 <p className="text-sm text-fg-1">
                   {formatPrice(item.unitPrice * item.qty, order.currency)}
@@ -135,7 +135,7 @@ async function OrderDetail({ params }: Props) {
             </div>
             {order.discount > 0 ? (
               <div className="flex justify-between gap-4 text-fg-2">
-                <dt>Discount ({order.discountCode})</dt>
+                <dt>{order.discountCode ? "Discount (" + order.discountCode + ")" : "Discount"}</dt>
                 <dd>-{formatPrice(order.discount, order.currency)}</dd>
               </div>
             ) : null}

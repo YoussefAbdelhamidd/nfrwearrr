@@ -2,8 +2,12 @@ import { cn } from "@/lib/cn";
 import type { TrackerStep } from "@/data/account";
 import { Icon } from "@/components/ui/Icon";
 
-const stepIcon: Record<string, "check" | "layers" | "truck" | "location" | "clock" | "close"> = {
+const stepIcon: Record<string, "check" | "layers" | "truck" | "location" | "clock" | "close" | "arrow-left"> = {
   ordered: "check",
+  confirmed: "check",
+  pending: "clock",
+  failed: "close",
+  returned: "arrow-left",
   packed: "layers",
   shipped: "truck",
   ofd: "truck",
@@ -65,7 +69,13 @@ export function OrderTracker({
                   {step.label}
                 </p>
                 <p className="mt-1 text-[12px] text-fg-3">
-                  {step.state === "current" ? "In progress" : step.date}
+                  {step.state === "current"
+                    ? step.date !== "—"
+                      ? step.date
+                      : ["cancelled", "returned", "failed"].includes(step.id)
+                        ? "—"
+                        : "In progress"
+                    : step.date}
                 </p>
               </div>
             </li>
@@ -76,7 +86,7 @@ export function OrderTracker({
   }
 
   return (
-    <ol className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+    <ol className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
       {steps.map((step, i) => (
         <li key={step.id} className="relative flex flex-col gap-2">
           {i < steps.length - 1 ? (

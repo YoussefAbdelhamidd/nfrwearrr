@@ -4,8 +4,12 @@ import type { OrderStatus } from "@/data/account";
 
 const meta: Record<
   OrderStatus,
-  { label: string; tone: "solid" | "outline" | "dashed" | "muted"; icon?: "truck" | "check" | "arrow-left" }
+  { label: string; tone: "solid" | "outline" | "dashed" | "muted"; icon?: "truck" | "check" | "arrow-left" | "clock" | "layers" }
 > = {
+  pending_confirmation: { label: "Pending confirmation", tone: "dashed", icon: "clock" },
+  confirmed: { label: "Confirmed", tone: "outline", icon: "check" },
+  packed: { label: "Packed", tone: "outline", icon: "layers" },
+  unknown: { label: "Status unavailable", tone: "outline", icon: "clock" },
   shipped: { label: "Shipped", tone: "outline", icon: "truck" },
   delivered: { label: "Delivered", tone: "solid", icon: "check" },
   processing: { label: "Processing", tone: "dashed" },
@@ -13,8 +17,8 @@ const meta: Record<
   cancelled: { label: "Cancelled", tone: "muted" },
 };
 
-export function OrderStatusBadge({ status }: { status: OrderStatus }) {
-  const m = meta[status];
+export function OrderStatusBadge({ status, label }: { status: OrderStatus; label?: string }) {
+  const m = meta[status] ?? meta.unknown;
   return (
     <Badge tone={m.tone} className="gap-1.5">
       {m.icon ? <Icon name={m.icon} size={11} /> : null}
@@ -24,7 +28,7 @@ export function OrderStatusBadge({ status }: { status: OrderStatus }) {
           aria-hidden
         />
       ) : null}
-      {m.label}
+      {label || m.label}
     </Badge>
   );
 }

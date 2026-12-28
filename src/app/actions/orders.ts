@@ -5,6 +5,17 @@ import { accountOrders, type AccountOrder } from "@/data/account";
 import { mapApiOrder } from "@/lib/account-orders";
 import { readToken } from "@/lib/session";
 import { UI_ONLY } from "@/lib/ui-mode";
+import { getProducts } from "@/lib/catalog-data";
+import { toOrderCatalog, type OrderCatalogProduct } from "@/lib/order-images";
+
+async function orderCatalog(): Promise<OrderCatalogProduct[]> {
+  try {
+    return toOrderCatalog(await getProducts());
+  } catch {
+    // The resolver still knows the current NFR products and their images.
+    return [];
+  }
+}
 
 export async function listAccountOrders(): Promise<AccountOrder[]> {
   if (UI_ONLY) return accountOrders;
@@ -41,7 +52,8 @@ export async function getAccountOrder(number: string): Promise<AccountOrder | nu
       `/orders/${encodeURIComponent(summary.id)}`,
       { token },
     );
-    return mapApiOrder((data.data ?? data) as Parameters<typeof mapApiOrder>[0], true);
+    const order = (data.data ?? data) as Parameters<typeof mapApiOrder>[0];
+    return mapApiOrder({ ...order, catalog: await orderCatalog() }, true);
   } catch {
     return null;
   }
@@ -80,15 +92,24 @@ export async function lookupOrder(token: string) {
   }
 
   try {
-    const { data } = await apiRequest<{ data: Record<string, unknown> }>(
-      catalogBase(),
-      `/orders/track/${encodeURIComponent(trimmed)}`,
-    );
-    return { ok: true as const, order: data.data };
+    const [{ data }, catalog] = await Promise.all([
+      apiRequest<{ data: Record<string, unknown> }>(
+        catalogBase(),
+        "/orders/track/" + encodeURIComponent(trimmed),
+      ),
+      orderCatalog(),
+    ]);
+    if (!data.data || typeof data.data !== "object" || Array.isArray(data.data)) {
+      return { ok: false as const, message: "Order not found." };
+    }
+    return { ok: true as const, order: { ...data.data, catalog } };
   } catch (error) {
     return {
       ok: false as const,
-      message: error instanceof Error ? error.message : "Unable to track order",
+      message:
+        error instanceof ApiError && error.status === 404
+          ? "Order not found."
+          : error instanceof Error ? error.message : "Unable to track order",
     };
   }
 }
