@@ -168,7 +168,7 @@ export function ProductSkeleton() {
       </div>
       <div className="mx-auto grid max-w-[var(--content-max)] grid-cols-[minmax(0,1fr)] gap-6 px-[var(--gutter)] pb-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-12 lg:py-10">
         <div className="relative -mx-[var(--gutter)] lg:hidden">
-          <Shimmer className="aspect-[4/5] w-full" />
+          <Shimmer className="aspect-[3/4] w-full" />
         </div>
         <div className="hidden min-w-0 gap-3 lg:grid lg:grid-cols-[72px_1fr]">
           <div className="order-2 flex gap-2 lg:order-1 lg:flex-col">
@@ -176,7 +176,7 @@ export function ProductSkeleton() {
               <Shimmer key={i} className="h-20 w-16 shrink-0 border border-line" />
             ))}
           </div>
-          <Shimmer className="order-1 aspect-[4/5] lg:order-2 lg:aspect-auto lg:min-h-[640px]" />
+          <Shimmer className="order-1 aspect-[3/4] self-start lg:order-2" />
         </div>
         <div className="min-w-0 space-y-5">
           <Shimmer className="h-3 w-24" />

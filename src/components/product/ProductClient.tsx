@@ -66,6 +66,14 @@ export function ProductClient({
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [fitOpen, setFitOpen] = useState(false);
   const [mode, setMode] = useState<"2d" | "3d">("2d");
+  // Natural width/height ratio of each gallery image, so the frame can hug the photo.
+  const [ratios, setRatios] = useState<Record<string, number>>({});
+  const rememberRatio = (src: string) => (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const img = e.currentTarget;
+    if (!img.naturalWidth || !img.naturalHeight) return;
+    const ratio = img.naturalWidth / img.naturalHeight;
+    setRatios((prev) => (prev[src] === ratio ? prev : { ...prev, [src]: ratio }));
+  };
   const [wishSaved, setWishSaved] = useState(false);
   const [wishMessage, setWishMessage] = useState<string | null>(null);
 
@@ -221,7 +229,7 @@ export function ProductClient({
         {/* Gallery */}
         <div className="relative -mx-[var(--gutter)] min-w-0 overflow-hidden bg-[#0b0b0d] lg:hidden">
           {show3d && product.glbSrc ? (
-            <div className="relative z-[2] aspect-[4/5]">
+            <div className="relative z-[2] aspect-[3/4]">
               <ProductViewer3D
                 glbSrc={product.glbSrc}
                 posterSrc={image?.src}
@@ -245,7 +253,8 @@ export function ProductClient({
                 <button
                   key={img.src + i}
                   type="button"
-                  className="relative aspect-[4/5] w-full shrink-0 snap-center"
+                  className="relative w-full shrink-0 snap-center"
+                  style={{ aspectRatio: ratios[img.src] ?? 3 / 4 }}
                   onClick={() => {
                     setIndex(i);
                     setZoomOpen(true);
@@ -260,6 +269,7 @@ export function ProductClient({
                     quality={95}
                     className="object-contain object-center drop-shadow-[0_18px_32px_rgba(0,0,0,0.55)]"
                     sizes="100vw"
+                    onLoad={rememberRatio(img.src)}
                   />
                 </button>
               ))}
@@ -327,7 +337,17 @@ export function ProductClient({
             ))}
           </div>
 
-          <div className="relative order-1 aspect-[4/5] overflow-hidden border border-line/60 bg-[#0b0b0d] lg:order-2 lg:aspect-auto lg:min-h-[640px]">
+          <div
+            className={cn(
+              "relative order-1 self-start overflow-hidden border border-line/60 bg-[#0b0b0d] lg:order-2",
+              show3d && product.glbSrc && "aspect-[3/4]",
+            )}
+            style={
+              show3d && product.glbSrc
+                ? undefined
+                : { aspectRatio: (image && ratios[image.src]) || 3 / 4 }
+            }
+          >
               {product.badge === "NEW" ? (
               <span className="absolute start-4 top-4 z-10">
                 <Badge>New</Badge>
@@ -381,6 +401,7 @@ export function ProductClient({
                   quality={95}
                   className="z-[2] object-contain object-center drop-shadow-[0_20px_36px_rgba(0,0,0,0.55)]"
                   sizes="(max-width:1024px) 100vw, 60vw"
+                  onLoad={rememberRatio(image.src)}
                 />
                 <button
                   type="button"
