@@ -17,34 +17,38 @@ const LG = "nfr-light-gray-sweatpants";
 const BK = "nfr-black-sweatpants";
 const NB = "nfr-midnight-blue-sweatpants";
 
+const TOP_SLUGS = new Set([BZ, BG, CR]);
+
 type Range = [from: number, to: number, products: string[]];
 
 // Photo numbers are IMG_<n>.JPG from Drive. IMG_9873 does not exist.
 const RANGES: Range[] = [
   [9792, 9794, [BZ, LG]],
-  [9795, 9800, [BZ]],
-  [9801, 9804, [BZ, LG]],
-  [9805, 9805, [LG]],
-  [9806, 9813, [BZ, LG]],
+  [9795, 9795, [BZ]],
+  [9796, 9813, [BZ, LG]],
   [9814, 9815, [BZ]],
   [9816, 9821, [BZ, LG]],
   [9822, 9823, [LG]],
   [9824, 9834, [BZ, LG]],
-  [9835, 9837, [BG, LG]],
-  [9838, 9847, [BG]],
-  [9848, 9852, [BG, LG]],
+  [9835, 9845, [BG, LG]],
+  [9846, 9846, [BG]],
+  [9847, 9848, [BG, LG]],
+  [9849, 9849, [BG]],
+  [9850, 9852, [BG, LG]],
   [9853, 9858, [BG, BZ, LG]],
-  [9859, 9860, [BG, BZ]],
+  [9859, 9860, [BG, BZ, LG]],
   [9861, 9868, [CR, LG]],
   [9869, 9870, [CR]],
   [9871, 9872, [CR, LG]],
   [9874, 9901, [CR, LG]],
   [9902, 9912, [CR, BK]],
-  [9913, 9913, [BK]],
+  [9913, 9913, [CR]],
   [9914, 9917, [CR, BK]],
   [9918, 9920, [CR]],
   [9921, 9924, [CR, BK]],
-  [9925, 9943, [CR, NB]],
+  [9925, 9935, [CR, NB]],
+  [9936, 9937, [NB]],
+  [9938, 9943, [CR, NB]],
   [9944, 9945, [CR]],
   [9946, 9962, [BG, NB]],
 ];
@@ -72,33 +76,24 @@ export const irlTileSrc = (id: string) => `/images/irl/tile/${id}.webp`;
 export const irlFullSrc = (id: string) => `/images/irl/full/${id}.webp`;
 
 /**
- * Photos for a bundle: every photo showing one of the bundle's tops or
- * sweatpants colorways, deduplicated. Photos that show both a bundle top and
- * bundle sweatpants come first; the remaining top-only and pants-only photos
- * are then interleaved so the loop mixes both garments.
+ * Photos for a bundle: only photos that show the bundle's own top, ordered
+ * top + sweatpants first, then top-only, followed by sweatpants close-ups that
+ * don't visibly feature a top from another bundle.
  */
 export function irlPhotosForBundle(topSlugs: string[], bottomSlugs: string[]): IrlPhoto[] {
   const tops = new Set(topSlugs);
   const bottoms = new Set(bottomSlugs);
   const both: IrlPhoto[] = [];
   const topOnly: IrlPhoto[] = [];
-  const pantsOnly: IrlPhoto[] = [];
+  const pantsCloseups: IrlPhoto[] = [];
   for (const { photo, products } of ALL_PHOTOS) {
-    const hasTop = products.some((p) => tops.has(p));
+    const hasOwnTop = products.some((p) => tops.has(p));
+    const hasOtherTop = products.some((p) => TOP_SLUGS.has(p) && !tops.has(p));
     const hasBottom = products.some((p) => bottoms.has(p));
-    if (hasTop && hasBottom) both.push(photo);
-    else if (hasTop) topOnly.push(photo);
-    else if (hasBottom) pantsOnly.push(photo);
+    if (hasOtherTop) continue;
+    if (hasOwnTop && hasBottom) both.push(photo);
+    else if (hasOwnTop) topOnly.push(photo);
+    else if (hasBottom) pantsCloseups.push(photo);
   }
-  const mixed: IrlPhoto[] = [];
-  // Spread the shorter list evenly across the longer one.
-  const [long, short] = topOnly.length >= pantsOnly.length ? [topOnly, pantsOnly] : [pantsOnly, topOnly];
-  let si = 0;
-  for (let li = 0; li < long.length; li++) {
-    mixed.push(long[li]);
-    const target = Math.floor(((li + 1) * short.length) / Math.max(1, long.length));
-    while (si < target) mixed.push(short[si++]);
-  }
-  while (si < short.length) mixed.push(short[si++]);
-  return [...both, ...mixed];
+  return [...both, ...topOnly, ...pantsCloseups];
 }
