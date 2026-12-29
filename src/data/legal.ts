@@ -60,7 +60,7 @@ export const legalDocs: Record<
         id: "contact",
         title: "Contact",
         body: [
-          "Privacy questions go to the same customer care channel listed on Contact. Placeholder until a dedicated address is verified.",
+          "Privacy questions can be sent to youssef@nfrwear.com or through the contact form on our Contact page at nfrwear.com/contact.",
         ],
       },
     ],
@@ -205,7 +205,7 @@ export const legalDocs: Record<
         title: "Changes to These Terms & Contact Information",
         body: [
           "We may update these Terms & Conditions from time to time to reflect changes in our services, policies, or legal requirements. The updated version will be posted on this page with a new “Last updated” date, and it applies to orders placed after it is posted.",
-          "If you have any questions about these terms, your order, or a return, email us at care@nfrwear.com or send us a message through the contact form on our Contact page at nfrwear.com/contact.",
+          "If you have any questions about these terms, your order, or a return, email us at youssef@nfrwear.com or send us a message through the contact form on our Contact page at nfrwear.com/contact.",
         ],
       },
     ],

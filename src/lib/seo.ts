@@ -5,7 +5,7 @@ import type { JournalArticle, Product } from "@/lib/catalog";
 export const SITE_URL = "https://nfrwear.com";
 export const SITE_NAME = "NFR Wear";
 export const SITE_NAME_AR = "نفر وير";
-export const BRAND_EMAIL = "care@nfrwear.com";
+export const BRAND_EMAIL = "youssef@nfrwear.com";
 
 export const DEFAULT_OG_IMAGE = {
   url: `${SITE_URL}/images/og-nfr-wear.jpg`,

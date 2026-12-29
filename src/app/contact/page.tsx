@@ -31,10 +31,11 @@ export default function ContactPage() {
       <div className="mx-auto mt-12 grid max-w-[var(--content-max)] gap-12 px-[var(--gutter)] lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
         <aside className="space-y-0 divide-y divide-line border-y border-line">
           <div className="py-6">
-            <p className="nfr-label text-fg-3">Customer care</p>
+            <p className="nfr-label text-fg-3">Customer care & press</p>
             <p className="mt-3 text-sm text-fg-1">
-              care@nfrwear.com{" "}
-              <span className="text-fg-3">(placeholder)</span>
+              <a href="mailto:youssef@nfrwear.com" className="underline underline-offset-4">
+                youssef@nfrwear.com
+              </a>
             </p>
           </div>
           <div className="py-6">
@@ -47,13 +48,6 @@ export default function ContactPage() {
                 Start a return
               </Link>
             </div>
-          </div>
-          <div className="py-6">
-            <p className="nfr-label text-fg-3">Press & collabs</p>
-            <p className="mt-3 text-sm text-fg-1">
-              press@nfrwear.com{" "}
-              <span className="text-fg-3">(placeholder)</span>
-            </p>
           </div>
           <div className="py-6">
             <p className="nfr-label text-fg-3">Social</p>
