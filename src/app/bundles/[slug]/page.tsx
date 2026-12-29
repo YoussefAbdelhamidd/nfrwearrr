@@ -10,6 +10,8 @@ import {
 } from "@/data/bundles";
 import { getProducts } from "@/lib/catalog-data";
 import { BundleDetailClient } from "@/components/bundles/BundleDetailClient";
+import { IrlAlbum } from "@/components/product/IrlAlbum";
+import { irlPhotosForBundle } from "@/data/irl-photos";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
   breadcrumbJsonLd,
@@ -121,6 +123,11 @@ async function BundleDetailData({
         tops={tops}
         bottoms={bottoms}
         otherBundle={otherBundle}
+      />
+      <IrlAlbum
+        productSlug={`bundle-${bundle.slug}`}
+        productName={bundle.name}
+        photos={irlPhotosForBundle(bundle.top.productSlugs, bundle.bottom.productSlugs)}
       />
     </>
   );

@@ -22,8 +22,19 @@ const MIN_HALF_WIDTH = 3200;
  * Full-width, continuously looping strip of the original Drive photos for this
  * product, shown above the reviews. Clicking a tile opens a swipeable lightbox.
  */
-export function IrlAlbum({ productSlug, productName }: { productSlug: string; productName: string }) {
-  const photos = irlPhotosForProduct(productSlug);
+export function IrlAlbum({
+  productSlug,
+  productName,
+  photos: photosOverride,
+}: {
+  /** Product slug, or a bundle identifier used for the data attribute. */
+  productSlug: string;
+  productName: string;
+  /** Explicit photo list (used by bundle pages); defaults to the product's photos. */
+  photos?: IrlPhoto[];
+}) {
+  const productPhotos = irlPhotosForProduct(productSlug);
+  const photos = photosOverride ?? productPhotos;
   const { t } = useI18n();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 

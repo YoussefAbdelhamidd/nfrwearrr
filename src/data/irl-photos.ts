@@ -50,9 +50,12 @@ const RANGES: Range[] = [
 ];
 
 const BY_PRODUCT = new Map<string, IrlPhoto[]>();
+/** Every photo in Drive order, with the products it clearly shows. */
+const ALL_PHOTOS: { photo: IrlPhoto; products: string[] }[] = [];
 for (const [from, to, products] of RANGES) {
   for (let n = from; n <= to; n++) {
     const photo: IrlPhoto = { id: `IMG_${n}`, width: 1600, height: 2400 };
+    ALL_PHOTOS.push({ photo, products });
     for (const p of products) {
       const list = BY_PRODUCT.get(p) ?? [];
       list.push(photo);
@@ -67,3 +70,35 @@ export function irlPhotosForProduct(slug: string): IrlPhoto[] {
 
 export const irlTileSrc = (id: string) => `/images/irl/tile/${id}.webp`;
 export const irlFullSrc = (id: string) => `/images/irl/full/${id}.webp`;
+
+/**
+ * Photos for a bundle: every photo showing one of the bundle's tops or
+ * sweatpants colorways, deduplicated. Photos that show both a bundle top and
+ * bundle sweatpants come first; the remaining top-only and pants-only photos
+ * are then interleaved so the loop mixes both garments.
+ */
+export function irlPhotosForBundle(topSlugs: string[], bottomSlugs: string[]): IrlPhoto[] {
+  const tops = new Set(topSlugs);
+  const bottoms = new Set(bottomSlugs);
+  const both: IrlPhoto[] = [];
+  const topOnly: IrlPhoto[] = [];
+  const pantsOnly: IrlPhoto[] = [];
+  for (const { photo, products } of ALL_PHOTOS) {
+    const hasTop = products.some((p) => tops.has(p));
+    const hasBottom = products.some((p) => bottoms.has(p));
+    if (hasTop && hasBottom) both.push(photo);
+    else if (hasTop) topOnly.push(photo);
+    else if (hasBottom) pantsOnly.push(photo);
+  }
+  const mixed: IrlPhoto[] = [];
+  // Spread the shorter list evenly across the longer one.
+  const [long, short] = topOnly.length >= pantsOnly.length ? [topOnly, pantsOnly] : [pantsOnly, topOnly];
+  let si = 0;
+  for (let li = 0; li < long.length; li++) {
+    mixed.push(long[li]);
+    const target = Math.floor(((li + 1) * short.length) / Math.max(1, long.length));
+    while (si < target) mixed.push(short[si++]);
+  }
+  while (si < short.length) mixed.push(short[si++]);
+  return [...both, ...mixed];
+}
