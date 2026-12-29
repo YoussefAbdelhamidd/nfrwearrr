@@ -9,6 +9,7 @@ import { useCart } from "@/components/cart/CartProvider";
 import { ProductViewer3D } from "@/components/product/ProductViewer3D";
 import { FitFinderModal } from "@/components/product/FitFinderModal";
 import { ProductReviews } from "@/components/product/ProductReviews";
+import { IrlAlbum } from "@/components/product/IrlAlbum";
 import { ProductZoom } from "@/components/product/ProductZoom";
 import { SizeGuideModal } from "@/components/product/SizeGuideModal";
 import { garmentKindForProduct } from "@/data/size-guide";
@@ -682,6 +683,8 @@ export function ProductClient({
           />
         </div>
       </div>
+
+      <IrlAlbum productSlug={product.slug} productName={product.name} />
 
       <div id="reviews">
         <ProductReviews productSlug={product.slug} productName={product.name} sizes={product.sizes} />

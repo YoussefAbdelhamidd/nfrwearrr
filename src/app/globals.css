@@ -935,3 +935,83 @@ img[data-nfr-img="pending"] {
     border-start-end-radius: var(--radius-card);
   }
 }
+
+/* "See it in real life" album: full-width looping strip of original photos. */
+.nfr-irl-viewport {
+  width: 100%;
+  overflow: hidden;
+}
+.nfr-irl-track {
+  display: flex;
+  width: max-content;
+  animation-name: nfr-irl-scroll;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+.nfr-irl-group {
+  display: flex;
+  gap: 14px;
+  padding-inline-end: 14px;
+}
+@media (min-width: 768px) {
+  .nfr-irl-group {
+    gap: 20px;
+    padding-inline-end: 20px;
+  }
+}
+.nfr-irl-tile {
+  position: relative;
+  flex: 0 0 auto;
+  width: 200px;
+  height: 200px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: zoom-in;
+}
+@media (min-width: 768px) {
+  .nfr-irl-tile {
+    width: 280px;
+    height: 280px;
+    border-radius: 22px;
+  }
+}
+.nfr-irl-tile img {
+  transition: transform 400ms ease;
+}
+.nfr-irl-tile:hover img {
+  transform: scale(1.03);
+}
+@keyframes nfr-irl-scroll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+.nfr-irl-viewport:hover .nfr-irl-track,
+.nfr-irl-viewport:focus-within .nfr-irl-track,
+.nfr-irl.is-paused .nfr-irl-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nfr-irl-track {
+    animation: none;
+  }
+  .nfr-irl-viewport {
+    overflow-x: auto;
+  }
+  .nfr-irl-tile img {
+    transition: none;
+  }
+}
+.nfr-irl-lightbox-scroller {
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+}
+.nfr-irl-lightbox-scroller::-webkit-scrollbar {
+  display: none;
+}

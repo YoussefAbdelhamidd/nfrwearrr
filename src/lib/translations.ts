@@ -377,6 +377,9 @@ export const arDictionary: Record<string, string> = {
   "Use size": "استخدم مقاس",
   "Product zoom": "تكبير المنتج",
   "Close zoom": "إغلاق التكبير",
+  "See it in real life": "شاهده في الواقع",
+  "Tap a photo to view it larger": "اضغط على أي صورة لعرضها بحجم أكبر",
+  "real-life photo": "صورة واقعية",
   "Previous image": "الصورة السابقة",
   "Next image": "الصورة التالية",
   "Scroll or click to zoom 2× · Drag to pan · ← → to browse":
