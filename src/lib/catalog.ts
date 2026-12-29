@@ -135,37 +135,45 @@ export function mapVariant(raw: unknown): CatalogVariant | null {
 }
 
 
-/** Photorealistic AI model studio galleries. Replaces API real-human photos on product pages. */
+const GALLERY_VIEWS = ["front view", "angled view", "back view", "close-up detail"];
+
+/** Garment-only galleries (front, three-quarter, back, close-up). Replace API photos on product pages. */
 const AI_MODEL_GALLERIES: Record<string, string[]> = {
   "nfr-black-crewneck": [
-    "/images/catalog/ai-nfr-black-crewneck-01.webp",
-    "/images/catalog/ai-nfr-black-crewneck-02.webp",
-    "/images/catalog/ai-nfr-black-crewneck-03.webp",
+    "/images/catalog/garment-nfr-black-crewneck-01.webp",
+    "/images/catalog/garment-nfr-black-crewneck-02.webp",
+    "/images/catalog/garment-nfr-black-crewneck-03.webp",
+    "/images/catalog/garment-nfr-black-crewneck-04.webp",
   ],
   "nfr-black-sweatpants": [
-    "/images/catalog/ai-nfr-black-sweatpants-01.webp",
-    "/images/catalog/ai-nfr-black-sweatpants-02.webp",
-    "/images/catalog/ai-nfr-black-sweatpants-03.webp",
+    "/images/catalog/garment-nfr-black-sweatpants-01.webp",
+    "/images/catalog/garment-nfr-black-sweatpants-02.webp",
+    "/images/catalog/garment-nfr-black-sweatpants-03.webp",
+    "/images/catalog/garment-nfr-black-sweatpants-04.webp",
   ],
   "nfr-light-gray-sweatpants": [
-    "/images/catalog/ai-nfr-light-gray-sweatpants-01.webp",
-    "/images/catalog/ai-nfr-light-gray-sweatpants-02.webp",
-    "/images/catalog/ai-nfr-light-gray-sweatpants-03.webp",
+    "/images/catalog/garment-nfr-light-gray-sweatpants-01.webp",
+    "/images/catalog/garment-nfr-light-gray-sweatpants-02.webp",
+    "/images/catalog/garment-nfr-light-gray-sweatpants-03.webp",
+    "/images/catalog/garment-nfr-light-gray-sweatpants-04.webp",
   ],
   "nfr-midnight-blue-sweatpants": [
-    "/images/catalog/ai-nfr-midnight-blue-sweatpants-01.webp",
-    "/images/catalog/ai-nfr-midnight-blue-sweatpants-02.webp",
-    "/images/catalog/ai-nfr-midnight-blue-sweatpants-03.webp",
+    "/images/catalog/garment-nfr-midnight-blue-sweatpants-01.webp",
+    "/images/catalog/garment-nfr-midnight-blue-sweatpants-02.webp",
+    "/images/catalog/garment-nfr-midnight-blue-sweatpants-03.webp",
+    "/images/catalog/garment-nfr-midnight-blue-sweatpants-04.webp",
   ],
   "nfr-black-double-zip-up-hoodie": [
-    "/images/catalog/ai-nfr-black-double-zip-up-hoodie-01.webp",
-    "/images/catalog/ai-nfr-black-double-zip-up-hoodie-02.webp",
-    "/images/catalog/ai-nfr-black-double-zip-up-hoodie-03.webp",
+    "/images/catalog/garment-nfr-black-double-zip-up-hoodie-01.webp",
+    "/images/catalog/garment-nfr-black-double-zip-up-hoodie-02.webp",
+    "/images/catalog/garment-nfr-black-double-zip-up-hoodie-03.webp",
+    "/images/catalog/garment-nfr-black-double-zip-up-hoodie-04.webp",
   ],
   "nfr-burgundy-double-zip-up-hoodie": [
-    "/images/catalog/ai-nfr-burgundy-double-zip-up-hoodie-01.webp",
-    "/images/catalog/ai-nfr-burgundy-double-zip-up-hoodie-02.webp",
-    "/images/catalog/ai-nfr-burgundy-double-zip-up-hoodie-03.webp",
+    "/images/catalog/garment-nfr-burgundy-double-zip-up-hoodie-01.webp",
+    "/images/catalog/garment-nfr-burgundy-double-zip-up-hoodie-02.webp",
+    "/images/catalog/garment-nfr-burgundy-double-zip-up-hoodie-03.webp",
+    "/images/catalog/garment-nfr-burgundy-double-zip-up-hoodie-04.webp",
   ],
 };
 
@@ -229,9 +237,11 @@ export function mapProduct(raw: unknown): Product | null {
   const aiGallery = AI_MODEL_GALLERIES[asString(record.slug)];
   if (aiGallery) {
     images.length = 0;
-    for (const src of aiGallery) {
-      images.push({ src, alt: asString(record.name) });
-    }
+    aiGallery.forEach((src, i) => {
+      const view = GALLERY_VIEWS[i];
+      const name = asString(record.name);
+      images.push({ src, alt: view ? `${name}, ${view}` : name });
+    });
   }
 
   const category = asRecord(record.category);

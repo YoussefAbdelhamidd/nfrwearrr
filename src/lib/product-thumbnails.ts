@@ -1,7 +1,7 @@
 /**
  * Hero-style garment-only cutout thumbnails (transparent WebP, 1200x1200)
- * used on product cards across the store. Product detail pages keep the
- * full API photo gallery (product.images).
+ * used on product cards across the store. Product detail pages use the
+ * garment-only multi-angle gallery (product.images).
  *
  * Keyed by product slug. Products without a custom cutout fall back to the
  * product's regular card/API image.

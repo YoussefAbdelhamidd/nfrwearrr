@@ -46,7 +46,7 @@ export function BundleCard({ bundle, products, priority, className }: Props) {
             fill
             priority={priority}
             quality={90}
-            className="object-contain object-bottom pt-3 drop-shadow-[0_18px_32px_rgba(0,0,0,0.6)] transition-transform duration-[var(--dur-base)] ease-[var(--ease)] group-hover:scale-[1.03]"
+            className="object-cover object-center transition-transform duration-[var(--dur-base)] ease-[var(--ease)] group-hover:scale-[1.03]"
             sizes="(max-width:768px) 100vw, 50vw"
           />
         ) : null}

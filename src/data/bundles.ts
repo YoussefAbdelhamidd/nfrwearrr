@@ -71,32 +71,32 @@ export const BUNDLES: BundleDefinition[] = [
     },
     images: [
       {
-        src: "/images/catalog/ai-nfr-black-crewneck-01.webp",
-        alt: "NFR Crewneck and Sweatpants bundle — full black set look 1",
+        src: "/images/catalog/garment-bundle-crewneck-black.webp",
+        alt: "NFR Black Crewneck paired with Black Sweatpants",
       },
       {
-        src: "/images/catalog/ai-nfr-black-crewneck-02.webp",
-        alt: "NFR Crewneck and Sweatpants bundle — full set look 2",
+        src: "/images/catalog/garment-bundle-crewneck-navy.webp",
+        alt: "NFR Black Crewneck paired with Midnight Blue Sweatpants",
       },
       {
-        src: "/images/catalog/ai-nfr-black-crewneck-03.webp",
-        alt: "NFR Crewneck and Sweatpants bundle — full set look 3",
+        src: "/images/catalog/garment-bundle-crewneck-gray.webp",
+        alt: "NFR Black Crewneck paired with Light Gray Sweatpants",
       },
       {
-        src: "/images/catalog/ai-nfr-black-sweatpants-01.webp",
-        alt: "NFR Crewneck and Sweatpants bundle — full set look 4",
+        src: "/images/catalog/garment-nfr-black-crewneck-02.webp",
+        alt: "NFR Black Crewneck, angled view",
       },
       {
-        src: "/images/catalog/ai-nfr-black-sweatpants-02.webp",
-        alt: "NFR Crewneck and Sweatpants bundle — full set look 5",
+        src: "/images/catalog/garment-nfr-black-crewneck-03.webp",
+        alt: "NFR Black Crewneck, back view",
       },
       {
-        src: "/images/catalog/ai-nfr-midnight-blue-sweatpants-01.webp",
-        alt: "NFR Crewneck and Sweatpants bundle — full set look 6",
+        src: "/images/catalog/garment-nfr-black-sweatpants-02.webp",
+        alt: "NFR Black Sweatpants, angled view",
       },
       {
-        src: "/images/catalog/ai-nfr-light-gray-sweatpants-01.webp",
-        alt: "NFR Crewneck and Sweatpants bundle — navy sweatpants mix look 7",
+        src: "/images/catalog/garment-nfr-black-crewneck-04.webp",
+        alt: "NFR Black Crewneck, close-up detail of collar and chest logo",
       },
     ],
     highlights: [
@@ -139,28 +139,28 @@ export const BUNDLES: BundleDefinition[] = [
     },
     images: [
       {
-        src: "/images/catalog/ai-nfr-burgundy-double-zip-up-hoodie-01.webp",
-        alt: "NFR Double Zip-Up Hoodie and Sweatpants bundle — burgundy & light gray look 1",
+        src: "/images/catalog/garment-bundle-burgundy-zip-gray.webp",
+        alt: "NFR Burgundy Double Zip-Up Hoodie paired with Light Gray Sweatpants",
       },
       {
-        src: "/images/catalog/ai-nfr-burgundy-double-zip-up-hoodie-02.webp",
-        alt: "NFR Double Zip-Up Hoodie and Sweatpants bundle — burgundy & black mix look 2",
+        src: "/images/catalog/garment-bundle-burgundy-zip-black.webp",
+        alt: "NFR Burgundy Double Zip-Up Hoodie paired with Black Sweatpants",
       },
       {
-        src: "/images/catalog/ai-nfr-burgundy-double-zip-up-hoodie-03.webp",
-        alt: "NFR Double Zip-Up Hoodie and Sweatpants bundle — black zip-up & light gray look 3",
+        src: "/images/catalog/garment-bundle-burgundy-zip-navy.webp",
+        alt: "NFR Burgundy Double Zip-Up Hoodie paired with Midnight Blue Sweatpants",
       },
       {
-        src: "/images/catalog/ai-nfr-black-double-zip-up-hoodie-01.webp",
-        alt: "NFR Double Zip-Up Hoodie and Sweatpants bundle — duo styling look 4",
+        src: "/images/catalog/garment-bundle-black-zip-gray.webp",
+        alt: "NFR Black Double Zip-Up Hoodie paired with Light Gray Sweatpants",
       },
       {
-        src: "/images/catalog/ai-nfr-black-double-zip-up-hoodie-02.webp",
-        alt: "NFR Double Zip-Up Hoodie and Sweatpants bundle — black zip-up studio look 5",
+        src: "/images/catalog/garment-bundle-black-zip-navy.webp",
+        alt: "NFR Black Double Zip-Up Hoodie paired with Midnight Blue Sweatpants",
       },
       {
-        src: "/images/catalog/ai-nfr-black-double-zip-up-hoodie-03.webp",
-        alt: "NFR Double Zip-Up Hoodie and Sweatpants bundle — close detail look 6",
+        src: "/images/catalog/garment-nfr-burgundy-double-zip-up-hoodie-04.webp",
+        alt: "NFR Burgundy Double Zip-Up Hoodie, close-up detail of zipper and chest logo",
       },
     ],
     highlights: [

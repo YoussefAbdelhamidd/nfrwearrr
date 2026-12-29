@@ -85,7 +85,7 @@ function productVisual(
   const live = catalog.find((p) => p.slug === slug);
   const known = KNOWN[slug];
   const thumb = PRODUCT_THUMBNAILS[slug];
-  const gallery = known ? `/images/catalog/ai-${slug}-01.webp` : "";
+  const gallery = known ? `/images/catalog/garment-${slug}-01.webp` : "";
   const src = thumb || live?.image || gallery;
   return {
     src,
