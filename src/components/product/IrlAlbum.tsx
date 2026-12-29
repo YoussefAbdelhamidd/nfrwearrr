@@ -18,6 +18,22 @@ const GAP_PX = 20;
 // Keep one half of the track wider than very wide desktop screens.
 const MIN_HALF_WIDTH = 3200;
 
+export type IrlTileFocus = "top" | "bottom" | "outfit";
+
+// Tiles use object-cover on 2:3 portrait photos, so only the middle ~2/3 of the
+// height is visible unless the crop is biased.
+const TILE_FOCUS_CLASS: Record<IrlTileFocus, string> = {
+  top: "object-cover object-top",
+  bottom: "object-cover object-bottom",
+  outfit: "object-cover object-[center_60%]",
+};
+
+function defaultTileFocus(slug: string): IrlTileFocus {
+  if (slug.startsWith("bundle-")) return "outfit";
+  if (slug.includes("sweatpants")) return "bottom";
+  return "top";
+}
+
 /**
  * Full-width, continuously looping strip of the original Drive photos for this
  * product, shown above the reviews. Clicking a tile opens a swipeable lightbox.
@@ -26,12 +42,19 @@ export function IrlAlbum({
   productSlug,
   productName,
   photos: photosOverride,
+  tileFocus,
 }: {
   /** Product slug, or a bundle identifier used for the data attribute. */
   productSlug: string;
   productName: string;
   /** Explicit photo list (used by bundle pages); defaults to the product's photos. */
   photos?: IrlPhoto[];
+  /**
+   * Which part of the portrait photo the square tile crop keeps in view.
+   * Defaults from the slug: sweatpants pages focus low, tops focus high,
+   * bundles sit slightly below center to show as much of the outfit as possible.
+   */
+  tileFocus?: IrlTileFocus;
 }) {
   const productPhotos = irlPhotosForProduct(productSlug);
   const photos = photosOverride ?? productPhotos;
@@ -90,7 +113,7 @@ export function IrlAlbum({
                       quality={85}
                       loading="lazy"
                       draggable={false}
-                      className="object-cover"
+                      className={TILE_FOCUS_CLASS[tileFocus ?? defaultTileFocus(productSlug)]}
                     />
                   </button>
                 );
