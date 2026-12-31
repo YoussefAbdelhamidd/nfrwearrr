@@ -229,7 +229,7 @@ const EGYPT_RETURN_POLICY = {
   "@type": "MerchantReturnPolicy",
   applicableCountry: "EG",
   returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
-  merchantReturnDays: 14,
+  merchantReturnDays: 15,
   returnMethod: "https://schema.org/ReturnByMail",
 };
 

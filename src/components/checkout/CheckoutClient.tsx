@@ -930,7 +930,7 @@ function InfoStep({
               value={draft.governorate}
               onChange={(e) => onGovernorateChange(e.target.value)}
             >
-              {zones.map((z) => (
+              {zones.filter((z, i) => zones.findIndex((zone) => zone.name === z.name) === i).map((z) => (
                 <option key={z.code} value={z.name}>
                   {isAr ? `${z.name_ar} — ${z.name}` : `${z.name} — ${z.name_ar}`}
                 </option>
