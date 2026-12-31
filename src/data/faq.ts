@@ -69,7 +69,7 @@ export const faqItems: FaqItem[] = [
     category: "shipping",
     question: "Do you ship internationally?",
     answer:
-      "International express is listed on Shipping & Returns. Duties and timelines are placeholders until logistics are confirmed.",
+      "Online checkout is available for addresses in Egypt. Please contact us about shipping outside Egypt.",
   },
   {
     id: "return-window",

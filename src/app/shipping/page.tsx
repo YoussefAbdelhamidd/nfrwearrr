@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { buildPageMetadata } from "@/lib/seo";
 import { ContentHero } from "@/components/content/ContentHero";
 import { Button } from "@/components/ui/Button";
+import Link from "next/link";
 import { Icon } from "@/components/ui/Icon";
+import { ShippingRates } from "@/components/content/ShippingRates";
+import { getShippingRates } from "@/lib/shipping-rates";
 
 export const metadata: Metadata = buildPageMetadata({
   title: "Shipping, Cash on Delivery & Returns in Egypt | الشحن والاسترجاع",
@@ -26,7 +29,7 @@ const highlights = [
   {
     icon: "layers" as const,
     title: "Cash on delivery",
-    copy: "+ EGP 30 fee (placeholder)",
+    copy: "Pay on delivery; any extra fee is shown at checkout",
   },
   {
     icon: "arrow-left" as const,
@@ -37,27 +40,6 @@ const highlights = [
     icon: "clock" as const,
     title: "Ships in 24h",
     copy: "Order before 1 PM",
-  },
-];
-
-const rates = [
-  {
-    region: "Cairo & Giza",
-    method: "Standard",
-    time: "1–2 business days",
-    cost: "EGP 60 · free over EGP 3,500",
-  },
-  {
-    region: "Rest of Egypt",
-    method: "Standard",
-    time: "2–4 business days",
-    cost: "EGP 90 · free over EGP 3,500",
-  },
-  {
-    region: "International",
-    method: "Express",
-    time: "5–8 business days",
-    cost: "EGP 750",
   },
 ];
 
@@ -79,7 +61,8 @@ const steps = [
   },
 ];
 
-export default function ShippingPage() {
+export default async function ShippingPage() {
+  const zones = await getShippingRates();
   return (
     <div className="pb-20">
       <ContentHero
@@ -107,31 +90,15 @@ export default function ShippingPage() {
           <h2 className="nfr-label shrink-0 text-fg-1">Shipping rates</h2>
           <div className="h-px flex-1 bg-line" />
         </div>
-        <div className="mt-6 overflow-x-auto">
-          <table className="w-full min-w-[640px] text-start">
-            <thead>
-              <tr className="border-b border-line nfr-label text-fg-3">
-                <th className="py-3 pe-4 font-normal">Region</th>
-                <th className="py-3 pe-4 font-normal">Method</th>
-                <th className="py-3 pe-4 font-normal">Delivery time</th>
-                <th className="py-3 font-normal">Cost</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rates.map((row) => (
-                <tr key={row.region} className="border-b border-line text-sm">
-                  <td className="py-4 pe-4 text-fg-1">{row.region}</td>
-                  <td className="py-4 pe-4 text-fg-2">{row.method}</td>
-                  <td className="py-4 pe-4 text-fg-2">{row.time}</td>
-                  <td className="py-4 text-fg-1">{row.cost}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ShippingRates zones={zones} />
         <p className="mt-4 text-[12px] text-fg-3">
-          All regions, times and prices are placeholders. COD availability by governorate to
-          be confirmed.
+          Delivery times are estimates. Your final shipping fee is shown at checkout.
+        </p>
+        <p className="mt-2 text-[12px] text-fg-3">
+          Online checkout is available for addresses in Egypt.{" "}
+          <Link href="/contact" className="underline underline-offset-4">
+            Contact us about international shipping
+          </Link>
         </p>
       </section>
 

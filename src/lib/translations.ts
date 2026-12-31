@@ -793,6 +793,14 @@ export const arDictionary: Record<string, string> = {
   Share: "مشاركة",
   "Shop the story": "تسوق القصة",
   "Next article:": "المقال التالي:",
+  "Pay on delivery; any extra fee is shown at checkout": "ادفع عند الاستلام؛ تظهر أي رسوم إضافية عند إتمام الطلب",
+  "Delivery times are estimates. Your final shipping fee is shown at checkout.":
+    "مواعيد التوصيل تقديرية. تظهر رسوم الشحن النهائية عند إتمام الطلب.",
+  "Online checkout is available for addresses in Egypt.":
+    "إتمام الطلب عبر الموقع متاح للعناوين داخل مصر.",
+  "Contact us about international shipping": "تواصل معنا بشأن الشحن الدولي",
+  "Online checkout is available for addresses in Egypt. Please contact us about shipping outside Egypt.":
+    "إتمام الطلب عبر الموقع متاح للعناوين داخل مصر. تواصل معنا إذا كنت تريد الاستفسار عن الشحن خارج مصر.",
   "Shipping rates": "أسعار الشحن",
   Region: "المنطقة",
   "Delivery time": "مدة التوصيل",
